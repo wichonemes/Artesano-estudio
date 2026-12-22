@@ -315,7 +315,10 @@ public class MainActivity extends Activity {
         WebViewAssetLoader.Builder b = new WebViewAssetLoader.Builder();
         String upd = updatedVersion();
         if (upd != null && cmpVer(upd, BUNDLED_APP_VERSION) > 0) {
-            b.addPathHandler("/assets/", new WebViewAssetLoader.InternalStoragePathHandler(this, updateWww()));
+            // La copia descargada trae index.html en su raiz (sin la
+            // carpeta www/ de los assets de la APK): el prefijo servido
+            // es /assets/www/ contra esa raiz, para que las rutas cuadren.
+            b.addPathHandler("/assets/www/", new WebViewAssetLoader.InternalStoragePathHandler(this, updateWww()));
         } else {
             b.addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this));
         }
