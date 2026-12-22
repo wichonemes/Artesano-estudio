@@ -1,4 +1,32 @@
-r) < 0 || !cineGhostEl) return;
+city = v; }
+/* Logo grande de la apertura/cierre del guion: v va de 0 (apagado)
+   a 1 (iluminado del todo). El mismo valor lo pinta el grabador en
+   el video, y mientras el logo grande manda, la marca chica de la
+   esquina se retira para no duplicar el logo en pantalla. */
+var cineLogoEl = document.getElementById("cineLogos"); /* 1.78: el fundido/enfoque mueve el CONTENEDOR (admite el logo de colaboración) */
+var cineLogoVal = 0;
+function setCineLogo(v){
+  cineLogoVal = v;
+  if(cineLogoEl){
+    cineLogoEl.style.opacity = v;
+    cineLogoEl.style.filter = "brightness(" + (0.35 + 0.65*v).toFixed(2) + ")";
+    cineLogoEl.style.transform = "translate(-50%,-50%) scale(" + (0.97 + 0.03*v).toFixed(3) + ")";
+  }
+  var lo = document.getElementById("logoOverlay");
+  if(lo) lo.style.opacity = v > 0.02 ? String(Math.max(0, 1 - v*1.6)) : "";
+}
+function setCineGhost(v){
+  cineGhostVal = v;
+  if(cineGhostEl){ cineGhostEl.style.opacity = v; if(v <= 0) cineGhostEl.style.clipPath = ""; }
+}
+/* Disolvencia con fantasma: al cambiar de toma se congela el último
+   cuadro de la escena que sale y queda flotando sobre la que entra,
+   desvaneciéndose — la escena anterior se va mientras la nueva ya
+   está entrando, como pidió Wicho. */
+function cineCaptureGhost(){
+  /* el fantasma se congela si la transición del SIGUIENTE corte lo usa */
+  var nextTr = cineGapTr(cine.shot + 1);
+  if(["disolvencia","cruzado","barrido","whip","iris"].indexOf(nextTr) < 0 || !cineGhostEl) return;
   try{
     renderer.render(scene, camera);
     cineGhostEl.src = renderer.domElement.toDataURL("image/jpeg", 0.72);

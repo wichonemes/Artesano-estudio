@@ -1,41 +1,4 @@
-ropia, separada de
-   toda lógica prismática por decisión de Wicho (2026-12-19
-   12:50): su huella es una SILUETA CURVA y ni su cavidad, ni su
-   injerto, ni su tapa salen del rectángulo envolvente.
-   SUS REFERENCIAS, DECLARADAS UNA VEZ (el contrato de la madre):
-   · LA SILUETA (gdHeartUnit): la curva paramétrica del corazón
-     (la misma familia de curva del catálogo de ventanas,
-     gdWinShapePts «heart»), normalizada a ancho 1 y centrada en
-     su caja envolvente; su alto sale de la curva (aspecto
-     ≈ 0.904), no se impone. La punta mira al frente (+y de la
-     planta, +z de la escena).
-   · HUELLA DE SILUETA: la mide gdLayout en su rama — el
-     contenido completo contra la silueta tratada, con su
-     crecimiento declarado (dims.heart: envW/envD de la
-     envolvente, W/D finales y los pasos de crecimiento).
-   · CAVIDAD ÚTIL: el interior real de la silueta a W × D
-     (dims.heartW/heartD = Li/Wi interiores); la pared es la
-     tira de su perímetro (dims.heartPer) y el grosor suma
-     hacia afuera, como manda la secuencia canónica.
-   · BOCA CURVA: la silueta a la altura Hi; la tapa la cierra
-     con su asiento declarado abajo (gdGeomCorazon).
-   · INJERTO DE SILUETA: nace de esta base en gdStampInsert —
-     el contorno de la cavidad rebajado por su juego, con los
-     huecos donde corta con las piezas. */
-var GD_HEART_NORM = null;
-function gdHeartRaw(a){ var hx = 16 * Math.pow(Math.sin(a), 3), hy = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a); return [hx, -hy]; } /* la curva cruda: la punta (hy = −17) queda a +y, el frente de la planta */
-function gdHeartNorm(){
-  if(GD_HEART_NORM) return GD_HEART_NORM;
-  var mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9, i;
-  for(i = 0; i < 288; i++){ var r = gdHeartRaw(i / 288 * Math.PI * 2); mnx = Math.min(mnx, r[0]); mxx = Math.max(mxx, r[0]); mny = Math.min(mny, r[1]); mxy = Math.max(mxy, r[1]); }
-  GD_HEART_NORM = {cx: (mnx + mxx) / 2, cy: (mny + mxy) / 2, w: mxx - mnx, h: mxy - mny};
-  return GD_HEART_NORM;
-}
-function gdHeartUnitPt(a){ var nm = gdHeartNorm(), r = gdHeartRaw(a); return [(r[0] - nm.cx) / nm.w, (r[1] - nm.cy) / nm.w]; } /* el punto de la silueta a ancho 1, centrado: x ∈ [−.5, .5], la punta a +y */
-function gdHeartAspect(){ var nm = gdHeartNorm(); return nm.h / nm.w; } /* el alto que la curva pide por unidad de ancho (≈ 0.904): la silueta crece en su proporción, no en la del contenido */
-function gdHeartPts(cx, cy, W, D, n){ /* la silueta a W × D EXACTOS: el punto unidad trae su y normalizada por el ancho (rango ±aspecto/2), así que la y se escala por D/aspecto y la caja de la silueta es W × D al milímetro — la cavidad que dims declara es la que se dibuja */
-  var pts = [], i, asp = gdHeartAspect(); n = n || 72;
-  for(i = 0; i < n; i++){ var u = gdHeartUnitPt(i / n * Math.PI * 2); pts.push([cx + u[0] * W, cy + u[1] * D / asp]); }
+u[1] * D / asp]); }
   return pts;
 }
 function gdHeartPer(pts){ var per = 0, i; for(i = 0; i < pts.length; i++){ var b = pts[(i + 1) % pts.length]; per += Math.hypot(b[0] - pts[i][0], b[1] - pts[i][1]); } return per; }
@@ -15468,7 +15431,7 @@ function bxBuildFromParams(p){
         var apoPlateA = apoMidA + clrLidA + t, circPlateA = apoPlateA / cosNA;
         var rPlateA = treatA === "redonda" ? RmidA + clrLidA + t + t / 2 : treatA === "recta" ? 0 : fArt.rOut * circPlateA / 46 + clrLidA; /* (2.15) en Redonda la placa curva concéntrica a la del cuerpo: radio del plano medio + holgura del cierre + grosor del faldón + su medio grosor; en Bisel manda su chaflán (artChamferA, abajo) · (2.24 · FALLO DE TAPAS) en RECTA la placa sale con el VÉRTICE VIVO (radio 0), como el cuerpo: el redondeo de la forma que corría aquí dejaba la esquina de la tapa SIEMPRE circular, con cualquier esquina elegida — el fallo de las capturas de Wicho contra la 2.23 */
         var vertsPlateRawA = artPolyVerts(fArt, circPlateA, 0, 0);
-        var platePtsRawA = treatA === "bisel" ? artChamferA(vertsPlateRawA, legA * circPlateA / circMidA) : artRounded(vertsPlateRawA, vertsPlateRawA.map(function(){ return rPlateA; })); /* (2.14) la placa de la tapa sigue a la esquina elegida, como la base */
+        var platePtsRawA = artCleanLoop(treatA === "bisel" ? artChamferA(vertsPlateRawA, legA * circPlateA / circMidA) : artRounded(vertsPlateRawA, vertsPlateRawA.map(function(){ return rPlateA; }))); /* (2.14) la placa de la tapa sigue a la esquina elegida, como la base · (2.36) y entra LIMPIA: en Recta su radio es 0 y artRounded dejaba 7 puntos IDÉNTICOS por vértice (28 puntos, 24 tramos en cero en el Rombo) — con el hueco del Corte adentro, ese contorno duplicado también atoraba al triangulador y la cuña seguía aun con la línea limpia; verificado picando en sonda */
         var rowY2A = rowYA + bodyHA + S; /* (2.15) el cuerpo ocupa bodyHA en la plantilla: con la Redonda, sus tiras de vértice van en su propia fila bajo las paredes */
         var bbPlateA = bboxOfA(platePtsRawA), plateWA = Math.round((bbPlateA[2] - bbPlateA[0]) * 10) / 10, plateHA = Math.round((bbPlateA[3] - bbPlateA[1]) * 10) / 10;
         var cenPlateA = cenOfA(platePtsRawA, 0, rowY2A);
@@ -15485,27 +15448,55 @@ function bxBuildFromParams(p){
         var circFrOutA = apoFrOutA / cosNA, circFrInA = apoFrInA / cosNA;
         var vertsFrRawA = artPolyVerts(fArt, circFrOutA, 0, 0);
         var rFrOutA = treatA === "recta" ? 0 : radioA > 0 ? Math.max(0.5, radioA - t / 2 - 0.3) : fArt.rOut * circFrOutA / 46; /* (2.14) el marco curva concéntrico al radio puesto: radio menos su remetido del plano medio · (2.24) en Recta el marco también sale en pico (radio 0): es parte de la tapa y embona en la misma boca de vértices vivos del cuerpo */
-        var frPtsRawA = treatA === "bisel" ? artChamferA(vertsFrRawA, legA * circFrOutA / circMidA) : artRounded(vertsFrRawA, vertsFrRawA.map(function(){ return rFrOutA; }));
+        var frPtsRawA = artCleanLoop(treatA === "bisel" ? artChamferA(vertsFrRawA, legA * circFrOutA / circMidA) : artRounded(vertsFrRawA, vertsFrRawA.map(function(){ return rFrOutA; }))); /* (2.36) limpio como la placa: en Recta el marco también nacía con vértices duplicados */
         var frXA = plateWA + S;
         var cenFrA = cenOfA(frPtsRawA, frXA, rowY2A);
         var frPlacedA = placePtsA(frPtsRawA, frXA, rowY2A);
         var vertsFrInRawA = artPolyVerts(fArt, circFrInA, 0, 0);
         var rFrInA = treatA === "recta" ? 0 : radioA > 0 ? Math.max(0.5, radioA + (apoFrInA - apoMidA)) : fArt.rIn * circFrInA / 46; /* (2.24) el contorno interior del marco sigue a su exterior: en Recta, vértice vivo */
-        var frInRawA = treatA === "bisel" ? artChamferA(vertsFrInRawA, legA * circFrInA / circMidA) : artRounded(vertsFrInRawA, vertsFrInRawA.map(function(){ return rFrInA; }));
-        var frInPlacedA = frInRawA.map(function(q){ return [R2A(q[0] + cenFrA[0]), R2A(q[1] + cenFrA[1])]; });
-        var frCutsA = [{k: "p", pts: frInPlacedA}];
+        var frInRawA = artCleanLoop(treatA === "bisel" ? artChamferA(vertsFrInRawA, legA * circFrInA / circMidA) : artRounded(vertsFrInRawA, vertsFrInRawA.map(function(){ return rFrInA; }))); /* (2.36) el hueco del marco, limpio como su contorno */
+        /* (2.36 · LA CUÑA, SU CAUSA REAL — medida picando y con el
+           triangulador de la casa en Node) las muescas del marco
+           viajaban como huecos APARTE que se ENCIMABAN con el hueco
+           interior (su trapecio cruzaba el borde interior 2 mm
+           hacia adentro): huecos encimados = triangulación rota.
+           El marco — un anillo de ~4 564 mm² en el Rombo de la
+           captura — se extruía como placa casi sólida de
+           ~14 869 mm² tapando la ventana del Corte, y la «cuña
+           crema» era el objeto de adentro asomando por la rendija
+           que la triangulación dejaba. Con Grabado/Hueco la placa
+           sólida lo tapaba y no se veía. LA CURA EN LA FUENTE: la
+           muesca se INTEGRA al contorno interior como un solo lazo
+           — el mismo trapecio de siempre (7 mm de boca a 2 mm del
+           borde, 4,4 mm de fondo a frameWA·0,55), recortado donde
+           cruza el borde interior — y ese lazo único es el que
+           leen la escena y el archivo del paso 5. La pieza física
+           no cambia: cambia que ya no hay huecos encimados. */
+        var frInLoopA = frInRawA.slice(), frNotchCutsA = [];
+        var notchDepthA = frameWA * 0.55, notchHalfA = 3.5 - 1.3 * (2 / (2 + notchDepthA)); /* media boca de la muesca DONDE cruza el borde interior */
         for(var fi2A = 0; fi2A < fArt.n; fi2A++){
-          var vIa = artPolyVerts(fArt, circFrInA, cenFrA[0], cenFrA[1]);
-          var iA2 = vIa[fi2A], iB2 = vIa[(fi2A + 1) % vIa.length];
+          var iA2 = vertsFrInRawA[fi2A], iB2 = vertsFrInRawA[(fi2A + 1) % vertsFrInRawA.length];
           var iDirA = artNorm2([iB2[0] - iA2[0], iB2[1] - iA2[1]]);
           var iMidA = [(iA2[0] + iB2[0]) / 2, (iA2[1] + iB2[1]) / 2];
-          var iNInA = artNorm2([cenFrA[0] - iMidA[0], cenFrA[1] - iMidA[1]]);
-          var q1A = [iMidA[0] + iDirA[0] * 3.5 + iNInA[0] * 2, iMidA[1] + iDirA[1] * 3.5 + iNInA[1] * 2];
-          var q2A = [iMidA[0] - iDirA[0] * 3.5 + iNInA[0] * 2, iMidA[1] - iDirA[1] * 3.5 + iNInA[1] * 2];
-          var q3A = [iMidA[0] - iDirA[0] * 2.2 - iNInA[0] * frameWA * 0.55, iMidA[1] - iDirA[1] * 2.2 - iNInA[1] * frameWA * 0.55];
-          var q4A = [iMidA[0] + iDirA[0] * 2.2 - iNInA[0] * frameWA * 0.55, iMidA[1] + iDirA[1] * 2.2 - iNInA[1] * frameWA * 0.55];
-          frCutsA.push({k: "p", pts: [q1A, q2A, q3A, q4A]}); /* la muesca trapezoidal al centro de cada lado: la pestaña de registro del marco */
+          var iNInA = artNorm2([-iMidA[0], -iMidA[1]]);
+          var nEntryA = [iMidA[0] - iDirA[0] * notchHalfA, iMidA[1] - iDirA[1] * notchHalfA];
+          var nDeep1A = [iMidA[0] - iDirA[0] * 2.2 - iNInA[0] * notchDepthA, iMidA[1] - iDirA[1] * 2.2 - iNInA[1] * notchDepthA];
+          var nDeep2A = [iMidA[0] + iDirA[0] * 2.2 - iNInA[0] * notchDepthA, iMidA[1] + iDirA[1] * 2.2 - iNInA[1] * notchDepthA];
+          var nExitA = [iMidA[0] + iDirA[0] * notchHalfA, iMidA[1] + iDirA[1] * notchHalfA];
+          var segIA = -1;
+          for(var sjA = 0; sjA < frInLoopA.length; sjA++){
+            var sA = frInLoopA[sjA], sB = frInLoopA[(sjA + 1) % frInLoopA.length];
+            var svxA = sB[0] - sA[0], svyA = sB[1] - sA[1], sL2A = svxA * svxA + svyA * svyA;
+            if(!sL2A) continue;
+            var stA = ((nEntryA[0] - sA[0]) * svxA + (nEntryA[1] - sA[1]) * svyA) / sL2A;
+            var st2A = ((nExitA[0] - sA[0]) * svxA + (nExitA[1] - sA[1]) * svyA) / sL2A;
+            if(stA > 0.01 && st2A < 0.99 && Math.hypot(nEntryA[0] - (sA[0] + svxA * stA), nEntryA[1] - (sA[1] + svyA * stA)) < 0.01){ segIA = sjA; break; }
+          }
+          if(segIA >= 0) frInLoopA.splice(segIA + 1, 0, nEntryA, nDeep1A, nDeep2A, nExitA); /* la muesca trapezoidal al centro de cada lado, integrada: la pestaña de registro del marco */
+          else frNotchCutsA.push({k: "p", pts: [[iMidA[0] + iDirA[0] * 3.5 + iNInA[0] * 2 + cenFrA[0], iMidA[1] + iDirA[1] * 3.5 + iNInA[1] * 2 + cenFrA[1]], [iMidA[0] - iDirA[0] * 3.5 + iNInA[0] * 2 + cenFrA[0], iMidA[1] - iDirA[1] * 3.5 + iNInA[1] * 2 + cenFrA[1]], [nDeep1A[0] + cenFrA[0], nDeep1A[1] + cenFrA[1]], [nDeep2A[0] + cenFrA[0], nDeep2A[1] + cenFrA[1]]]}); /* sin tramo recto donde integrarla (forma muy chica): la muesca viaja como antes, declarada en el mismo panel */
         }
+        var frInPlacedA = frInLoopA.map(function(q){ return [R2A(q[0] + cenFrA[0]), R2A(q[1] + cenFrA[1])]; });
+        var frCutsA = [{k: "p", pts: frInPlacedA}].concat(frNotchCutsA);
         var bbFrA = bboxOfA(frPtsRawA);
         var framePnA = bxRawPanel("Tapa · Marco interior", Math.round((bbFrA[2] - bbFrA[0]) * 10) / 10, Math.round((bbFrA[3] - bbFrA[1]) * 10) / 10,
           "el marco interior de la tapa: corre por dentro de todo el borde y ENTRA en la boca (a 0,3 mm del polígono interior) — es la pestaña del embone a presión; sus muescas trapezoidales al centro de cada lado son las pestañas de registro del brief", frPlacedA, frCutsA);
@@ -15538,8 +15529,8 @@ function bxBuildFromParams(p){
               for(var liA = 0; liA < linePtsA.length; liA++){ var lpA = linePtsA[liA], lqA = linePtsA[(liA + 1) % linePtsA.length]; tapaA.eng.push([lpA[0], lpA[1], lqA[0], lqA[1]]); }
             } else if(p.art.trat === "hueco"){
               var kOutLnA = (lineApoA + 1.6) / lineApoA, kInLnA = (lineApoA - 1.6) / lineApoA;
-              var bandOutA = linePtsA.map(function(q){ return [R2A(cenPlateA[0] + (q[0] - cenPlateA[0]) * kOutLnA), R2A(cenPlateA[1] + (q[1] - cenPlateA[1]) * kOutLnA)]; });
-              var bandInA = linePtsA.map(function(q){ return [R2A(cenPlateA[0] + (q[0] - cenPlateA[0]) * kInLnA), R2A(cenPlateA[1] + (q[1] - cenPlateA[1]) * kInLnA)]; });
+              var bandOutA = artCleanLoop(linePtsA.map(function(q){ return [R2A(cenPlateA[0] + (q[0] - cenPlateA[0]) * kOutLnA), R2A(cenPlateA[1] + (q[1] - cenPlateA[1]) * kOutLnA)]; })); /* (2.36) la banda comparte el riesgo del Corte: sus dos contornos nacen del mismo trazo amontonado — la misma limpieza (artCleanLoop) antes de unirlos en la llave; su forma y su ancho (±1,6 mm) no cambian */
+              var bandInA = artCleanLoop(linePtsA.map(function(q){ return [R2A(cenPlateA[0] + (q[0] - cenPlateA[0]) * kInLnA), R2A(cenPlateA[1] + (q[1] - cenPlateA[1]) * kInLnA)]; }));
               var keyBandA = artBandKeyholeA(bandOutA, bandInA);
               tapaA.cuts.push({k: "p", pts: keyBandA});
               tapaA.len += cjLoopLen(keyBandA);
@@ -15557,9 +15548,16 @@ function bxBuildFromParams(p){
                  línea dibujada/groove y SALE; el Hueco conserva
                  su banda calada y el Grabado su surco, como
                  manda cada tratamiento. La línea NO se rediseña:
-                 es el mismo trazo verificado (artStepped) */
-              tapaA.cuts.push({k: "p", pts: linePtsA});
-              tapaA.len += cjLoopLen(linePtsA);
+                 es el mismo trazo verificado (artStepped) ·
+                 (2.36) pero entra LIMPIO al hueco (artCleanLoop):
+                 los puntos casi duplicados del redondeo de
+                 esquina atoraban al triangulador y la tapa salía
+                 con una cuña cruzando la ventana. El lazo limpio
+                 es la única fuente: escena, archivo del paso 5 y
+                 este largo de corte leen el mismo */
+              var lineCutA = artCleanLoop(linePtsA);
+              tapaA.cuts.push({k: "p", pts: lineCutA});
+              tapaA.len += cjLoopLen(lineCutA);
             }
             lineaDescA = " · línea escalonada " + (p.art.linea === "v2" ? "Opción 2" : "Versión 1") + " en " + tratNomA + " arriba en la tapa (apotema " + cjFmt(lineApoA) + " mm, remetida desde el asiento)" + (p.art.trat === "grabado" ? "" : p.art.trat === "hueco" ? " — el tratamiento va SOLO en el trazo de la línea: la placa queda sólida bajo ella" : " — el Corte ABRE el techo dentro del trazo: la pieza interior sale y queda la ventana cortada");
             tapaA.edgesTxt += lineaDescA;
@@ -20307,6 +20305,44 @@ function artStepped(verts, cornerR, version){
     points.push(A, b1, t1, t2, b2); radii.push(cornerR, stepR, stepR, stepR, stepR);
   }
   return artRounded(points, radii);
+}
+/* (2.36 · LA CUÑA EN LA TAPA ARTESANO — reporte de Wicho
+   2026-12-22: Rombo Artesano · Corte, una cuña crema cruzaba la
+   ventana y la línea se veía rota) EL PORQUÉ: artRounded muestrea
+   cada esquina con 7 puntos y en los escalones de la línea esos
+   puntos quedan amontonados a ~0,05 mm uno de otro, casi
+   duplicados (140 puntos en el Rombo). Como surco (Grabado) o
+   banda (Hueco) no estorban, pero desde la 2.24 el Corte mete
+   ese lazo crudo como HUECO REAL de la placa y el triangulador
+   (rgShapeOf → THREE/Earcut) se atora con los casi duplicados:
+   tira triángulos grandes cruzando la abertura — la cuña ES la
+   tapa mal triangulada enseñando su interior, la misma familia
+   de fallo que la 2.14 documentó con contornos anidados.
+   LA LIMPIEZA, EN UN SOLO LUGAR: antes de que el lazo sea hueco
+   se quitan los puntos que queden a menos de 0,15 mm del
+   anterior (y el duplicado de cierre si lo hay). La forma del
+   trazo no cambia — solo pierde la basura que atora al
+   triangulador — y el lazo limpio es el ÚNICO que viaja a
+   tapaA.cuts: escena, archivo del paso 5 y largo de corte
+   (tapaA.len, recalculado de él) leen la misma fuente. Grabado
+   y Hueco conservan su trazo y su banda tal cual, y Cajas 3D
+   (bx3ArtLinePts) no se toca.
+   SEGUNDA MITAD, MEDIDA PICANDO: con la línea ya limpia la cuña
+   SEGUÍA, y también con la placa limpia (en Recta su radio es 0
+   y artRounded deja 7 puntos idénticos por vértice — Rombo: 28
+   puntos, 24 tramos en cero —; la misma limpieza entra pues al
+   contorno de la tapa y a los del marco, en su fuente, y el
+   archivo del paso 5 hereda lazos sin duplicados). La causa que
+   sí tapaba la ventana era otra y vive en el marco interior:
+   sus muescas encimadas con su hueco (ver su construcción). */
+function artCleanLoop(pts){
+  var out = [];
+  (pts || []).forEach(function(q){
+    var last = out[out.length - 1];
+    if(!last || Math.hypot(q[0] - last[0], q[1] - last[1]) >= 0.15) out.push(q);
+  });
+  while(out.length > 1 && Math.hypot(out[out.length - 1][0] - out[0][0], out[out.length - 1][1] - out[0][1]) < 0.15) out.pop();
+  return out.length >= 3 ? out : pts;
 }
 function rgArtesanoModel(g){
   var H = g.H, t = g.t;
@@ -26337,32 +26373,4 @@ var cineFlashEl = document.getElementById("cineFlash");
 var cineGhostEl = document.getElementById("cineGhost");
 var cineFadeVal = 0, cineBlurVal = 0, cineFlashVal = 0, cineGhostVal = 0;
 function setCineFade(v){ cineFadeVal = v; cineFade.style.opacity = v; }
-function setCineFlash(v){ cineFlashVal = v; if(cineFlashEl) cineFlashEl.style.opacity = v; }
-/* Logo grande de la apertura/cierre del guion: v va de 0 (apagado)
-   a 1 (iluminado del todo). El mismo valor lo pinta el grabador en
-   el video, y mientras el logo grande manda, la marca chica de la
-   esquina se retira para no duplicar el logo en pantalla. */
-var cineLogoEl = document.getElementById("cineLogos"); /* 1.78: el fundido/enfoque mueve el CONTENEDOR (admite el logo de colaboración) */
-var cineLogoVal = 0;
-function setCineLogo(v){
-  cineLogoVal = v;
-  if(cineLogoEl){
-    cineLogoEl.style.opacity = v;
-    cineLogoEl.style.filter = "brightness(" + (0.35 + 0.65*v).toFixed(2) + ")";
-    cineLogoEl.style.transform = "translate(-50%,-50%) scale(" + (0.97 + 0.03*v).toFixed(3) + ")";
-  }
-  var lo = document.getElementById("logoOverlay");
-  if(lo) lo.style.opacity = v > 0.02 ? String(Math.max(0, 1 - v*1.6)) : "";
-}
-function setCineGhost(v){
-  cineGhostVal = v;
-  if(cineGhostEl){ cineGhostEl.style.opacity = v; if(v <= 0) cineGhostEl.style.clipPath = ""; }
-}
-/* Disolvencia con fantasma: al cambiar de toma se congela el último
-   cuadro de la escena que sale y queda flotando sobre la que entra,
-   desvaneciéndose — la escena anterior se va mientras la nueva ya
-   está entrando, como pidió Wicho. */
-function cineCaptureGhost(){
-  /* el fantasma se congela si la transición del SIGUIENTE corte lo usa */
-  var nextTr = cineGapTr(cine.shot + 1);
-  if(["disolvencia","cruzado","barrido","whip","iris"].indexOf(nextT
+function setCineFlash(v){ cineFlashVal = v; if(cineFlashEl) cineFlashEl.style.opa
