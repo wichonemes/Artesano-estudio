@@ -18,7 +18,7 @@
      fuente de versión de la app (la misma que enseña el sello
      «2.0» y la que llevará el BUNDLED_APP_VERSION del paquete).
      Se sube junto con APP_VERSION en cada ronda. -->
-<meta name="app-version" content="2.34">
+<meta name="app-version" content="2.35">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Artesano Lab">
