@@ -1,0 +1,123 @@
+# Artesano Lab — compilador en la nube (GitHub Actions)
+#
+# Que hace, al publicar una version nueva de la app (push que toque app/**
+# o disparo manual desde la pestana Actions):
+#   1. Compila la APK con el envoltorio de wrapper/ y la app de app/www/
+#      adentro, firmada con la llave guardada en los secretos del repo.
+#   2. Sube la APK como Release (etiqueta v<VERSION>).
+#   3. Arma app-<VERSION>.zip desde app/www/, genera version.json con las
+#      URLs canonicas (Artesano-estudio con mayuscula) y su SHA-256, y los
+#      commitea a la raiz del repo — GitHub Pages los sirve y el telefono
+#      se actualiza solo al abrir la app.
+#
+# Secretos necesarios (Settings > Secrets and variables > Actions):
+#   KEYSTORE_BASE64    la llave de firma en base64
+#   KEYSTORE_PASSWORD  contrasena de la llave
+#   KEY_ALIAS          alias de la llave (artesano)
+#   KEY_PASSWORD       contrasena de la llave (la misma)
+
+name: build-and-publish
+
+on:
+  push:
+    paths:
+      - "app/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Leer version
+        id: ver
+        run: |
+          V=$(tr -d ' \r\n' < app/VERSION)
+          if [ -z "$V" ]; then echo "app/VERSION esta vacio"; exit 1; fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Version a publicar: $V"
+
+      - name: Obtener la app (app/www o el zip ya publicado)
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          if [ -f app/www/index.html ]; then
+            echo "Usando app/www del repo"
+          else
+            echo "app/www no viene en el repo: bajo el zip publicado de la $V"
+            curl -fL "https://wichonemes.github.io/Artesano-estudio/app-$V.zip" -o "/tmp/app-$V.zip"
+            mkdir -p app/www
+            unzip -q "/tmp/app-$V.zip" -d app/www
+          fi
+          test -f app/www/index.html
+
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Llave de firma desde el secreto
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/keystore.p12"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/keystore.p12" >> "$GITHUB_ENV"
+
+      - name: Meter la app en el envoltorio y sellar la version
+        run: |
+          rm -rf wrapper/app/src/main/assets/www
+          mkdir -p wrapper/app/src/main/assets/www
+          cp -r app/www/. wrapper/app/src/main/assets/www/
+          sed -i -E "s/BUNDLED_APP_VERSION = \"[^\"]*\"/BUNDLED_APP_VERSION = \"${{ steps.ver.outputs.version }}\"/" \
+            wrapper/app/src/main/java/com/artesanodigital/estudio/MainActivity.java
+          grep -n "BUNDLED_APP_VERSION = \|Artesano-estudio/version.json" \
+            wrapper/app/src/main/java/com/artesanodigital/estudio/MainActivity.java
+
+      - name: Compilar la APK (release firmada)
+        working-directory: wrapper
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: Publicar la APK como Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          cp wrapper/app/build/outputs/apk/release/app-release.apk "ArtesanoLab-$V.apk"
+          gh release create "v$V" "ArtesanoLab-$V.apk" --title "Artesano Lab $V" \
+            --notes "APK compilada en la nube. La app tambien se actualiza sola por el canal de versiones." \
+            || gh release upload "v$V" "ArtesanoLab-$V.apk" --clobber
+
+      - name: Armar el zip de actualizacion y version.json
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          rm -f "app-$V.zip"
+          (cd app/www && zip -qr "../../app-$V.zip" index.html assets)
+          SHA=$(sha256sum "app-$V.zip" | cut -d' ' -f1)
+          printf '{\n  "version": "%s",\n  "url": "https://wichonemes.github.io/Artesano-estudio/app-%s.zip",\n  "sha256": "%s"\n}\n' \
+            "$V" "$V" "$SHA" > version.json
+          cat version.json
+
+      - name: Commitear el zip y version.json a la raiz (Pages)
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "app-$V.zip" version.json
+          if git diff --cached --quiet; then
+            echo "Sin cambios que publicar"
+          else
+            git commit -m "Publica la $V (zip + version.json desde Actions)"
+            git push
+          fi
