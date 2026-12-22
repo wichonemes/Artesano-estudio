@@ -362,6 +362,36 @@ public class MainActivity extends Activity {
         }
     }
 
+
+    // Al salir de la app (otra ventana/llamada), la musica se calla:
+    // se pausan los elementos de audio/video y cualquier AudioContext global.
+    @Override protected void onPause() {
+        super.onPause();
+        if (web != null) {
+            web.evaluateJavascript(
+                "window.__artesanoBg={ctx:[],file:false};" +
+                "document.querySelectorAll('audio,video').forEach(function(m){try{m.pause()}catch(e){}});" +
+                "[window.music,window.sfx].forEach(function(o){try{if(o&&o.ctx&&o.ctx.state==='running'){window.__artesanoBg.ctx.push(o.ctx);o.ctx.suspend();}}catch(e){}});" +
+                "try{if(window.music&&music.fileEl&&!music.fileEl.paused){window.__artesanoBg.file=true;music.fileEl.pause();}}catch(e){}",
+                null);
+            web.onPause();
+            web.pauseTimers();
+        }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (web != null) {
+            web.onResume();
+            web.resumeTimers();
+            web.evaluateJavascript(
+                "try{var b=window.__artesanoBg;if(b){b.ctx.forEach(function(c){try{c.resume()}catch(e){}});" +
+                "if(b.file&&window.music&&music.on&&music.fileEl){var p=music.fileEl.play();if(p&&p.catch)p.catch(function(){});}" +
+                "window.__artesanoBg=null;}}catch(e){}",
+                null);
+        }
+    }
+
     @Override public void onBackPressed() {
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
