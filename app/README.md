@@ -11,3 +11,5 @@ Al hacer push de cambios en esta carpeta, el workflow
 `.github/workflows/build-and-publish.yml` compila la APK firmada, la sube
 como Release `v<VERSION>`, y commitea `app-<VERSION>.zip` + `version.json`
 a la raíz del repo, de donde GitHub Pages los sirve al teléfono.
+
+> Corrida de prueba del flujo: 2.24 (la nube compila y republica la misma version para probar el canal).
