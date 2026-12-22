@@ -17,3 +17,5 @@ a la raíz del repo, de donde GitHub Pages los sirve al teléfono.
 > Segunda corrida: corregido el error de sintaxis en MainActivity (onActivityResult).
 
 > Tercera corrida: secretos de firma re-guardados con largo verificado.
+
+> Cuarta corrida: llave regenerada en formato clasico (3DES/SHA1).
