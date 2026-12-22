@@ -1,0 +1,40 @@
+plugins { id 'com.android.application' }
+
+// Firma en la nube (GitHub Actions): solo si KEYSTORE_PATH viene en el
+// entorno. Sin el, la compilacion local (OpenCode) queda como siempre.
+def cloudKeystore = System.getenv("KEYSTORE_PATH")
+
+android {
+    namespace 'com.artesanodigital.estudio'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.artesanodigital.estudio'
+        minSdk 24
+        targetSdk 34
+        versionCode 375
+        versionName '3.75'
+    }
+    signingConfigs {
+        if (cloudKeystore) {
+            cloud {
+                storeFile file(cloudKeystore)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (cloudKeystore) { signingConfig signingConfigs.cloud }
+        }
+    }
+}
+
+dependencies {
+    // 3.75: WebViewAssetLoader — sirve la app con origen https local para
+    // que fetch() pueda cargar los modelos 3D y texturas (con file:// el
+    // WebView los bloquea y Playera/Sudadera/Gorras no abrian).
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

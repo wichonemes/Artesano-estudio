@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><style name="Theme.ArtesanoEstudio" parent="android:Theme.Material.NoActionBar"><item name="android:windowBackground">#10181C</item><item name="android:statusBarColor">#10181C</item></style></resources>
