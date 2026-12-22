@@ -347,7 +347,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
-        super.onActivityResult(req, res, Intent data);
+        super.onActivityResult(req, res, data);
         if (req == FILE_CHOOSER && fileCallback != null) {
             Uri[] out = null;
             if (res == RESULT_OK && data != null) {

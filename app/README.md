@@ -13,3 +13,5 @@ como Release `v<VERSION>`, y commitea `app-<VERSION>.zip` + `version.json`
 a la raíz del repo, de donde GitHub Pages los sirve al teléfono.
 
 > Corrida de prueba del flujo: 2.24 (la nube compila y republica la misma version para probar el canal).
+
+> Segunda corrida: corregido el error de sintaxis en MainActivity (onActivityResult).
