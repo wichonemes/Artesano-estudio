@@ -1,4 +1,1034 @@
-guna",n:"Sin transición"}];
+r) < 0 || !cineGhostEl) return;
+  try{
+    renderer.render(scene, camera);
+    cineGhostEl.src = renderer.domElement.toDataURL("image/jpeg", 0.72);
+    cineGhostEl.style.opacity = 0.92;
+    cineGhostVal = 0.92;
+  }catch(e){}
+}
+function setCineBlur(v){
+  cineBlurVal = v;
+  renderer.domElement.style.filter = v > 0.15 ? "blur(" + v.toFixed(1) + "px)" : "";
+}
+function designFrontRy(){
+  if(isGarment()) return GZ()[state.shirtZone].view;
+  if(state.product==="bolsa") return state.bagSide==="atras" ? Math.PI : 0;
+  if(state.product==="taza" && state.mugZone==="asa") return -1.85;
+  if(state.product==="taza") return Math.PI/2; /* el frente de la taza es −X: la imagen se centra opuesta al asa */
+  return 0;
+}
+function cineShotDefs(){
+  var fr = designFrontRy();
+  function P(ry, rx, z, x){ return {ry:ry, rx:rx, z:z, x:x||0}; }
+  return {
+    /* Tomas de nivel PUBLICITARIO, no movimientos simples: cada una
+       combina viaje, altura, zoom y desplazamiento lateral para que
+       la luz acaricie el acabado (metalizados y glitter lucen al
+       moverse) y el encuadre viva en tres cuartos. Nada de tomas
+       planas sin movimiento ni ángulos que deformen la pieza.
+       AMPLITUDES MEDIDAS (queja de Wicho: unas tomas se veían
+       acartonadas — cámara congelada — y otras giraban y hacían
+       zoom in/out rápido como juguete): ningún giro pasa de ~85°
+       por toma, los barridos de inclinación son cortos y TODA toma
+       respira con una deriva mínima: ninguna pose inicial es igual
+       a la final. Las tomas GENERALES empujan poco (~1.5×); las de
+       DETALLE al estampado (dolly-in, macro, rack, aterrizaje) sí
+       se acercan «lo más cerca» — hasta ~3× — porque su mira es el
+       diseño: el estampado llena el cuadro y da el efecto de
+       intriga que pidió Wicho. */
+    dron:        {n:"Dron · de abajo hacia arriba", a:P(fr-0.28,-0.32,1.10,-0.10), b:P(fr+0.28,0.38,1.05,0.10)},
+    aterrizaje:  {n:"Dron que aterriza en el detalle", a:P(fr+0.30,0.55,1.02), b:P(fr,0.04,2.30)},
+    revelado:    {n:"Revelado · sube desde abajo", a:P(fr-0.20,-0.40,1.12), b:P(fr+0.14,0.10,1.03)},
+    borde:       {n:"Revelado desde detrás del borde", a:P(fr+1.80,0.10,1.22), b:P(fr+0.32,0.05,1.05)},
+    orbita34:    {n:"Órbita 3/4 pausada", a:P(fr-0.42,0.09,1.02), b:P(fr+0.55,0.10,1.10)},
+    heroeBajo:   {n:"Órbita baja · héroe", a:P(fr-0.74,-0.32,1.05), b:P(fr+0.74,-0.27,1.10)},
+    zoomin:      {n:"Dolly-in lento al estampado", a:P(fr-0.07,0.04,1.12), b:P(fr+0.02,0.03,2.55)},
+    zoomout:     {n:"Zoom out lento", a:P(fr-0.04,0.05,1.44), b:P(fr+0.06,0.05,0.98)},
+    traveling:   {n:"Travelling lateral con parallax", a:P(fr+0.30,0.05,1.06,-0.55), b:P(fr-0.18,0.05,1.06,0.55)},
+    rasante:     {n:"Barrido rasante · textura y acabado", a:P(fr-0.52,0.02,1.95,-0.30), b:P(fr+0.36,0.02,1.95,0.30)},
+    picado:      {n:"Picado · desde arriba", a:P(fr+0.32,0.18,1.08), b:P(fr+0.32,0.55,1.12)},
+    contrapicado:{n:"Contrapicado · héroe desde abajo", a:P(fr-0.28,-0.10,1.06), b:P(fr-0.20,-0.32,1.16)},
+    acercamiento:{n:"Acercamiento lento", a:P(fr+0.10,0.05,1.00), b:P(fr+0.14,0.05,2.05)},
+    macro:       {n:"Macro al estampado", a:P(fr-0.03,0.04,1.85,-0.06), b:P(fr+0.03,0.04,3.05,0.06)},
+    macroRack:   {n:"Macro con rack focus", a:P(fr-0.05,0.04,1.95), b:P(fr+0.05,0.04,2.85), rack:true},
+    vertigo:     {n:"Giro con zoom · suave", a:P(fr-0.58,0.06,1.04), b:P(fr+0.58,0.06,1.26)},
+    contorno:    {n:"Paneo que sigue el contorno", a:P(fr-0.72,0.05,1.85), b:P(fr+0.72,0.05,1.85)},
+    rack:        {n:"Enfoque con desenfoque", a:P(fr-0.06,0.02,2.10), b:P(fr+0.06,0.03,2.45), rack:true},
+    frontal:     {n:"Frontal con empuje suave", a:P(fr-0.04,0.03,1.00), b:P(fr+0.04,0.03,1.16)},
+    general:     {n:"Plano general · producto completo", a:P(fr-0.30,0.06,0.82), b:P(fr+0.30,0.06,0.82)},
+    apertura:    {n:"Apertura y cierre · la caja armada", a:P(fr-0.55,0.55,1.12), b:P(fr+0.55,0.45,1.02), fold:true}, /* DESDE ARRIBA (1.30): la misma toma del guion por zonas — 3/4 alto para ver la caja abrirse */
+    lateral:     {n:"Lateral con deriva suave", a:P(fr+Math.PI/2-0.16,0.05,1.02), b:P(fr+Math.PI/2+0.16,0.05,1.02)},
+    cenital:     {n:"Vista cenital", a:P(fr+0.25,0.48,1.04), b:P(fr+0.25,0.88,1.08)},
+    orbita360:   {n:"Órbita pausada 180°", a:P(fr-0.15,0.08,1.02), b:P(fr-0.15+Math.PI,0.08,1.02)}
+  };
+}
+var CINE_ORDER = ["dron","aterrizaje","revelado","borde","orbita34","heroeBajo","zoomin","zoomout","traveling","rasante","picado","contrapicado","acercamiento","macro","macroRack","vertigo","contorno","rack","frontal","general","lateral","cenital","orbita360","apertura"];
+/* ===== Cine según las zonas con diseño: el GUION =====
+   La secuencia sigue el guion de presentación de producto que
+   pidió Wicho, adaptable a cada producto según sus zonas con
+   diseño: (1) apertura en negro con el logo de Artesano Digital
+   al centro iluminándose poco a poco y revelado del producto,
+   (2) giro lento del producto completo, (3) detalle del estampado
+   del frente, (4) disolvencia al de atrás, (5) recorrido por los
+   demás estampados en orden natural (mangas/costados, gorro,
+   bajos) y (6) cierre en héroe con fundido a negro y el logo.
+   Zona sin diseño se salta; con un solo estampado el guion se
+   acorta solo, sin rellenar con tomas repetidas. Sin diseños, el
+   cine usa la lista manual de siempre, también envuelta en la
+   apertura y el cierre con logo. El mismo playlist corre en vivo
+   y en el video grabado. */
+var cineZonasOn = true;
+function cineZonePose(zone){
+  if(isGarment()){
+    var Z = GZ()[zone]; if(!Z) return {ry:0, rx:0.03, z:1.5};
+    var rx = 0.04;
+    if(zone.indexOf("bajo") === 0) rx = 0.30;
+    if(zone === "canguro") rx = 0.24; /* (3.08) la bolsa va baja en el frente: la toma se inclina un poco hacia ella, como con los bajos */
+    if(zone === "frente") rx = 0.14; /* (3.27) «Todo el frente» cruza pecho y bolsa: la toma se inclina a medias, entre el pecho y la canguro */
+    if(zone === "gorro") rx = 0.36;
+    if(zone.indexOf("manga") === 0) rx = 0.02;
+    return {ry:Z.view, rx:rx, z:1.52};
+  }
+  if(state.product === "taza"){
+    if(zone === "asa") return {ry:-1.85, rx:0.05, z:1.50};
+    if(zone === "base") return {ry:Math.PI / 2, rx:-0.55, z:1.45};
+    return {ry:Math.PI / 2, rx:0.03, z:1.45};
+  }
+  if(state.product === "termo"){
+    if(zone === "tapa") return {ry:0.45, rx:0.64, z:1.38};
+    return {ry:0, rx:0.03, z:1.45};
+  }
+  if(state.product === "bolsa") return {ry: zone === "atras" ? Math.PI : 0, rx:0.03, z:1.45};
+  return {ry:0, rx:0.15, z:1.50};
+}
+/* Punto del ESTAMPADO de una zona, en el espacio del grupo ya
+   centrado y girado a la vista de su toma: la mira de las tomas de
+   detalle apunta AHÍ y no al centro de la pieza. Solo así el
+   acercamiento puede ser «lo más cerca» sin perder el diseño del
+   cuadro — el efecto de intriga que pidió Wicho: el estampado llena
+   la pantalla, no se alcanza a ver qué es, y la intriga se resuelve
+   cuando la cámara abre al plano general. En prendas el punto sale
+   del campo medido de la propia malla (centro de la zona sobre su
+   superficie); en los demás productos, de su geometría conocida. */
+function cineZoneAnchor(zone, ry){
+  try{
+    var C = productGroup.userData.center || new THREE.Vector3();
+    var p = null;
+    if(isGarment()){
+      var fld = GF() ? GF()[zone] : null, Z = GZ()[zone];
+      if(!fld || !Z) return null;
+      if(fld.sleeve){
+        var sv = fld.sleeve;
+        p = sv.A.clone().addScaledVector(sv.axis, sv.t0).addScaledVector(sv.n, sv.fnC(sv.t0, 0) + 0.03);
+      } else {
+        p = fld.o.clone().addScaledVector(fld.u, Z.cu).addScaledVector(fld.v, Z.cv).addScaledVector(fld.n, fld.fn(Z.cu, Z.cv) + 0.03);
+      }
+    }
+    else if(state.product === "taza"){
+      if(zone === "asa") p = new THREE.Vector3(1.30, 0.05, 0);
+      else if(zone === "base") p = new THREE.Vector3(0, -0.86, 0);
+      else p = new THREE.Vector3(-0.84, 0.10, 0);
+    }
+    else if(state.product === "termo"){
+      if(zone === "tapa") p = new THREE.Vector3(0, 1.02, 0);
+      else p = new THREE.Vector3(0, 0.02, 0.52);
+    }
+    else if(state.product === "bolsa"){ var AB = AREAS.bolsa; p = new THREE.Vector3(0, AB.cy || 0, zone === "atras" ? -AB.z : AB.z); }
+    else if(state.product === "placa"){ p = new THREE.Vector3(0, 0, 0.10); }
+    if(!p) return null;
+    p.sub(C).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry || 0);
+    return {tx:p.x, ty:p.y};
+  }catch(e){ return null; }
+}
+/* ===== CUADRANTES del área de impresión =====
+   El área de cada zona se divide en una rejilla de 3 × 3 (arriba /
+   centro / abajo × izquierda / centro / derecha) y cada DISEÑO
+   puesto se ubica en su sector según dónde quedó DENTRO del área
+   — no en el centro de la zona, que era lo de antes: un estampado
+   chico en una esquina salía del cuadro al acercar la cámara. Con
+   el sector ubicado, la toma de detalle apunta su mira al centro
+   real del diseño y el plano sale bien encuadrado siempre. */
+function cineSectorName(nx, ny){
+  var col = nx < 1/3 ? "izquierda" : nx > 2/3 ? "derecha" : "centro";
+  var row = ny > 2/3 ? "arriba" : ny < 1/3 ? "abajo" : "centro";
+  if(row === "centro" && col === "centro") return "al centro";
+  if(col === "centro") return row + " al centro";
+  if(row === "centro") return "al centro a la " + col;
+  return row + " a la " + col;
+}
+/* Foco de UN diseño concreto de una zona: su punto sobre la pieza
+   (misma convención que cineZoneAnchor: relativo al centro real
+   de la pieza y girado a la vista de la zona) y su posición
+   normalizada (nx, ny) dentro del área de impresión, de donde
+   sale su cuadrante. La posición sale de la capa misma (snap):
+   en prendas, sus coordenadas dentro de la zona; en la taza y el
+   termo, su desplazamiento dentro del cilindro envolvente; en la
+   bolsa y la placa, su posición sobre la cara. */
+function cineDesignFocus(zone, snap){
+  try{
+    var C = productGroup.userData.center || new THREE.Vector3();
+    var ry = cineZonePose(zone).ry;
+    var Y = new THREE.Vector3(0, 1, 0);
+    var p = null, nx = 0.5, ny = 0.5;
+    var sx = snap && snap.x != null ? snap.x : null;
+    var sy = snap && snap.y != null ? snap.y : null;
+    function clamp01(v){ return Math.max(0, Math.min(1, v)); }
+    if(isGarment()){
+      var Z = GZ()[zone], fld = GF() ? GF()[zone] : null;
+      if(!Z) return null;
+      if(fld && fld.sleeve){
+        /* manga envolvente: a lo largo del brazo manda el hombro
+           (arriba) contra la bocamanga/puño (abajo); alrededor del
+           tubo, el ángulo desde el frente visible */
+        var sv = fld.sleeve;
+        var along = (sx != null ? sx : Z.cu) - Z.cu;
+        var t = sv.t0 + along;
+        var ang = THREE.MathUtils.clamp(sy || 0, -1.25, 1.25);
+        var rad = sv.fnC(t, ang) + 0.03;
+        p = sv.A.clone().addScaledVector(sv.axis, t)
+          .addScaledVector(sv.n, Math.cos(ang) * rad)
+          .addScaledVector(sv.v, Math.sin(ang) * rad);
+        nx = 0.5 + ang / 2.5;
+        ny = 0.5 - THREE.MathUtils.clamp(along / Math.max(0.2, Z.w), -0.5, 0.5);
+      } else if(fld){
+        var u = sx != null ? sx : Z.cu, v = sy != null ? sy : Z.cv;
+        p = fld.o.clone().addScaledVector(fld.u, u).addScaledVector(fld.v, v).addScaledVector(fld.n, fld.fn(u, v) + 0.03);
+        nx = (u - (Z.cu - Z.w / 2)) / Math.max(0.05, Z.w);
+        ny = (v - (Z.cv - Z.h / 2)) / Math.max(0.05, Z.h);
+      }
+    }
+    else if(state.product === "taza" && zone === "asa"){
+      var dyA = snap ? (snap.asaDy || 0) : 0;
+      p = new THREE.Vector3(1.30, 0.10 + dyA, 0);
+      nx = 0.5; ny = 0.5 + dyA / 0.32;
+    }
+    else if(state.product === "taza" && zone === "base"){
+      var bx = snap ? (snap.bx || 0) : 0, by = snap ? (snap.by || 0) : 0;
+      p = new THREE.Vector3(bx * 0.5, -0.86, -by * 0.5);
+      nx = 0.5 + bx; ny = 0.5 + by;
+    }
+    else if(state.product === "taza" || state.product === "termo"){
+      if(zone === "tapa"){ p = new THREE.Vector3(0, 1.02, 0); }
+      else {
+        /* cilindro envolvente: el diseño se mueve DENTRO del área
+           con los desplazamientos de su textura (cx alrededor,
+           cy en vertical); su centro real sale de esos dos datos */
+        var cc = CURVED[state.product]; if(!cc) return null;
+        var cx = snap ? (snap.cx != null ? snap.cx : (snap.x || 0)) : 0;
+        var cy = snap ? (snap.cy != null ? snap.cy : (snap.y || 0)) : 0;
+        var sc = snap && snap.scale ? snap.scale : 1;
+        var rAvg = (cc.rt + cc.rb) / 2;
+        var ang2 = THREE.MathUtils.clamp(-cx * cc.h * sc / rAvg, -1.15, 1.15);
+        var base = state.product === "taza" ? new THREE.Vector3(-rAvg, cc.y, 0) : new THREE.Vector3(0, cc.y, rAvg);
+        p = base.applyAxisAngle(Y, ang2);
+        p.y = THREE.MathUtils.clamp(cc.y - cy * sc * cc.h, cc.y - cc.h * 0.55, cc.y + cc.h * 0.55);
+        nx = 0.5 + ang2 / 2.3;
+        ny = 0.5 + (p.y - cc.y) / cc.h;
+      }
+    }
+    else if(state.product === "bolsa"){
+      var A = AREAS.bolsa;
+      var px = sx || 0, py = sy != null ? sy : A.cy;
+      p = new THREE.Vector3(px, py, zone === "atras" ? -A.z : A.z);
+      nx = 0.5 + px / A.w; ny = 0.5 + (py - A.cy) / A.h;
+    }
+    else if(state.product === "placa"){
+      var pw = pieceWorldSize();
+      var qx = sx || 0, qy = sy || 0;
+      p = new THREE.Vector3(qx, qy, 0.10);
+      nx = 0.5 + qx / Math.max(0.2, pw.w); ny = 0.5 + qy / Math.max(0.2, pw.h);
+    }
+    if(!p) return null;
+    p.sub(C).applyAxisAngle(Y, ry || 0);
+    return {tx:p.x, ty:p.y, nx:clamp01(nx), ny:clamp01(ny)};
+  }catch(e){ return null; }
+}
+/* Las capas (diseños) puestos en una zona, en su orden de pila:
+   cada una recibe su propia toma de detalle con su cuadrante */
+function cineZoneEntries(zone){
+  try{
+    if(isGarment()) return zoneLayerList(zone);
+    if(state.product === "taza") return mugLayerList(zone);
+    if(state.product === "termo" && zone !== "cuerpo") return []; /* la tapa no lleva diseño: su toma va al centro de la zona */
+    var all = appliedEntries();
+    if(state.product === "bolsa"){
+      return all.filter(function(e){ return (zone === "atras") === !!(e.snap && e.snap.bagSide === "atras"); }).map(function(e){ return e.snap; });
+    }
+    return all.map(function(e){ return e.snap; });
+  }catch(e){ return []; }
+}
+function cineZonesPresent(){
+  var entries = [];
+  try{ entries = appliedEntries(); }catch(e){}
+  var zones = [];
+  function add(z, n){ for(var i = 0; i < zones.length; i++) if(zones[i].z === z) return; zones.push({z:z, n:n}); }
+  if(isGarment()){
+    var seen = {};
+    entries.forEach(function(e){ seen[e.zone] = e.zoneName; });
+    ["pecho","canguro","frente","mangaIzq","mangaDer","bajoFrente","espalda","bajoEspalda","gorro"].forEach(function(z){ if(seen[z]) add(z, seen[z]); });
+    Object.keys(seen).forEach(function(z){ add(z, seen[z]); });
+  } else if(state.product === "taza"){
+    var seen2 = {};
+    entries.forEach(function(e){ seen2[e.zone] = e.zoneName; });
+    ["cuerpo","asa","base"].forEach(function(z){ if(seen2[z]) add(z, seen2[z]); });
+  } else if(state.product === "termo"){
+    if(entries.length) add("cuerpo", "Cuerpo");
+    add("tapa", "Tapa");
+  } else if(state.product === "bolsa"){
+    var f = false, b = false;
+    entries.forEach(function(e){ if(e.snap && e.snap.bagSide === "atras") b = true; else f = true; });
+    if(f) add("adelante", "Frente");
+    if(b) add("atras", "Atrás");
+  } else if(state.product === "placa"){
+    if(entries.length || state.designImg) add("cara", "Cara de la placa");
+  }
+  return zones;
+}
+/* Tomas fijas del guion: la APERTURA (negro + logo que se ilumina
+   y revelado) y el CIERRE (fundido a negro + logo). Duran menos
+   que el ritmo general de tomas: traen su propio dur, que sale del
+   ESTILO activo (1.88): en Lento la permanencia completa del logo
+   (4200/3600); en Medio y Rápido, recortada. El cierre usa la
+   MISMA cifra en vivo y en la exportación (cineOutroMs es el
+   REC_OUTRO_MS de antes, ahora por estilo), para que la duración
+   de la hoja sea la del archivo. */
+function cineIntroMs(){ return (typeof cine !== "undefined" && cine && cine.introDur) || 4200; }
+function cineOutroMs(){ return (typeof cine !== "undefined" && cine && cine.outroDur) || 3600; }
+/* Escala de las tomas fijas largas (apertura de la caja armada,
+   explosión del Generador, pase del lote, catálogo): íntegras en
+   Lento (fixedF 1) y solo más ágiles en Medio y Rápido. */
+function cineFixedMs(base){ var ff = (typeof cine !== "undefined" && cine && cine.fixedF != null) ? cine.fixedF : 1; return Math.round(base * ff); }
+function cineIntroShot(ry){
+  var p = {ry:ry, rx:0.06, z:1, x:0};
+  return {n:"Apertura · logo Artesano Estudio", _key:"intro", intro:true, dur:cineIntroMs(), a:p, b:{ry:ry, rx:0.06, z:1, x:0}};
+}
+function cineOutroShot(ry){
+  var p = {ry:ry, rx:0.05, z:1, x:0};
+  return {n:"Cierre · logo", _key:"outro", outroLogo:true, dur:cineOutroMs(), a:p, b:{ry:ry, rx:0.05, z:1, x:0}};
+}
+/* ¿Lo puesto es una CAJA o una BOLSA? (la caja/bolsa armada sobre
+   la placa, el Generador incluido, o el producto Bolsa): sus tomas
+   van DESDE ARRIBA — replanteo 1.30, Wicho 2026-12-13 20:04: las
+   tomas casi frontales (rx 0.07–0.16) la dejaban muy abajo en el
+   cuadro y sin lucir; la vista vistosa de una caja es el 3/4 alto,
+   que enseña tapa, frente y un lateral con el producto centrado. */
+function cineEsCajaOBolsa(){
+  try{
+    if(state.product === "bolsa") return true;
+    if(state.product === "placa" && typeof cjCajaEnPlaca === "function" && cjCajaEnPlaca()) return true;
+  }catch(e){}
+  return false;
+}
+/* EL GENERADOR EN EL CINE (1.30): su diseño no vive en las capas
+   de la placa, así que el guion por zonas no lo veía y su cine
+   caía a la lista manual. Su guion sale de SU logo: la toma de
+   DETALLE enfoca el CUADRANTE elegido de la cara elegida (la mira
+   se desplaza hacia ese cuadrante), y el resto sigue el formato
+   de las cajas — apertura armada y giro en 3/4 alto, héroe y
+   cierre con logo que cinePlaylistRaw pone alrededor. */
+function cineGeneradorShots(){
+  try{
+    if(state.product !== "placa" || state.embFamily !== "generador") return null;
+    if(typeof gdLogo === "undefined" || !gdLogo.src) return null;
+    if(!(typeof cjCajaEnPlaca === "function" && cjCajaEnPlaca())) return null;
+    function P(ry, rx, z, x, tx, ty){ return {ry:ry, rx:rx, z:z, x:x || 0, tx:tx || 0, ty:ty || 0}; }
+    var fr = 0; try{ fr = designFrontRy(); }catch(eFr){ }
+    var q = gdLogoQuad();
+    var ryF = gdLogo.face === "izq" ? -Math.PI / 2 : gdLogo.face === "der" ? Math.PI / 2 : 0;
+    var tx = q.fx * 0.55, ty = q.fy * 0.42; /* la mira cae en el cuadrante del diseño, no en el centro de la cara */
+    var shots = [];
+    shots.push({n:"Detalle · " + gdFaceName(gdLogo.face) + " · " + gdLogoPosName(), _key:"gd:detalle",
+      a:P(ryF - 0.10, 0.55, 2.60, 0, tx, ty), b:P(ryF + 0.06, 0.50, 1.85, 0, tx, ty)});
+    shots.push({n:"Apertura y cierre · la caja armada", _key:"apertura", fold:true, dur:cineFixedMs(9000), a:P(fr - 0.55, 0.55, 1.12), b:P(fr + 0.55, 0.45, 1.02)}); /* 1.88: dur escalada por fixedF */
+    shots.push({n:"Plano general · giro desde arriba", _key:"giro", trBefore:"match", dur:cine.giroDur || 15000, a:P(fr - 2.45, 0.45, 0.85), b:P(fr + 2.45, 0.45, 0.85)});
+    /* 1.78 · el centro del Generador: la caja se abre por capas
+       — inserto y pieza dentro — y se vuelve a armar; gdExplode
+       lo persigue gdExplodeAnim y lo mueve cineShotFxTick. */
+    shots.push({n:"Explosión · inserto y pieza por capas", _key:"gd:explosion", gdExpl:true, dur:cineFixedMs(8000), a:P(fr - 0.40, 0.52, 1.14), b:P(fr + 0.40, 0.46, 1.06)}); /* 1.88: la toma propia se conserva íntegra, escalada por fixedF */
+    if(cine.cierreHeroe !== false) shots.push({n:"Cierre · héroe desde arriba", _key:"heroe", a:P(fr + 0.42, 0.48, 1.22), b:P(fr - 0.28, 0.40, 0.98)});
+    shots.push(cineOutroShot(fr - 0.30));
+    return shots;
+  }catch(e){ return null; }
+}
+/* ================= LA TOMA PROPIA DE CADA PRODUCTO (1.78) =================
+   El centro del guion aprobado: el INICIO y el FINAL son comunes
+   (los pone cinePlaylistRaw: logo → enfoque a la zona del diseño;
+   alejamiento → desenfoque a negro → logo) y el CENTRO enseña lo
+   que cada producto vende: la caja SE ABRE y muestra su interior
+   y sus capas, la taza ENVUELVE su diseño en un giro completo, la
+   placa lee su grabado con luz rasante y enseña su canto… El
+   estilo solo escala las DURACIONES (factor por cine.dur): el
+   centro nunca se apaga. Blíster: aparcado, sin centro propio. */
+function cineProductCenter(fr, esCaja){
+  var out = [];
+  function P(ry, rx, z, x, tx, ty){ return {ry:ry, rx:rx, z:z, x:x || 0, tx:tx || 0, ty:ty || 0}; }
+  var f = (cine.centerF != null) ? cine.centerF : Math.max(0.45, (cine.dur || 5000) / 9000); /* 1.88: el factor sale del estilo (centerF); sin él, la fórmula de siempre */
+  function D(ms){ return Math.round(Math.max(1100, ms * f)); } /* 1.88: el piso baja de 1600 a 1100 para que Medio y Rápido puedan apretar la toma propia sin deformarla */
+  try{
+    var pk = productKey();
+    var pr = state.product;
+    if(pr === "taza"){
+      out.push({n:"Giro completo · el diseño envuelve y el asa pasa", _key:"centro", dur:D(9800), a:P(fr - Math.PI, 0.08, 1.10), b:P(fr + Math.PI, 0.06, 1.04)});
+    } else if(pr === "termo"){
+      out.push({n:"Giro completo · el diseño envuelve", _key:"centro", dur:D(9000), a:P(fr - Math.PI, 0.07, 1.14), b:P(fr + Math.PI, 0.07, 1.10)});
+      var tp = cineZonePose("tapa");
+      out.push({n:"La tapa · cierre y sello", _key:"centro2", dur:D(4200), a:P(tp.ry - 0.25, tp.rx - 0.08, tp.z + 0.18, 0, 0, 0.30), b:P(tp.ry + 0.18, tp.rx, tp.z, 0, 0, 0.34)});
+    } else if(isGarment()){
+      out.push({n:"Frente · el conjunto", _key:"centro", dur:D(4600), a:P(fr - 0.30, 0.10, 1.14), b:P(fr + 0.05, 0.06, 1.06)});
+      out.push({n:"Tres cuartos · la caída de la prenda", _key:"centro2", dur:D(4600), a:P(fr + 0.55, 0.12, 1.10), b:P(fr + 0.85, 0.08, 1.04)});
+    } else if(pk === "emb-bolsas"){
+      out.push({n:"Tres cuartos desde arriba · las asas", _key:"centro", dur:D(5200), a:P(fr - 0.45, 0.52, 1.16), b:P(fr + 0.30, 0.46, 1.08)});
+      out.push({n:"Giro · un asa de cada lado", _key:"centro2", dur:D(8000), a:P(fr - Math.PI * 0.9, 0.34, 1.10), b:P(fr + Math.PI * 0.9, 0.30, 1.05)});
+      out.push({n:"Explosión · la tira se abre y se ven sus caras", _key:"explosion", expl:true, dur:cineFixedMs(8000), a:P(fr - 0.40, 0.52, 1.14), b:P(fr + 0.40, 0.46, 1.06)}); /* (2.76) toma de explosión de la bolsa */
+      if(typeof bgLogo !== "undefined" && bgLogo && bgLogo.src){ var ryB = fr + (bgLogo.face === "atras" ? Math.PI : bgLogo.face === "fuelle" ? Math.PI / 2 : 0); out.push({n:"El diseño · " + (bgLogo.face || "frente"), _key:"diseno", dur:D(5200), a:P(ryB - 0.12, 0.52, 1.62, 0, 0, 0.05), b:P(ryB + 0.08, 0.48, 1.38, 0, 0, 0.05)}); } /* (2.76) toma centrada en el diseño, solo si hay diseño puesto */
+    } else if(pk === "emb-plantillas"){
+      out.push({n:"El molde se arma · la caja se forma sobre él", _key:"centro", fold:true, pmStory:true, dur:D(9200), a:P(fr - 0.35, 0.60, 1.20), b:P(fr + 0.30, 0.52, 1.10)}); /* (2.37) LA HISTORIA EN EL CINE: la toma propia de Plantillas ES la secuencia del deslizador — las piezas bajan a la Base, los pasadores registran y la caja fantasma se forma sobre el Macho (cjCineFoldTick la recorre 0 → 1 y la deja formada) */
+      out.push({n:"Tres cuartos alto · la caja formada en su molde", _key:"centro2", dur:D(4600), a:P(fr + 0.40, 0.48, 1.14), b:P(fr + 0.70, 0.42, 1.06)});
+    } else if(pk === "emb-rigidas"){
+      out.push({n:"Cerrada · tres cuartos", _key:"centro", dur:D(4200), a:P(fr - 0.40, 0.30, 1.14), b:P(fr + 0.25, 0.26, 1.08)});
+      out.push({n:"El interior · dedos de encastre", _key:"centro2", dur:D(5600), a:P(fr + 0.15, 0.62, 1.24), b:P(fr - 0.20, 0.55, 1.12)});
+      out.push({n:"Explosión · paneles y tapa por separado", _key:"explosion", expl:true, dur:cineFixedMs(8000), a:P(fr - 0.40, 0.52, 1.14), b:P(fr + 0.40, 0.46, 1.06)}); /* (2.76) toma de explosión de la rígida */
+      if(typeof bxLogoR !== "undefined" && bxLogoR && bxLogoR.src){ var ryR = fr + (bxLogoR.face === "atras" ? Math.PI : bxLogoR.face === "izq" ? -Math.PI / 2 : bxLogoR.face === "der" ? Math.PI / 2 : 0); out.push({n:"El diseño · " + (bxLogoR.face || "frente"), _key:"diseno", dur:D(5200), a:P(ryR - 0.12, 0.40, 1.60), b:P(ryR + 0.08, 0.36, 1.36)}); } /* (2.76) toma centrada en el diseño, solo si hay diseño puesto */
+    } else if(pk === "emb-box3d"){
+      out.push({n:"La hamburguesa · base, blíster, pieza y tapa", _key:"centro", boxExpl:true, dur:D(9000), a:P(fr - 0.45, 0.34, 1.16), b:P(fr + 0.45, 0.28, 1.08)});
+      out.push({n:"Órbita · la caja armada", _key:"centro2", dur:D(5600), a:P(fr + 0.60, 0.22, 1.12), b:P(fr + 1.60, 0.16, 1.06)});
+    } else if(pk === "emb-blister"){
+      out.push({n:"La tarjeta y su burbuja", _key:"centro", dur:D(5200), a:P(fr - 0.40, 0.40, 1.14), b:P(fr + 0.30, 0.34, 1.06)});
+      out.push({n:"Explosión · la tarjeta se abre", _key:"explosion", expl:true, dur:cineFixedMs(8000), a:P(fr - 0.40, 0.52, 1.14), b:P(fr + 0.40, 0.46, 1.06)}); /* (2.76) el blíster gana su centro: su explosión y su diseño */
+      if(typeof blLogo !== "undefined" && blLogo && blLogo.src){ out.push({n:"El diseño · la tarjeta", _key:"diseno", dur:D(5200), a:P(fr - 0.12, 0.42, 1.60), b:P(fr + 0.08, 0.38, 1.36)}); } /* (2.76) toma centrada en el diseño, solo si hay diseño puesto */
+    } else if(pk === "tarjetas"){
+      out.push({n:"El mazo · solo el logo", _key:"centro", dur:D(4200), a:P(fr - 0.30, 0.34, 1.16), b:P(fr + 0.20, 0.28, 1.08)});
+      out.push({n:"El reverso · la tarjeta acostada", _key:"centro2", impSide:"reverso", dur:D(4600), a:P(fr + Math.PI - 0.25, 0.30, 1.14), b:P(fr + Math.PI + 0.20, 0.26, 1.08)});
+      out.push({n:"Se voltea · el frente", _key:"centro3", impSide:"frente", dur:D(4200), a:P(fr + Math.PI - 0.20, 0.28, 1.12), b:P(fr + 0.25, 0.24, 1.06)});
+    } else if(pk === "membretadas"){
+      out.push({n:"La hoja · plano general", _key:"centro", dur:D(4200), a:P(fr - 0.25, 0.34, 1.16), b:P(fr + 0.15, 0.30, 1.08)});
+      out.push({n:"El membrete · el encabezado", _key:"centro2", dur:D(4600), a:P(fr - 0.10, 0.30, 1.55, 0, 0, 0.42), b:P(fr + 0.10, 0.26, 1.38, 0, 0, 0.36)});
+      out.push({n:"La textura del papel · luz rasante", _key:"centro3", dur:D(4600), a:P(fr - 0.55, 0.30, 1.42), b:P(fr + 0.55, 0.26, 1.30)});
+    } else if(pk === "invitaciones"){
+      out.push({n:"La hoja · plano general", _key:"centro", dur:D(4200), a:P(fr - 0.25, 0.34, 1.16), b:P(fr + 0.15, 0.30, 1.08)});
+      out.push({n:"El texto y el foil · de cerca", _key:"centro2", dur:D(4800), a:P(fr - 0.12, 0.28, 1.50), b:P(fr + 0.12, 0.24, 1.36)});
+      out.push({n:"La hoja completa · tres cuartos", _key:"centro3", dur:D(4200), a:P(fr + 0.45, 0.30, 1.14), b:P(fr + 0.70, 0.26, 1.06)});
+    } else if(pr === "stickers"){
+      out.push({n:"El contorno · corte troquelado", _key:"centro", dur:D(5600), a:P(fr - 0.45, 0.32, 1.36), b:P(fr + 0.50, 0.24, 1.22)});
+      out.push({n:"Sobre su liner · cenital", _key:"centro2", dur:D(4600), a:P(fr + 0.10, 0.72, 1.30), b:P(fr - 0.10, 0.62, 1.18)});
+    } else if(pr === "print3d"){
+      out.push({n:"Órbita completa · la pieza", _key:"centro", dur:D(9000), a:P(fr - Math.PI, 0.16, 1.14), b:P(fr + Math.PI, 0.12, 1.08)});
+      out.push({n:"Las capas · textura de impresión", _key:"centro2", dur:D(5200), a:P(fr + 0.40, 0.22, 1.45), b:P(fr + 0.75, 0.18, 1.34)});
+    } else if(state.esferasProd || pk === "esferas"){
+      if(typeof carruselHas === "function" && carruselHas()){
+        var nL = 2; try{ nL = carruselPieces().length; }catch(eL){ }
+        out.push({n:"El lote · cada esfera pasa", _key:"centro", lote:true, dur:cineFixedMs(Math.max(3600, nL * 2600)), a:P(fr - 0.35, 0.16, 1.14), b:P(fr + 0.35, 0.12, 1.06)}); /* 1.88: el pase del lote también se aprieta con fixedF */
+      } else {
+        out.push({n:"Giro · la esfera completa", _key:"centro", dur:D(7000), a:P(fr - 1.20, 0.14, 1.12), b:P(fr + 1.20, 0.10, 1.06)});
+        out.push({n:"La banda · nombre y logo", _key:"centro2", dur:D(4800), a:P(fr - 0.20, 0.10, 2.30), b:P(fr + 0.20, 0.08, 2.05)});
+      }
+    } else if(pr === "placa" && esCaja){
+      out.push({n:"Desde arriba · la caja y su tapa", _key:"centro", dur:D(5200), a:P(fr - 0.40, 0.62, 1.18), b:P(fr + 0.35, 0.50, 1.08)});
+      out.push({n:"Explosión · el desarrollo se abre", _key:"explosion", expl:true, dur:cineFixedMs(8000), a:P(fr - 0.40, 0.55, 1.14), b:P(fr + 0.40, 0.48, 1.06)}); /* (2.76) toma de explosión del cartón */
+      if(typeof cjLogo !== "undefined" && cjLogo && cjLogo.src){ var ryM = fr + (cjLogo.face === "atras" ? Math.PI : cjLogo.face === "izq" ? -Math.PI / 2 : cjLogo.face === "der" ? Math.PI / 2 : 0); out.push({n:"El diseño · " + (cjLogo.face || "frente"), _key:"diseno", dur:D(5200), a:P(ryM - 0.12, 0.55, 1.62), b:P(ryM + 0.08, 0.50, 1.38)}); } /* (2.76) toma centrada en el diseño, solo si hay diseño puesto */
+    } else if(pr === "placa"){
+      out.push({n:"Luz rasante · se lee el grabado", _key:"centro", dur:D(5200), a:P(fr - 0.55, 0.30, 1.30), b:P(fr + 0.55, 0.26, 1.20)});
+      out.push({n:"El canto · su grosor", _key:"centro2", dur:D(4200), a:P(fr + Math.PI / 2 - 0.20, 0.14, 1.95), b:P(fr + Math.PI / 2 + 0.20, 0.10, 1.80)});
+      out.push({n:"La pieza completa", _key:"centro3", dur:D(4200), a:P(fr + 0.35, 0.22, 1.16), b:P(fr + 0.55, 0.18, 1.08)});
+    } else if(pr === "bolsa"){
+      out.push({n:"Frente · el diseño", _key:"centro", dur:D(4600), a:P(fr - 0.25, 0.10, 1.12), b:P(fr + 0.10, 0.06, 1.05)});
+      out.push({n:"El fuelle · el costado", _key:"centro2", dur:D(4600), a:P(fr + Math.PI / 2 - 0.25, 0.12, 1.14), b:P(fr + Math.PI / 2 + 0.25, 0.08, 1.06)});
+    }
+  }catch(eC){ }
+  return out;
+}
+function cineZoneShots(){
+  if(!cineZonasOn) return null;
+  var zones = state.product === "print3d" ? [] : cineZonesPresent();
+  if(!zones.length){
+    var gdShots = null;
+    try{ gdShots = cineGeneradorShots(); }catch(eGd){ gdShots = null; }
+    if(gdShots && gdShots.length) return gdShots; /* el Generador no vive en las capas de la placa: su guion sale de SU logo y su cuadrante */
+    /* 1.78: sin diseños por zona (la pieza 3D, las tarjetas, una
+       esfera sola…), el guion es la TOMA PROPIA del producto
+       entre el héroe y el cierre: el video nunca sale vacío. */
+    try{
+      var fr0 = 0; try{ fr0 = designFrontRy(); }catch(eF0){ }
+      var cen0 = cineProductCenter(fr0, cineEsCajaOBolsa());
+      if(cen0.length){
+        var fb = cen0.slice();
+        if(cine.cierreHeroe !== false) fb.push({n:"Cierre · héroe", _key:"heroe", a:{ry:fr0 + 0.42, rx:0.08, z:1.22, x:0}, b:{ry:fr0 - 0.28, rx:0.05, z:0.98, x:0}});
+        fb.push(cineOutroShot(fr0 - 0.30));
+        return fb;
+      }
+    }catch(eFb){ }
+    return null;
+  }
+  var esCaja = cineEsCajaOBolsa();
+  function P(ry, rx, z, x, tx, ty){ return {ry:ry, rx:rx, z:z, x:x || 0, tx:tx || 0, ty:ty || 0}; }
+  var fr = designFrontRy();
+  var shots = [];
+  /* DETALLES: una toma por DISEÑO puesto (no por zona), enfocada
+     en su CUADRANTE del área de impresión. Cada toma PARTE DE LO
+     CERCA A LO LEJOS, como pidió Wicho: arranca pegada al
+     estampado, con la mira en su centro real dentro del área — el
+     diseño llena el cuadro y da el efecto de intriga, «¿qué es?» —
+     y se ALEJA suave (dolly-out) abriendo el encuadre hacia el
+     centro de la zona, así el diseño termina viéndose en su
+     cuadrante (arriba al centro, abajo a la derecha…) y el plano
+     general posterior lo revela del todo. Si una zona lleva dos
+     diseños en cuadrantes distintos, cada uno tiene su toma. En
+     prendas el orden es el natural: FRENTE, ATRÁS (la disolvencia
+     entre tomas hace el desvanecimiento) y luego el recorrido:
+     mangas/costados, gorro y bajos/olanes. En los demás productos
+     se recorre el orden propio de sus zonas. Zona sin diseño se
+     salta sola: no está en la lista. */
+  var detCount = 0; /* tomas de detalle ya puestas: el estilo Rápido topa en la primera (solo el diseño principal) */
+  function detail(zn){
+    var zp = cineZonePose(zn.z);
+    if(esCaja) zp = {ry: zp.ry, rx: Math.max(zp.rx, 0.52), z: zp.z}; /* CAJAS Y BOLSAS: el detalle también va en 3/4 ALTO — la mira sigue cayendo en el cuadrante real del diseño (cineDesignFocus), pero la cámara lo mira desde arriba, como se presenta una caja */
+    var an = cineZoneAnchor(zn.z, zp.ry);
+    var zTx = an ? an.tx : 0, zTy = an ? an.ty : 0;
+    var snaps = cineZoneEntries(zn.z);
+    if(!snaps.length) snaps = [null]; /* zona sin capa localizable (la tapa del termo): toma al centro de la zona */
+    snaps.forEach(function(snap, si){
+      if(cine.maxDet && detCount >= cine.maxDet) return; /* tope del estilo: los demás diseños no reciben toma */
+      detCount++;
+      var f = snap ? cineDesignFocus(zn.z, snap) : null;
+      var tx = f ? f.tx : zTx, ty = f ? f.ty : zTy;
+      var sector = f ? cineSectorName(f.nx, f.ny) : "al centro";
+      var sc = snap && snap.scale ? snap.scale : 1;
+      /* lo más cerca sin reventar el cuadro: un diseño grande ya
+         llena el área, así que su «cerca» se modera solo */
+      var cerca = sc >= 2 ? 0.80 : sc >= 1.25 ? 1.05 : 1.32;
+      shots.push({
+        n:"Detalle · " + zn.n + " · " + sector,
+        _key:"z:" + zn.z + (snaps.length > 1 ? ":" + si : ""),
+        a:P(zp.ry - 0.10, zp.rx + 0.02, zp.z + cerca, 0, tx, ty),
+        b:P(zp.ry + 0.06, zp.rx, zp.z + 0.30, 0, tx + (zTx - tx) * 0.45, ty + (zTy - ty) * 0.45)
+      });
+    });
+  }
+  function pushDetails(){
+    if(isGarment()){
+      var byZone = {}; zones.forEach(function(zn){ byZone[zn.z] = zn; });
+      var order = ["pecho", "canguro", "frente", "espalda", "mangaIzq", "mangaDer", "gorro", "bajoFrente", "bajoEspalda"];
+      order.forEach(function(z){ if(byZone[z]) detail(byZone[z]); });
+      zones.forEach(function(zn){ if(order.indexOf(zn.z) < 0) detail(zn); }); /* zona fuera del orden conocido: al final del recorrido */
+    } else {
+      zones.forEach(detail);
+    }
+  }
+  function pushExtras(){
+    if(cine.extras === false) return; /* Medio y Rápido van sin recorrido ni tres cuartos: directos a los diseños */
+    if(isGarment()) return;
+    if(zones.length > 1){
+      var f0 = cineZonePose(zones[0].z), l0 = cineZonePose(zones[zones.length - 1].z);
+      var an0 = cineZoneAnchor(zones[0].z, f0.ry), an1 = cineZoneAnchor(zones[zones.length - 1].z, l0.ry);
+      shots.push({n:"Recorrido · de " + zones[0].n + " a " + zones[zones.length - 1].n, _key:"recorrido", a:P(f0.ry, f0.rx, 1.32, 0, an0 ? an0.tx : 0, an0 ? an0.ty : 0), b:P(l0.ry, l0.rx, 1.32, 0, an1 ? an1.tx : 0, an1 ? an1.ty : 0)});
+    }
+    shots.push(esCaja
+      ? {n:"Tres cuartos · desde arriba", _key:"t34", a:P(fr + 0.55, 0.52, 1.12), b:P(fr + 0.28, 0.44, 1.04)}
+      : {n:"Tres cuartos", _key:"t34", a:P(fr + 0.55, 0.10, 1.12), b:P(fr + 0.28, 0.08, 1.04)});
+  }
+  function pushApertura(){
+    /* LA CAJA ARMADA como toma de presentación del Cine (solo si
+       la placa lleva puesta la mailer de «Cajas y embalajes»): la
+       placa plana se cambia por la caja ya doblada en 3D y la
+       toma la abre y la cierra — cerrada → abierta → cerrada —
+       mientras la cámara la rodea en tres cuartos. El plegado lo
+       mueve cjCineFoldTick desde el tick, con el avance de la
+       toma; el deslizador de Diseño no se toca: sigue siendo la
+       herramienta para ver el desdoble hasta la plantilla. */
+    if(!(typeof cjCajaEnPlaca === "function" && cjCajaEnPlaca())) return;
+    var esBolsaC = (state.dielineInfo && state.dielineInfo.tipo) === "bolsa";
+    var esPmC2 = false; try{ esPmC2 = cjStageKind() === "plantillas"; }catch(ePmC2){}
+    shots.push({n: esPmC2 ? "El molde se arma · la caja se forma sobre él" : (esBolsaC ? "Apertura y cierre · la bolsa armada" : "Apertura y cierre · la caja armada"), _key:"apertura", fold:true, dur:cineFixedMs(9000), a:P(fr - 0.55, 0.55, 1.12), b:P(fr + 0.55, 0.45, 1.02)});
+    if(!esPmC2) shots.push({n:"Explosión · se desarma y se ven sus piezas", _key:"explosion", expl:true, dur:cineFixedMs(8000), a:P(fr - 0.40, 0.52, 1.14), b:P(fr + 0.40, 0.46, 1.06)}); /* (2.76) la toma de explosión de TODAS las cajas de plegado; en Plantillas su «apertura» ya es la historia completa del molde */ /* DESDE ARRIBA (1.30): abrir la caja se luce mirando su interior desde el 3/4 alto, no de frente; 1.88: dur escalada por fixedF · (2.37) en Plantillas esta toma ES la historia del molde: cjCineFoldTick la recorre separadas → armado → caja formada */
+  }
+  function pushSignature(){
+    /* 1.78: la toma propia vive en cineProductCenter y SIEMPRE
+       entra al guion — el estilo solo cambia su ritmo. */
+    cineProductCenter(fr, esCaja).forEach(function(x){ shots.push(x); });
+  }
+  function pushCierre(){
+    /* CIERRE: héroe en 3/4 que se aleja y fundido a negro con el
+       logo al centro; de ahí el ciclo vuelve a empezar. El estilo
+       Rápido se salta el héroe y cierra directo en el logo. */
+    if(cine.cierreHeroe !== false) shots.push(esCaja
+      ? {n:"Cierre · héroe desde arriba", _key:"heroe", a:P(fr + 0.42, 0.48, 1.22), b:P(fr - 0.28, 0.40, 0.98)}
+      : {n:"Cierre · héroe", _key:"heroe", a:P(fr + 0.42, 0.08, 1.22), b:P(fr - 0.28, 0.05, 0.98)});
+    shots.push(cineOutroShot(fr - 0.30));
+  }
+  if(cine.orden === "soul"){
+    /* (3.01) VIDEO SOUL — el centro Zagalu entre el marco de la
+       casa: la pieza sola, ROTACIÓN LENTA alrededor (media vuelta
+       en giroDur, sin marear) con un ZOOM suave y progresivo que
+       entra durante la órbita, y después los MACROS del detalle —
+       una toma por diseño puesto (pushDetails, topada por el
+       estilo a 3–4), cada una pegada a su diseño/textura. Sin
+       recorrido, sin apertura de caja, sin toma propia: un detalle
+       por toma, sin relleno. El cierre es el de la casa (héroe que
+       se aleja + desenfoque a negro con logo, vía pushCierre) y la
+       apertura con logo la envuelve cinePlaylistRaw. */
+    shots.push({n:"Video Soul · rotación lenta", _key:"soulgiro", dur:cine.giroDur || 7000, a:P(fr - 1.15, esCaja ? 0.42 : 0.10, 1.06), b:P(fr + 1.15, esCaja ? 0.40 : 0.08, 0.94)}); /* la órbita entra acercándose: el zoom progresivo de Zagalu, de plano entero a tres cuartos cercano */
+    pushDetails();
+    pushCierre();
+    return shots;
+  }
+  if(cine.orden === "detalle"){
+    /* ESTILO «DETALLES PRIMERO» (el principal): la cámara ARRANCA
+       en un plano a detalle de cada estampado, uno por uno, y
+       DESPUÉS abre al plano general del producto completo con su
+       giro lento, entrando por MATCH CUT. El MARCO común — apertura
+       con el logo sobre negro y cierre con el logo — lo envuelve
+       cinePlaylistRaw alrededor de este cuerpo. */
+    pushDetails();
+    pushExtras();
+    shots.push({n: esCaja ? "Plano general · giro desde arriba" : "Plano general · giro lento", _key:"giro", trBefore:"match", dur:cine.giroDur || 15000, a:P(fr - 2.45, esCaja ? 0.45 : 0.07, 0.85), b:P(fr + 2.45, esCaja ? 0.45 : 0.07, 0.85)}); /* entra por MATCH CUT tras el alejamiento de los detalles, como en el guion del plugin. z 0.85: la cámara va MÁS LEJOS que el encuadre justo — el producto se ve COMPLETO, sin recorte y con aire alrededor, en todo el giro (pedido de Wicho: ninguna toma general lo enseñaba entero). En cajas y bolsas el giro va a 3/4 ALTO (rx 0.45): la vuelta entera se lee desde arriba, centrada */
+    pushApertura();
+    pushSignature();
+    pushCierre();
+    return shots;
+  }
+  /* GUION clásico: (1) APERTURA en negro con el logo iluminándose
+     y revelado de la pieza, (2) GIRO LENTO del producto completo
+     — casi una vuelta entera en 15 s, sin marear —, (3) DETALLES
+     de cada estampado y (4) CIERRE héroe con logo. */
+  shots.push(cineIntroShot(fr + 0.32));
+  shots.push({n: esCaja ? "Presentación · giro desde arriba" : "Presentación · giro lento", _key:"giro", trBefore:"match", dur:cine.giroDur || 15000, a:P(fr - 2.45, esCaja ? 0.45 : 0.07, 0.85), b:P(fr + 2.45, esCaja ? 0.45 : 0.07, 0.85)}); /* z 0.85: producto COMPLETO con aire en todo el giro; en cajas y bolsas, desde arriba */
+  pushDetails();
+  pushExtras();
+  pushApertura();
+  pushSignature();
+  pushCierre();
+  return shots;
+}
+/* CATÁLOGO de cajas (el estilo de video del plugin de Orca, Wicho
+   2026-12-12): con el modo «Catálogo» del cine de la caja 3D, el
+   video recorre TODOS los estilos de caja — cada toma cambia el
+   estilo de la caja puesta (cineApplyBoxStyle la regenera al entrar
+   la toma) y la órbita con su nombre en la tira, para que el cliente
+   vea la variedad que hay. Mejora sobre el plugin: abre y cierra
+   con el marco común de logo, la caja se explota suave durante el
+   recorrido (boxCineExplodeTick) y al parar el cine la caja VUELVE
+   al estilo que estaba elegido. */
+function cineCatalogList(){
+  var fr = 0; try{ fr = designFrontRy(); }catch(e){ }
+  var keys = Object.keys(BOX3D_STYLES);
+  var cur = state.box3d.style || "simple";
+  keys = [cur].concat(keys.filter(function(k){ return k !== cur; })); /* arranca con el estilo puesto y sigue con la variedad */
+  var list = [cineIntroShot(fr + 0.32)];
+  list.push({n:"Plano general · producto completo", _key:"general", boxStyle:cur, dur:cineFixedMs(5200),
+    a:{ry:fr - 0.30, rx:0.08, z:0.85, x:0}, b:{ry:fr + 0.30, rx:0.08, z:0.85, x:0}}); /* la caja ENTERA con aire, antes del recorrido por estilos; 1.88: dur escalada por fixedF */
+  keys.forEach(function(k, i){
+    list.push({n:"Catálogo · " + (BOX3D_STYLES[k] || k), _key:"cat:" + k, boxStyle:k, dur:cineFixedMs(4600),
+      a:{ry:fr - 0.72 + i * 0.12, rx:0.15, z:1.07, x:0}, b:{ry:fr + 0.72 + i * 0.12, rx:0.09, z:1.0, x:0}});
+  });
+  list.push(cineOutroShot(fr - 0.30));
+  return list;
+}
+function cineApplyBoxStyle(sh){
+  if(!sh || !sh.boxStyle || !box3dActive()) return;
+  if(cine.catFrom == null){ var cs0 = box3dState(); cine.catFrom = {body:cs0.body, closure:cs0.closure, skin:cs0.skin}; } /* (2.27) el catálogo guarda las DECISIONES con las que entró (cuerpo/cierre/piel): se restauran al parar */
+  if(state.box3d.style !== sh.boxStyle){
+    box3dStyleApply(sh.boxStyle);
+    try{ buildProduct(); }catch(e){}
+    try{ syncBox3dUI(); }catch(e){}
+  }
+}
+function cinePlaylistRaw(){
+  /* 1.78: el PERSONALIZADO manda — con el editor activo, el
+     guion son SUS escenas entre el marco común de logo. */
+  if(typeof cineCustom !== "undefined" && cineCustom && cineCustom.on && cineCustom.scenes && cineCustom.scenes.length){
+    try{ var cpList = custPlaylist(); if(cpList && cpList.length) return cpList; }catch(eCp){ }
+  }
+  if(box3dActive() && state.box3d.cineMode === "catalogo" && state.product === "print3d"){
+    try{ return cineCatalogList(); }catch(eCat){ }
+  }
+  var zoneShots = null;
+  try{ zoneShots = cineZoneShots(); }catch(e){ zoneShots = null; }
+  if(zoneShots && zoneShots.length){
+    var zl = zoneShots.slice();
+    /* las tomas propias van dentro del guion, antes del cierre */
+    if(cine.custom.length) zl = zl.slice(0, zl.length - 1).concat(cine.custom, zl.slice(zl.length - 1));
+    /* EL MARCO COMÚN del cine (el guion del plugin de Orca, Wicho
+       2026-12-12): TODA lista abre con el LOGO de Artesano sobre
+       negro — la pieza desenfocada al fondo, enfocándose al área de
+       estampado — y cierra con el producto desenfocándose en fundido
+       a negro y el LOGO apareciendo al final. Las tomas propias de
+       cada producto viven en el cuerpo, entre esos dos marcos. */
+    try{
+      var frW = 0; try{ frW = designFrontRy(); }catch(eW){ }
+      if(!(zl[0] && zl[0].intro)) zl.unshift(cineIntroShot(frW + 0.32));
+      if(!(zl[zl.length - 1] && zl[zl.length - 1].outroLogo)) zl.push(cineOutroShot(frW - 0.30));
+    }catch(eW2){ }
+    if(cine.random && zl.length > 3){
+      /* el orden aleatorio juega con el CUERPO del guion, pero la
+         apertura con logo siempre abre y el cierre siempre cierra */
+      var mid = zl.slice(1, zl.length - 1);
+      for(var zi = mid.length - 1; zi > 0; zi--){ var zj = Math.floor(Math.random() * (zi + 1)); var zt = mid[zi]; mid[zi] = mid[zj]; mid[zj] = zt; }
+      zl = [zl[0]].concat(mid, [zl[zl.length - 1]]);
+    }
+    return zl;
+  }
+  var defs = null;
+  try{ defs = cineShotDefs(); }catch(e){ defs = null; }
+  if(!defs){
+    var frF = 0; try{ frF = designFrontRy(); }catch(e2){ }
+    return [cineIntroShot(frF),
+      {n:"Presentación · giro lento", _key:"giro", dur:15000, a:{ry:frF - 2.45, rx:0.07, z:0.85, x:0}, b:{ry:frF + 2.45, rx:0.07, z:0.85, x:0}},
+      cineOutroShot(frF)];
+  }
+  var ids = cine.sel.filter(function(id){ return defs[id] && (id !== "apertura" || (typeof cjCajaEnPlaca === "function" && cjCajaEnPlaca())); }); /* la toma de apertura solo existe con una caja o bolsa puesta en la placa */
+  if(!ids.length) ids = ["frontal"];
+  var list = ids.map(function(id){ var d = defs[id]; return {n:d.n, _id:id, rack:!!d.rack, fold:!!d.fold, a:d.a, b:d.b}; }).concat(cine.custom);
+  /* sin diseños también hay guion: el mismo MARCO común — apertura
+     con el logo sobre negro, las tomas elegidas y cierre en negro
+     con el logo — también en «Detalles primero». */
+  var baseRy = defs.frontal ? defs.frontal.a.ry : 0;
+  list = [cineIntroShot(baseRy)].concat(list, [cineOutroShot(baseRy)]); /* el marco con logo abre y cierra siempre, también en «Detalles primero» */
+  /* GARANTÍA DE PLANO GENERAL (Wicho, 2026-12-12): si la lista
+     elegida no trae ninguna toma que enseñe el producto COMPLETO
+     (a y b con z ≤ 0.92, sin desplazamiento lateral), se inserta
+     la toma «Plano general» tras la apertura — en el Cine SIEMPRE
+     se ve la pieza entera al menos una vez, con aire alrededor. */
+  var hasGeneral = list.some(function(sh){ return sh.a && sh.b && sh.a.z <= 0.92 && sh.b.z <= 0.92 && !(sh.a.x || sh.b.x); });
+  if(!hasGeneral && defs.general) list.splice(1, 0, {n:defs.general.n, _id:"general", _key:"general", a:defs.general.a, b:defs.general.b});
+  if(cine.random && list.length > 3){
+    var mid2 = list.slice(1, list.length - 1);
+    for(var i = mid2.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = mid2[i]; mid2[i] = mid2[j]; mid2[j] = t; }
+    list = [list[0]].concat(mid2, [list[list.length - 1]]);
+  }
+  return list;
+}
+/* La lista que de verdad corre: la cruda menos las tomas APAGADAS
+   del estilo activo (fila de apagadas de la tira de película). Las
+   tomas del guion se apagan por su _key; las de la lista manual se
+   apagan sacándolas de cine.sel, así que aquí solo filtran _key. */
+function cineShotKey(sh, i){ return sh._key || sh._id || ("idx" + i); }
+function cinePlaylist(){
+  var list = cinePlaylistRaw();
+  var dis = (typeof cineDisabledKeys !== "undefined" && cineDisabledKeys) ? cineDisabledKeys : [];
+  if(dis.length){
+    var kept = list.filter(function(sh, i){ return dis.indexOf(cineShotKey(sh, i)) < 0; });
+    if(kept.length >= 2) list = kept;
+  }
+  /* 2.46 · AUTO-AJUSTE A LA MÚSICA (Wicho, 2026-12-15 17:52):
+     el guion se acomoda solo a los golpes de la pista — como esta
+     lista es la que corre en el previo Y la que graba la
+     exportación, el ajuste es el mismo en los dos lados.
+     (3.19) Primero manda la banda de la 3.13 y encima, SOLO si el
+     interruptor del panel de música está encendido (viene
+     encendido), el auto-ajuste pega los cortes a los golpes.
+     (3.214) Al final de todo, SOLO con un Entorno 3D activo, el
+     cuerpo se reescribe como giro rotativo puro (cineEnvSpinList):
+     como esta lista es la que corre en el previo Y la que graba
+     la exportación, el modo rotativo es el mismo en los dos
+     lados, con la música amarrada como siempre. */
+  return cineEnvSpinList(cineAutofitList(cineBandFitList(list)));
+}
+/* (3.214) EL CINE EN ENTORNO 3D ES SOLO ROTATIVO (Wicho,
+   2026-12-19 12:39–12:40): con un escenario de Entorno 3D activo,
+   el cuerpo del guion se convierte en UN giro horizontal
+   continuo de 360° — cada toma conserva su duración (las bandas
+   de la ley no se tocan: esto corre DESPUÉS del ajuste de banda
+   y del auto-ajuste a la música) y su tramo del giro es
+   proporcional a ella; rx fijo, zoom fijo, sin desplazamiento
+   lateral ni mira al diseño: ningún movimiento de cámara que no
+   sea el giro. La apertura y el cierre con logo se conservan
+   como poses quietas empalmadas al giro (arrancan y cierran en
+   el mismo ángulo en que el cuerpo empieza y da la vuelta
+   completa). Las banderas de efecto de cada toma (fold de la
+   apertura de la caja armada, gdExpl/boxExpl de las explosiones,
+   lote, rack) VIAJAN en la copia: esos efectos corren por el
+   avance de la toma, no por la cámara, y se conservan girando.
+   Lo que el giro puro no admite queda declarado en la NOTA de
+   entornos: los detalles/macros y la toma centrada en el diseño
+   no acercan en este modo, y el tick neutraliza las transiciones
+   con movimiento de cámara (cine.envSpin). Fuera del entorno,
+   esta función devuelve la lista intacta. */
+function cineEnvSpinList(list){
+  cine.envSpin = false;
+  if(!list || list.length < 2) return list;
+  if(typeof pvEnvOn !== "function" || !pvEnvOn()) return list;
+  var RX = 0.06, Z = 1.0; /* la pose quieta del giro: la de la apertura de la casa */
+  var i0 = (list[0] && list[0].intro) ? 1 : 0;
+  var i1 = list.length - 1; if(list[i1] && list[i1].outroLogo) i1--;
+  if(i1 < i0) return list;
+  var tot = 0, k;
+  for(k = i0; k <= i1; k++) tot += (list[k] && list[k].dur) || cine.dur;
+  if(tot <= 0) return list;
+  var start = (i0 === 1 && list[0].a && list[0].a.ry != null) ? list[0].a.ry : ((list[i0].a && list[i0].a.ry) || 0);
+  var acc = 0;
+  var out = list.map(function(sh, i){
+    if(!sh || !sh.a || !sh.b) return sh;
+    var c = {}; for(var key in sh) c[key] = sh[key];
+    if(i < i0){ c.a = {ry:start, rx:RX, z:Z, x:0, tx:0, ty:0}; c.b = {ry:start, rx:RX, z:Z, x:0, tx:0, ty:0}; return c; } /* la apertura: quieta en el ángulo donde el giro arranca */
+    if(i > i1){ c.a = {ry:start + Math.PI*2, rx:RX, z:Z, x:0, tx:0, ty:0}; c.b = {ry:start + Math.PI*2, rx:RX, z:Z, x:0, tx:0, ty:0}; return c; } /* el cierre: quieto donde el giro completó la vuelta */
+    var span = Math.PI * 2 * (((sh.dur) || cine.dur) / tot);
+    c.a = {ry:start + acc, rx:RX, z:Z, x:0, tx:0, ty:0};
+    acc += span;
+    c.b = {ry:start + acc, rx:RX, z:Z, x:0, tx:0, ty:0};
+    return c;
+  });
+  cine.envSpin = true;
+  cine.blend = null; /* ninguna mezcla guardada de otro modo entra al giro */
+  return out;
+}
+/* 3.13 · LA BANDA DE LA LEY (Wicho, 2026-12-16): Rápido 15–20 s ·
+   Medio 20–25 s · Lento 25–30 s. Las recetas ponen el producto
+   típico dentro de su banda, pero el total real depende de
+   cuántas tomas trae el producto (sus diseños puestos, la
+   EXPLOSIÓN de las cajas, la toma CENTRADA EN EL DISEÑO): si el
+   guion armado cae fuera de la banda de su estilo, el CUERPO se
+   reparte proporcionalmente hasta el borde de la banda — la
+   apertura y el cierre con logo conservan su permanencia, cada
+   toma conserva su parte del total y ninguna baja de 1.4 s, así
+   las tomas obligadas siempre se alcanzan a ver. El Video Soul
+   no pasa por aquí (su duración es propia, 20–25 s) y el editor
+   Personalizado tampoco: sus escenas duran lo que Wicho puso. */
+var CINE_BANDS = {avance:[15000, 20000], redes:[20000, 25000], detalle:[25000, 30000]};
+function cineBandFitList(list){
+  try{
+    if(!list || list.length < 3 || typeof cine === "undefined" || !cine) return list;
+    var band = CINE_BANDS[cine.styleId]; if(!band) return list;
+    if(typeof cineCustom !== "undefined" && cineCustom && cineCustom.on) return list;
+    var total = 0;
+    list.forEach(function(sh){ total += (sh && sh.dur) || cine.dur; });
+    if(total >= band[0] && total <= band[1]) return list;
+    var target = total < band[0] ? band[0] : band[1];
+    var out = list.map(function(sh){ var c = {}; for(var k in sh) c[k] = sh[k]; return c; });
+    var i0 = (out[0] && out[0].intro) ? 1 : 0;
+    var i1 = out.length - 1; if(out[i1] && out[i1].outroLogo) i1--;
+    if(i1 < i0) return list;
+    var body = out.slice(i0, i1 + 1), sum = 0;
+    body.forEach(function(sh){ sum += sh.dur || cine.dur; });
+    var bodyMs = target - (total - sum);
+    if(bodyMs <= 0 || sum <= 0) return list;
+    var f = bodyMs / sum;
+    body.forEach(function(sh){ sh.dur = Math.max(1400, Math.round((sh.dur || cine.dur) * f)); });
+    var s2 = 0; body.forEach(function(sh){ s2 += sh.dur; });
+    var last = body[body.length - 1], nd = last.dur + (bodyMs - s2);
+    if(nd >= 1400) last.dur = nd; /* el residuo del redondeo cae en la última toma del cuerpo: el total es el de la banda */
+    return out;
+  }catch(eBF){ return list; }
+}
+/* Transición que aplica al ENTRAR a la toma k: la piecita de la
+   tira entre la toma k-1 y la k (cine.gaps[k-1]); si ese corte no
+   se ha personalizado, la de «entre tomas» del estilo. */
+function cineGapTr(k){
+  if(k <= 0) return cine.trEntre;
+  var shK = cine.shots && cine.shots[k];
+  if(shK && shK.trBefore) return shK.trBefore; /* la toma trae su corte puesto (el match cut del guion) */
+  var g = (cine.gaps || [])[k - 1];
+  return g || cine.trEntre;
+}
+function cineCurrent(){
+  var home = productGroup.userData.home || {x:0};
+  return {ry:productGroup.rotation.y, rx:productGroup.rotation.x, z:state.userZoom||1, x:productGroup.position.x - home.x};
+}
+function cineShotPoses(shot, cur){
+  var a = {ry:shot.a.ry, rx:shot.a.rx, z:shot.a.z, x:shot.a.x||0, tx:shot.a.tx||0, ty:shot.a.ty||0};
+  a.ry += Math.PI*2*Math.round((cur.ry - a.ry)/(Math.PI*2));
+  var b = {ry:a.ry + (shot.b.ry - shot.a.ry), rx:shot.b.rx, z:shot.b.z, x:shot.b.x||0, tx:shot.b.tx||0, ty:shot.b.ty||0};
+  return {a:a, b:b};
+}
+function cineStatUpdate(){
+  var sh = cine.shots[cine.shot];
+  document.getElementById("cineStat").textContent = "Toma " + (cine.shot+1) + " de " + cine.shots.length +
+    " · " + (sh ? sh.n : "") + (cine.random ? " · orden aleatorio" : "") + (cine.paused ? " · en pausa" : "");
+}
+function syncCinePlayBtn(){
+  document.getElementById("btnCinePlay").textContent = cine.on && !cine.paused ? "❚❚ Pausa" : "▶ Play";
+}
+function startCine(){
+  /* EL CINE ARRANCA CON SU MÚSICA (1.30): la pista ELEGIDA en el
+     selector — si la música estaba apagada, se enciende; si la
+     pista de archivo quedó pausada, se reanuda. Nada de que el
+     modo cine suene otra cosa que la que Wicho puso. */
+  if(typeof music !== "undefined" && music){
+    if(!music.on) musicSet(true);
+    /* (3.19) ARRANQUE DESDE EL INICIO (Wicho, 2026-12-16 23:16):
+       la pista elegida entra DESDE EL SEGUNDO 0 con la primera
+       toma — ya no retoma donde iba sonando. La grabación hace lo
+       mismo: beginExportInner llama a startCine y el render
+       offline (renderMusicOffline) compone la pista desde cero. */
+    if(typeof cineMusicRestart === "function") cineMusicRestart();
+  }
+  /* Una demo de toma/estilo que siga viva se cancela aquí: su
+     temporizador (~3 s) restauraba el cine a mitad de camino y, si
+     la demo nació con el cine apagado, lo DETENÍA — al grabar con
+     una demo pendiente, el video salía con apenas ~3 segundos de
+     presentación y sin su apertura. */
+  if(typeof cineDemoState !== "undefined" && cineDemoState){ clearTimeout(cineDemoState.timer); cineDemoState = null; }
+  setCineGhost(0); setCineFlash(0); setCineLogo(0);
+  /* El cine NUNCA se queda sin arrancar: si armar el guion falla
+     con algún estado raro del producto, entra una lista mínima de
+     respaldo (apertura con logo, giro lento y cierre) en vez de
+     morirse en silencio — esa era la falla de «pico el ojito y no
+     se reproduce nada». */
+  try{ cine.shots = cinePlaylist(); }catch(err){ cine.shots = null; }
+  if(!cine.shots || !cine.shots.length){
+    var frS = 0; try{ frS = designFrontRy(); }catch(e){ }
+    cine.shots = [cineIntroShot(frS),
+      {n:"Presentación · giro lento", _key:"giro", dur:15000, a:{ry:frS - 2.45, rx:0.07, z:0.85, x:0}, b:{ry:frS + 2.45, rx:0.07, z:0.85, x:0}},
+      cineOutroShot(frS)];
+  }
+  /* (3.19) El corrimiento de la pista (cine.musicOffsetMs) quedó
+     en 0 PARA SIEMPRE: la pista arranca desde el segundo 0 y es el
+     GUION el que se acomoda a sus golpes (cineAutofitList), no al
+     revés — antes el previo podía entrar a mitad de la pista. */
+  cine.shot = 0;
+  cine.curTr = cine.trEntre;
+  cineApplyShotFx(cine.shots[0]); /* catálogo y escena: la primera toma ya trae lo suyo puesto */
+  var poses = cineShotPoses(cine.shots[0], cineCurrent());
+  cine.pa = poses.a; cine.pb = poses.b;
+  cine.t0 = performance.now(); cine.startTs = cine.t0; cine.freshStart = true;
+  cine.on = true; cine.paused = false; cine.outro = null;
+  cineSfxPlay("impacto", 0.75); /* la presentación abre con su impacto suave */
+  cineSfxPlay("firma", 0.4); /* 2.45: y con la firma sonora de la casa, el golpe de tambor suave */
+  state.spin = false;
+  document.getElementById("btnSpin").classList.remove("on");
+  var b = document.getElementById("btnCine");
+  b.classList.add("on"); b.lastChild.textContent = " Detener";
+  syncCinePlayBtn();
+  cineStatUpdate();
+  syncLogoOverlay();
+}
+function stopCine(){
+  viewOffX = 0; viewOffY = 0; /* al detener, la mira vuelve al centro de la pieza */
+  /* 1.78: lo que las tomas movieron vuelve a su sitio — la
+     explosión del Generador a su valor, los efectos de escena
+     del Personalizado a los del apartado y las luces a applyFx */
+  if(cine._gdSave !== undefined){ try{ gdExplode = cine._gdSave; }catch(eGdS){} cine._gdSave = undefined; }
+  cine._boxHold = false; cine._loteStep = undefined;
+  if(cineFxSave){ state.fx.vignette = cineFxSave.vignette; state.fx.grain = cineFxSave.grain; state.fx.letterbox = cineFxSave.letterbox; cineFxSave = null; try{ applyFxOverlay(); }catch(eFxS){} }
+  try{ applyFx(); }catch(eFxS2){}
+  setCineGhost(0); setCineLogo(0);
+  if(!cine.on){ setCineFade(0); setCineBlur(0); setCineFlash(0); syncLogoOverlay(); return; }
+  cine.on = false; cine.paused = false;
+  if(typeof applyBoxExplode === "function"){ try{ applyBoxExplode(); }catch(eBx){} } /* si el cine «Desarmado» dejó la caja explotada, regresa al valor de su deslizador */
+  if(cine.catFrom != null){ /* si corrió el CATÁLOGO, la caja vuelve a las decisiones que estaban elegidas */
+    var catBack = cine.catFrom; cine.catFrom = null;
+    if(box3dActive() && catBack && catBack.body){ var cs1 = box3dState(); cs1.body = catBack.body; cs1.closure = catBack.closure; cs1.skin = catBack.skin; box3dStyleSync(cs1); try{ buildProduct(); syncBox3dUI(); }catch(eCatB){} }
+  }
+  var b = document.getElementById("btnCine");
+  b.classList.remove("on"); b.lastChild.textContent = " Modo cinemático";
+  syncCinePlayBtn();
+  syncLogoOverlay();
+  document.getElementById("cineStat").textContent = "Modo cinemático detenido. Elige las tomas y toca Modo cinemático.";
+  if(cine.trSalida!=="ninguna" && !expState){ cine.outro = {t0:performance.now()}; }
+  else { setCineFade(0); setCineBlur(0); setCineFlash(0); frameProduct(); }
+}
+function cineNextShot(ts){
+  cineCaptureGhost(); /* la escena que sale queda de fantasma sobre la que entra */
+  cine.shot = (cine.shot+1) % cine.shots.length;
+  if(cine.shot===0 && !cineDemoState){
+    if(cine.random) cine.shots = cinePlaylist();
+    if(typeof cineMusicRestart === "function") cineMusicRestart(); /* (3.19) al dar la vuelta el video, la pista también vuelve al segundo 0 con la primera toma */
+    /* al dar la vuelta, la ENTRADA del estilo se repite: el video
+       vuelve a abrir como al principio */
+    cine.freshStart = true; cine.startTs = ts || performance.now();
+  }
+  /* Efectos de presentación (solo con la música encendida): SOLO
+     la última toma — la del logo — entra con su sting y la firma.
+     Los demás cortes de cámara van LIMPIOS, sin efecto alguno:
+     el whoosh de transición salió en la 2.58 (Wicho, 2026-12-15
+     20:53: se oía como un chiflido en cada cambio de toma). */
+  if(cine.shots && cine.shots.length > 1){
+    if(cine.shot === cine.shots.length - 1){ cineSfxPlay("logo", 0.85); cineSfxPlay("firma", 0.45); } /* 2.45: la firma también cierra el Cine, con el logo */
+  }
+  cine.curTr = cineGapTr(cine.shot);
+  cineApplyShotFx(cine.shots[cine.shot]); /* catálogo y escena: al entrar la toma, se pone lo suyo */
+  var poses = cineShotPoses(cine.shots[cine.shot], cineCurrent());
+  cine.pa = poses.a; cine.pb = poses.b;
+  if(cine.curTr === "match"){
+    /* MATCH CUT: la toma nueva ARRANCA en el encuadre exacto que
+       llevaba la anterior — el corte empata el movimiento y la
+       mirada no nota el cambio de toma, solo que «sigue» */
+    var hm = productGroup.userData.home || {x:0};
+    cine.pa = {ry:productGroup.rotation.y, rx:productGroup.rotation.x,
+      z:state.userZoom || poses.a.z, x:productGroup.position.x - hm.x,
+      tx:poses.a.tx, ty:poses.a.ty};
+  } else if(cine.curTr === "invisible"){
+    /* CORTE INVISIBLE: la pose viva se guarda y el tick la mezcla
+       con la trayectoria de la toma nueva durante la ventana: la
+       pieza nunca se detiene ni salta — el material o el entorno
+       pueden cambiar a mitad del giro sin que se note el corte */
+    var hi = productGroup.userData.home || {x:0};
+    cine.blend = {ry:productGroup.rotation.y, rx:productGroup.rotation.x,
+      z:state.userZoom || poses.a.z, x:productGroup.position.x - hi.x};
+  }
+  cine.t0 = ts || performance.now();
+  cineStatUpdate();
+}
+document.getElementById("btnCine").addEventListener("click", function(){ cine.on ? stopCine() : startCine(); });
+document.getElementById("btnCineZonas").addEventListener("click", function(){
+  cineZonasOn = !cineZonasOn;
+  this.classList.toggle("on", cineZonasOn);
+  cineStyleSave();
+  if(cine.on){ cine.shots = cinePlaylist(); cine.shot = 0; var ps = cineShotPoses(cine.shots[0], cineCurrent()); cine.pa = ps.a; cine.pb = ps.b; cine.t0 = performance.now(); cineStatUpdate(); }
+  toast(cineZonasOn ? "El cine enfoca cada diseño en su cuadrante del área, de cerca a lejos" : "El cine usa tu lista de tomas elegidas");
+});
+document.getElementById("btnCineRandom").addEventListener("click", function(){
+  cine.random = !cine.random;
+  this.classList.toggle("on", cine.random);
+  cineStyleSave();
+  if(cine.on){ cine.shots = cinePlaylist(); cine.shot = 0; var ps = cineShotPoses(cine.shots[0], cineCurrent()); cine.pa = ps.a; cine.pb = ps.b; cine.t0 = performance.now(); cineStatUpdate(); }
+  toast(cine.random ? "Tomas en orden aleatorio" : "Tomas en orden de lista");
+});
+document.getElementById("rngTrans").addEventListener("input", function(){
+  cine.transDur = this.value/100;
+  document.getElementById("valTrans").textContent = cine.transDur.toFixed(1) + " s";
+  cineStyleSave();
+});
+document.getElementById("btnFxTr").addEventListener("click", function(){ openTrSheet("fx"); });
+/* OJO: aquí NO se llama syncFxTrBtn() — el catálogo TR_ENTRE se
+   define más abajo en el script y llamarla en este punto tronaba
+   la carga («Cannot read properties of undefined»). La etiqueta
+   se sincroniza desde syncStyleUI, que corre ya con todo listo */
+document.querySelectorAll("#cineSpeedSeg button").forEach(function(b){
+  b.addEventListener("click", function(){
+    cine.dur = +b.dataset.cspeed;
+    document.querySelectorAll("#cineSpeedSeg button").forEach(function(x){ x.classList.toggle("sel", x===b); });
+    cineStyleSave();
+  });
+});
+document.getElementById("btnCinePlay").addEventListener("click", function(){
+  if(!cine.on){ startCine(); return; }
+  if(cine.paused){ cine.t0 += performance.now() - cine.pauseTs; cine.paused = false; }
+  else { cine.paused = true; cine.pauseTs = performance.now(); }
+  /* (3.26) LA PAUSA TAMBIÉN AMARRA: video en pausa = pista en
+     pausa; al reanudar, la pista sigue desde donde el video va
+     (la corrección de deriva del tick la deja en su sitio). */
+  if(typeof music !== "undefined" && music && music.fileEl){
+    try{
+      if(cine.paused) music.fileEl.pause();
+      else if(music.on){ var pp = music.fileEl.play(); if(pp && pp.catch) pp.catch(function(){}); }
+    }catch(eMP){}
+  }
+  syncCinePlayBtn(); cineStatUpdate();
+});
+document.getElementById("btnCineNext").addEventListener("click", function(){
+  if(!cine.on){ startCine(); return; }
+  cine.paused = false; syncCinePlayBtn();
+  cineNextShot(performance.now());
+});
+document.getElementById("btnCineGrab").addEventListener("click", function(){
+  var cur = cineCurrent();
+  var pose = {ry:cur.ry, rx:cur.rx, z:cur.z, x:cur.x};
+  cine.custom.push({n:"Toma propia " + (cine.custom.length+1), a:pose, b:pose});
+  if(cine.on){ cine.shots = cinePlaylist(); cineStatUpdate(); }
+  toast("Toma guardada: queda al final de la lista de tomas");
+});
+/* ================= ESTILOS DE VIDEO =================
+   Pantalla única del Cine en 3 pisos: (1) ESTILO, tarjetas cuya
+   receta completa — tomas, transiciones de entrada/corte/salida,
+   luces, ritmo y música sugerida — vive DENTRO de cada estilo y
+   es editable: todo lo que el usuario toca (tira de tomas, luces,
+   ritmo, música) se guarda en el estilo activo vía cineStyleSave()
+   y también viaja en el proyecto (serializeProject). Los FX
+   (viñeta, grano, barras) quedan fuera de los estilos, como estén.
+   (2) LÍNEA DE TOMAS, tira de película con las tomas en orden,
+   piecitas de transición por corte y tapas de entrada/salida.
+   (3) AMBIENTE, el cuadrito con luces, FX y música en mini. */
+var TR_ENTRADA = [{v:"rack",n:"Desenfoque a enfoque"},{v:"fundido",n:"Fundido desde negro"},{v:"destello",n:"Destello de luz"},{v:"ninguna",n:"Sin transición"}];
 var TR_ENTRE = [{v:"match",n:"Match cut · empata el encuadre"},{v:"invisible",n:"Corte invisible"},{v:"disolvencia",n:"Disolvencia cruzada"},{v:"cruzado",n:"Fundido cruzado corto"},{v:"desenfoque",n:"Desenfoque cruzado"},{v:"aclara",n:"Desenfoque que aclara"},{v:"barrido",n:"Barrido lateral"},{v:"whip",n:"Barrido rápido · whip"},{v:"iris",n:"Iris circular"},{v:"giro",n:"Giro suave"},{v:"fundido",n:"Fundido a negro"},{v:"destello",n:"Destello de luz"},{v:"deslizamiento",n:"Deslizar"},{v:"zoom",n:"Zoom"},{v:"zoomMatch",n:"Zoom que empata"},{v:"ninguna",n:"Corte directo"}];
 var TR_SALIDA = [{v:"fundido",n:"Fundido a negro"},{v:"rack",n:"Desenfoque (fuera de foco)"},{v:"destello",n:"Destello de luz"},{v:"ninguna",n:"Sin transición"}];
 var TR_SHORT = {match:"Match", invisible:"Invisible", disolvencia:"Disolv.", cruzado:"Cruzado", desenfoque:"Desenf.", aclara:"Aclara", barrido:"Barrido", whip:"Whip", iris:"Iris", giro:"Giro", fundido:"Fundido", destello:"Destello", deslizamiento:"Deslizar", zoom:"Zoom", zoomMatch:"Zoom", rack:"Desenf.", ninguna:"Sin trans."};
@@ -6828,6 +7858,12 @@ var TILE_ICONS = {
   'pv-image':'<svg viewBox="0 0 256 256" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM156,88a12,12,0,1,1-12,12A12,12,0,0,1,156,88Zm60,112H40V160.69l46.34-46.35a8,8,0,0,1,11.32,0h0L165,181.66a8,8,0,0,0,11.32-11.32l-17.66-17.65L173,138.34a8,8,0,0,1,11.31,0L216,170.07V200Z"/></svg>',
   'pv-sun':'<svg viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm8,24a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg>',
   'pv-camera':'<svg viewBox="0 0 256 256" fill="currentColor"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm-44,76a36,36,0,1,1-36-36A36,36,0,0,1,164,132Z"/></svg>',
+  /* (2.33) PREVISUALIZACIÓN · RESTABLECER DE ESCENA: el cuadrito
+     «Restablecer» del pane Vista usa esta llave NUEVA ('pv-reset',
+     «arrow-counter-clockwise» Fill — el mismo glifo que 'prod-reset'
+     del paso 1 y 'fin-reset' del paso 3, con llave propia del pane,
+     como manda la casa en cada corrida de iconos). */
+  'pv-reset':'<svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L60.63,81.29l17,17A8,8,0,0,1,72,112H24a8,8,0,0,1-8-8V56A8,8,0,0,1,29.66,50.3L49.31,70,60.25,60A96,96,0,0,1,224,128Z"/></svg>',
   /* (3.101) ACABADO · PHOSPHOR FILL: las secciones del paso 3 que aun usaban
      glifos viejos compartidos estrenan llaves NUEVAS (SVG Fill del paquete
      oficial @phosphor-icons/core 2.1.1, path byte-exacto, formato de la casa):
@@ -9442,6 +10478,17 @@ var Q_EMP = {nombre:"Artesano Digital", rfc:"RAGL911117AI7", ciudad:"Querétaro,
   lema:"DISEÑO · FABRICACIÓN · PERSONALIZACIÓN", cierre:"SI LO PIENSAS, SE HACE",
   web:"artesano-digital.vercel.app", pagoLink:"https://link.mercadopago.com.mx/artesanodigitalstore",
   linkTxt:"link.mercadopago.com.mx/artesanodigitalstore"};
+/* (2.34) EL RENGLÓN DE CORREO DEL MENÚ DE INICIO (#lnkCorreo, en la
+   sección Proyectos del panel) lee SU dato de aquí: Q_EMP.correo es
+   la única fuente — si el correo cambia aquí, el renglón lo sigue,
+   sin segunda fuente paralela. */
+(function(){
+  var a = document.getElementById("lnkCorreo");
+  if(a && Q_EMP.correo){
+    a.href = "mailto:" + Q_EMP.correo;
+    var s = a.querySelector("span"); if(s) s.textContent = Q_EMP.correo;
+  }
+})();
 var Q_BANCO = {clabe:"722969010542128095", beneficiario:"Luis Angel Ramirez Gonzalez", institucion:"Mercado Pago"};
 var Q_GASTOS_FIJO = 14.10; /* IPA 1.5 + toallitas .8 + fijador 1.2 + guantes .6 + lija 1.0 + empaque 6.0 + cinta 1.5 + mantenimiento 1.5 */
 var Q_ENERGIA_H = 0.45, Q_POST_MIN = 10, Q_IVA = 0.16;
@@ -27801,6 +28848,44 @@ function tw5LiveFiles(){
   try{ if(typeof twLiveDocFiles === "function") return (twLiveDocFiles() || []).filter(function(f){ return f && (f.t === "svg" || f.t === "dxf" || f.t === "png"); }); }catch(e){}
   return [];
 }
+/* (2.32 · LA HOJA DE LA TARJETA) El archivo cuya hoja se enseña DENTRO
+   de la tarjeta de un renglón Archivo: LA MISMA fuente que Ver y
+   Descargar abren — el contenido del archivo mismo. Si el
+   representante ya es SVG o PNG, es él; si es DXF, su hoja es el SVG
+   hermano de su mismo grupo (el mismo criterio de la miniatura de
+   Documentos: el DXF no se dibuja, su plano es el del SVG); sin
+   hermano, el PNG del grupo; sin nada de eso, el representante tal
+   cual. No se genera ninguna segunda versión del plano. */
+function tw5HojaFile(list, rep){
+  if(!rep) return null;
+  if(rep.t === "svg" || rep.t === "png") return rep;
+  var base = String(rep.n || "").replace(/\.[a-z0-9]+$/i, ""), sib = null, png = null;
+  (list || []).forEach(function(x){
+    var xb = String(x.n || "").replace(/\.[a-z0-9]+$/i, "");
+    if(!sib && x.t === "svg" && xb === base) sib = x;
+    if(!png && x.t === "png" && xb === base) png = x;
+    if(!png && x.t === "png") png = x;
+  });
+  return sib || png || rep;
+}
+/* Pinta la hoja real dentro de su tarjeta blanca, con la MISMA
+   presentación de pantalla de las miniaturas de Documentos (el SVG
+   en línea con su refuerzo de trazo; el SVG gigante como imagen con
+   los mismos bytes; el PNG como imagen). El archivo no se toca ni
+   un byte: esto vive solo en el DOM de la tarjeta. */
+function tw5HojaFill(box, f){
+  if(!f){ box.innerHTML = ""; return; }
+  if(f.t === "svg"){
+    var s = String(f.d || "").replace(/<\?xml[^>]*\?>\s*/, "");
+    if(s.length > 60000){
+      try{ var im = document.createElement("img"); im.alt = ""; im.src = URL.createObjectURL(new Blob([s], {type: "image/svg+xml"})); box.appendChild(im); }
+      catch(eB){ box.innerHTML = s; }
+    } else box.innerHTML = s;
+  }
+  else if(f.t === "png"){ var ip = document.createElement("img"); ip.alt = ""; ip.src = f.d; box.appendChild(ip); }
+  else if(typeof TW_DOC_GLYPH !== "undefined") box.innerHTML = TW_DOC_GLYPH;
+  if(typeof twStageStrokeBoost === "function") twStageStrokeBoost(box);
+}
 function tw5KerfDenso(){
   /* SOLO si la geometría construida trae paneles con patrón kerf
      (la tira puesta de verdad): el patrón elegido en la rejilla de
@@ -27876,7 +28961,7 @@ function tw5Build(){
       var qtyT = c.porHoja > 0
         ? (c.porHoja + " por " + c.unidad + " → " + c.unidades + " " + (c.unidades === 1 ? c.unidad : c.unidad + "s") + " para las " + copias)
         : ("Para las " + copias + " copias");
-      rows.push({tipo: "archivo", titulo: "Estampado · " + zonaN, fmt: "", file: fMatch,
+      rows.push({tipo: "archivo", titulo: "Estampado · " + zonaN, fmt: "", file: fMatch, hoja: fMatch ? tw5HojaFile(files, fMatch) : null,
         sub: [procN, "Diseño " + num5(cm.w) + " × " + num5(cm.h) + " cm · " + c.soporte],
         qty: qtyT, prueba: true});
       nPruebas++;
@@ -27927,7 +29012,7 @@ function tw5Build(){
       if(parte === "burbuja") sub.push("Hoja PETG 40 × 50 cm · burbuja cristalina con brillo y borde");
       if(desc) sub.push(desc.length > 110 ? desc.slice(0, 110) + "…" : desc);
       if(kerf && !esBlister) sub.push("Kerf denso: la vista nace quieta en su mejor ángulo · gira con el dedo");
-      var row = {tipo: "archivo", titulo: titulo, fmt: fmts.join(" · "), sub: sub, file: f, parte: parte, kerf: kerf};
+      var row = {tipo: "archivo", titulo: titulo, fmt: fmts.join(" · "), sub: sub, file: f, hoja: tw5HojaFile(g.files, f), parte: parte, kerf: kerf};
       if(g.rep && g.rep._mica254){
         /* (2.13 · MICA REAL) el renglón de la mica declara su cuánto de su sello: las láminas de acetato del pedido (una por ventana y por copia) con su área — el resumen las suma como acetato */
         var micCm5 = 0, micN5 = 0;
@@ -28016,8 +29101,37 @@ function tw5Render(force){
     if(r.qty) h += '<div class="tw5qty">' + esc5(r.qty) + (r.prueba ? ' <span class="tw5pru">+ 1 pieza de prueba</span>' : "") + "</div>";
     if(r.molde) h += '<button type="button" class="tw5ya' + (tw5MoldeYa ? " on" : "") + '">' + (tw5MoldeYa ? "Ya lo tienes · puesto" : "¿Ya lo tienes? Márcalo") + "</button>";
     d.innerHTML = h;
+    /* (2.32) LA HOJA EN SU TARJETA: el renglón Archivo lleva su hoja
+       en blanco AQUÍ, en su lugar de la lista — la tarjeta blanca con
+       el plano real de su archivo (tw5HojaFill, la misma fuente de
+       Ver/Descargar) — y sus botones Ver/Descargar SENTADOS HASTA
+       ABAJO de la tarjeta: son el último elemento, tras la hoja de
+       alto uniforme, así la base se repite igual en todas las
+       tarjetas. Ver abre la misma hoja (twFilePreview) y Descargar
+       baja el mismo archivo (twFileDownload); picar la hoja o el
+       resto de la tarjeta sigue seleccionando el renglón para el
+       escenario, como siempre — solo los botones quedan fuera de
+       esa selección, como en las tarjetas de Documentos. */
+    if(r.tipo === "archivo" && r.hoja){
+      var hojaEl = document.createElement("div"); hojaEl.className = "tw5hoja";
+      try{ tw5HojaFill(hojaEl, r.hoja); }catch(eH5){ hojaEl.innerHTML = ""; }
+      d.appendChild(hojaEl);
+      var acts5 = document.createElement("div"); acts5.className = "tw5acts";
+      var bv5 = document.createElement("button"); bv5.className = "ghostbtn"; bv5.type = "button";
+      bv5.innerHTML = (typeof TW_DOC_EYE195 !== "undefined" ? TW_DOC_EYE195 : "") + "<span>Ver</span>";
+      bv5.setAttribute("aria-label", "Ver la hoja de " + r.titulo);
+      var bd5 = document.createElement("button"); bd5.className = "ghostbtn"; bd5.type = "button";
+      bd5.innerHTML = (typeof TW_DOC_DL195 !== "undefined" ? TW_DOC_DL195 : "") + "<span>Descargar</span>";
+      bd5.setAttribute("aria-label", "Descargar la hoja de " + r.titulo);
+      (function(hf){
+        bv5.addEventListener("click", function(ev){ ev.stopPropagation(); try{ twFilePreview(hf); }catch(eP5){} });
+        bd5.addEventListener("click", function(ev){ ev.stopPropagation(); try{ twFileDownload(hf); }catch(eD5){} });
+      })(r.hoja);
+      acts5.appendChild(bv5); acts5.appendChild(bd5);
+      d.appendChild(acts5);
+    }
     d.addEventListener("click", function(ev){
-      if(ev.target && ev.target.closest && ev.target.closest(".tw5ya")) return;
+      if(ev.target && ev.target.closest && (ev.target.closest(".tw5ya") || ev.target.closest(".tw5acts"))) return;
       tw5Select(r, key);
     });
     var yb = d.querySelector(".tw5ya");
@@ -28054,7 +29168,18 @@ st5.textContent = ".tw5row{border:1.5px solid var(--line);border-radius:12px;bac
   + ".tw5ya{margin-top:7px;border:1.5px solid var(--line);background:transparent;color:inherit;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer}"
   + ".tw5ya.on{border-color:#ffd98a;color:#ffd98a}"
   + ".tw5res{border-top:1.5px solid var(--line);margin-top:14px;padding-top:10px}"
-  + ".tw5resline{font-size:13px;font-weight:600;margin-top:4px}";
+  + ".tw5resline{font-size:13px;font-weight:600;margin-top:4px}"
+  /* (2.32) la tarjeta del Archivo es columna: la hoja blanca de alto
+     uniforme va en su lugar y los botones cierran la tarjeta hasta
+     abajo (margin-top:auto los sienta en la base) */
+  + ".tw5row{display:flex;flex-direction:column}"
+  + ".tw5hoja{margin-top:9px;background:#fdfdfa;border:1px solid var(--line);border-radius:8px;height:190px;padding:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}"
+  + ".tw5hoja svg{max-width:100%;max-height:100%}"
+  + ".tw5hoja img{max-width:100%;max-height:100%;object-fit:contain}"
+  + ".tw5hoja .docglyph{width:40px;height:40px;color:#8a8f8c;flex:none}"
+  + ".tw5acts{display:flex;gap:6px;margin-top:auto;padding-top:9px}"
+  + ".tw5acts .ghostbtn{flex:1;min-width:0;min-height:34px;padding:4px 6px;font-size:11.5px;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}"
+  + ".tw5acts .ghostbtn svg{width:14px;height:14px;flex:none}";
 document.head.appendChild(st5);
 
 /* Refresco: al entrar al Taller (twRenderHand) y por firma en un pulso corto */
