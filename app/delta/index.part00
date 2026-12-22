@@ -18,7 +18,7 @@
      fuente de versión de la app (la misma que enseña el sello
      «2.0» y la que llevará el BUNDLED_APP_VERSION del paquete).
      Se sube junto con APP_VERSION en cada ronda. -->
-<meta name="app-version" content="2.29">
+<meta name="app-version" content="2.34">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Artesano Lab">
@@ -2617,6 +2617,21 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
 #projRow .projtile-main{flex:1.5 1 0; background:var(--maya); border-color:var(--maya); color:#fff}
 @media (prefers-color-scheme: dark){ #projRow .projtile-main{color:#06222b} }
 @media (prefers-reduced-motion: reduce){ #projRow .projtile:active{transform:none} }
+/* (2.34) RENGLONES DE CONTACTO DEL MENÚ DE INICIO: icono Phosphor
+   Fill + texto corto, un toque — el correo abre el correo del
+   teléfono (mailto:, dato de Q_EMP.correo) y la página abre en el
+   navegador (surge.sh). Sin párrafo ni burbuja: solo el dato. */
+#projRow .contactrows{display:flex; flex-direction:column; gap:6px; width:100%; margin-top:6px}
+#projRow .contactrow{
+  display:flex; align-items:center; gap:9px; width:100%; min-height:40px; padding:7px 11px;
+  background:var(--panel2); border:1px solid var(--line); border-radius:12px;
+  font-size:11.5px; font-weight:700; color:var(--text); text-decoration:none; cursor:pointer;
+  transition:transform .08s ease;
+}
+#projRow .contactrow svg{width:19px; height:19px; flex:none; color:var(--maya)}
+#projRow .contactrow span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#projRow .contactrow:active{transform:scale(.98)}
+@media (prefers-reduced-motion: reduce){ #projRow .contactrow:active{transform:none} }
 .tab{min-height:42px; padding:4px 1px 3px}
 .tab svg{width:17px; height:17px}
 .tab.sel svg{width:22px; height:22px}
@@ -3369,6 +3384,25 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
           </button>
         </div>
         <span class="effect" id="updStatus" style="display:none"></span>
+        <!-- (2.34 · CORREO Y ENLACE EN EL MENÚ DE INICIO — pedido
+             de Wicho 2026-12-22 02:43): dos renglones tocables bajo
+             el sello y la tesela de actualización, visibles sin
+             entrar a ningún proyecto. El correo sale de
+             Q_EMP.correo — la misma fuente de la cotización/PDF;
+             el script junto a Q_EMP lo re-sincroniza en #lnkCorreo
+             — y abre el correo del teléfono (mailto:). El enlace
+             abre la página en el navegador: surge.sh tal cual,
+             NO Q_EMP.web (ese campo trae el dominio de vercel). -->
+        <div class="contactrows">
+          <a class="contactrow" id="lnkCorreo" href="mailto:contactoartesanodigital@gmail.com">
+            <svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM98.71,128,40,181.81V74.19Zm11.84,10.85,12,11.05a8,8,0,0,0,10.82,0l12-11.05,58,53.15H52.57ZM157.29,128,216,74.18V181.82Z"/></svg>
+            <span>contactoartesanodigital@gmail.com</span>
+          </a>
+          <a class="contactrow" id="lnkWeb" href="https://artesano-digital.surge.sh/">
+            <svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm87.63,96H175.06a174.51,174.51,0,0,0-18.6-66.28A88.23,88.23,0,0,1,215.63,120ZM128,40.36c13.63,10.25,28.4,36.73,33,79.64H95C99.6,77.09,114.37,50.61,128,40.36ZM40.37,136H79.94a174.51,174.51,0,0,0,18.6,66.28A88.23,88.23,0,0,1,40.37,136Zm59.95,66.28a174.51,174.51,0,0,0,18.6-66.28h18.16a174.51,174.51,0,0,0,18.6,66.28,87.6,87.6,0,0,1-55.36,0ZM128,215.64c-13.63-10.25-28.4-36.73-33-79.64h66C156.4,178.91,141.63,205.39,128,215.64Zm47.66-13.36a174.51,174.51,0,0,0,18.6-66.28h21.37a88.23,88.23,0,0,1-40,66.28ZM99.54,53.72a174.51,174.51,0,0,0-18.6,66.28H40.37A88.23,88.23,0,0,1,99.54,53.72Z"/></svg>
+            <span>artesano-digital.surge.sh</span>
+          </a>
+        </div>
       </div>
       </div>
       <!-- ESFERAS · SU APARTADO PROPIO (2.64, regla de Wicho
@@ -7570,7 +7604,6 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>
           Girar solo
         </button>
-        <button class="ghostbtn" id="btnReset">Restablecer vista</button>
         <button class="ghostbtn" id="btnCenterProduct">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
           Centrar producto
@@ -7815,6 +7848,11 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
       </div>
         </div>
       </div>
+      <!-- (2.33 · RESTABLECER DE ESCENA) El último cuadrito del pane:
+           un solo Restablecer para todo el espejo, con la pregunta
+           simple Sí/No de los Restablecer de los pasos 1–3
+           (data-action + RESET_FNS). Su función: resetEscenaFn. -->
+      <div class="tsec" data-tile="Restablecer" data-icon="pv-reset" data-ord="8" data-action="resetEscena"></div>
     </div>
 
   </div>
@@ -14460,7 +14498,80 @@ function clearAllDesigns(){
     try{ projLastFp = null; if(typeof projAutosave === "function") projAutosave(); }catch(eRP){}
     toast("Producto restablecido");
   }
-  var RESET_FNS = {resetDiseno: resetDisenoFn, resetAcabado: resetAcabadoFn, resetProducto: resetProductoFn};
+  /* ESCENA (2.33 · Previsualización): SOLO el espejo vuelve a su
+     estado de primera apertura — escenario, fondo y foto, escena
+     del Cine, estilo, efectos, giro, explosión, letreros, tema y
+     cámara. El producto, los diseños puestos y lo declarado en
+     los pasos 1–5 no se tocan: el autoguardado se reescribe con
+     el producto intacto y la memoria del espejo ya en fábrica,
+     como en los demás Restablecer. El centrado de cámara es el
+     del «Restablecer vista» retirado de Presentación, absorbido
+     aquí: en Previsualización queda UN solo Restablecer. */
+  function resetEscenaFn(){
+    try{ if(typeof cine !== "undefined" && cine && cine.on && typeof stopCine === "function") stopCine(); }catch(eRE0){}
+    try{
+      var oceano = null;
+      for(var biR = 0; biR < BGS.length; biR++){ if(BGS[biR].n === "Océano"){ oceano = BGS[biR]; break; } }
+      if(oceano) state.bg = oceano;
+      state.darkPreview = false;
+      pvLastSceneId = null; /* sin escenario recordado: el fondo «Entorno 3D» del Cine nacería en Estudio, como al abrir */
+      if(typeof pvSceneApply === "function") pvSceneApply(null); /* «Limpio»: sin escenario ni foto, degradado vigente */
+      else { state.bgPhotoSrc = null; state.bgPhotoImg = null; applyStageBg(); renderBgs(); syncBgPhotoUI(); }
+    }catch(eRE1){}
+    try{
+      if(typeof cineScene !== "undefined" && cineScene){
+        cineScene.luces = "fija"; cineScene.fondo = "artesano"; cineScene.color = "#2e7ea6"; cineScene.ambiente = "limpio";
+        if(typeof renderSceneUI === "function") renderSceneUI();
+        if(typeof sceneAmbApply === "function") sceneAmbApply();
+      }
+    }catch(eRE2){}
+    try{
+      if(typeof cloneStyle === "function" && typeof CINE_STYLE_FACTORY !== "undefined") cineStyles = cloneStyle(CINE_STYLE_FACTORY);
+      if(typeof applyCineStyle === "function") applyCineStyle("avance", true); /* el estilo que abre la app: «Rápido · Avance» */
+    }catch(eRE3){}
+    try{
+      state.fx = {halo:false, haloColor:"#2fe8c9", smoke:false, smokeAmt:45, ambPct:100, spot:false, spotPct:130, spotColor:"#ffffff", vignette:false, vigAmt:55, grain:false, letterbox:false, xmas:false};
+      var rSm = document.getElementById("rngSmoke"); if(rSm) rSm.value = 45;
+      var vSm = document.getElementById("valSmoke"); if(vSm) vSm.textContent = "45%";
+      var rAm = document.getElementById("rngAmb"); if(rAm) rAm.value = 100;
+      var vAm = document.getElementById("valAmb"); if(vAm) vAm.textContent = "100%";
+      var rSp = document.getElementById("rngSpot"); if(rSp) rSp.value = 130;
+      var vSp = document.getElementById("valSpot"); if(vSp) vSp.textContent = "130%";
+      var rVg = document.getElementById("rngVig"); if(rVg) rVg.value = 55;
+      var vVg = document.getElementById("valVig"); if(vVg) vVg.textContent = "55%";
+      if(typeof renderHaloColors === "function") renderHaloColors();
+      if(typeof renderSpotColors === "function") renderSpotColors();
+      if(typeof syncFxUI === "function") syncFxUI();
+      if(typeof applyFx === "function") applyFx();
+    }catch(eRE4){}
+    try{
+      state.spin = false;
+      var bSpin = document.getElementById("btnSpin"); if(bSpin) bSpin.classList.remove("on");
+    }catch(eRE5){}
+    try{
+      var isGdR = false;
+      try{ isGdR = (typeof cjStageKind === "function" && cjStageKind() === "generador") || state.embFamily === "generador"; }catch(eGdR){}
+      if(!isGdR && state.product === "print3d" && typeof box3dActive === "function" && box3dActive() && typeof boxViewSet === "function"){
+        if(state.box3d && state.box3d.explode > 0) boxViewSet(false);
+      } else if(typeof gdExplode !== "undefined" && gdExplode > 0 && typeof gdViewSet === "function") gdViewSet(false);
+      if(typeof pvExplodeSync === "function") pvExplodeSync();
+    }catch(eRE6){}
+    try{
+      state.labelsOn = true;
+      document.body.classList.remove("nolabels");
+      var bLab = document.getElementById("btnLabels");
+      if(bLab){ bLab.classList.add("on"); if(bLab.lastChild) bLab.lastChild.textContent = " Letreros puestos"; }
+    }catch(eRE7){}
+    try{
+      var darkSys = !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+      if(typeof setTheme === "function") setTheme(darkSys, true); /* el tema de primera apertura: el del sistema, como al arrancar */
+      else if(typeof syncThemeUI === "function") syncThemeUI();
+    }catch(eRE8){}
+    try{ if(typeof centerProduct === "function") centerProduct(); }catch(eRE9){}
+    try{ projLastFp = null; if(typeof projAutosave === "function") projAutosave(); }catch(eRE10){}
+    toast("Escena restablecida");
+  }
+  var RESET_FNS = {resetDiseno: resetDisenoFn, resetAcabado: resetAcabadoFn, resetProducto: resetProductoFn, resetEscena: resetEscenaFn};
   function closeResetQ(){
     document.querySelectorAll(".resetq").forEach(function(q){ q.remove(); });
     document.querySelectorAll(".tile.resetarm").forEach(function(t){ t.classList.remove("resetarm"); });
@@ -27159,463 +27270,4 @@ function buildDesignMesh(){
     }
   } else if(state.product==="termo" && state.termoZone!=="cuerpo"){
     /* TAPA Y BASE DEL TERMO: círculos fijos (la tapa mirando
-       arriba, pegada a su cara superior; la base hacia abajo);
-       su tamaño, giro y posición viven en la ventana de la
-       textura (applyMugTex), como la base de la taza */
-    var TZB = TERMOZ[state.termoZone];
-    designMesh = new THREE.Mesh(new THREE.CircleGeometry(TZB.base/2, 40), mat); /* el radio sigue al área editada de la zona */
-    if(state.termoZone === "base"){ designMesh.position.set(0, -1.256, 0); designMesh.rotation.x = Math.PI/2; }
-    else { designMesh.position.set(0, 1.346, 0); designMesh.rotation.x = -Math.PI/2; }
-  } else if(state.product==="placa"){
-    var thick = (productMesh && productMesh.userData.thick) || 0.15;
-    designMesh = new THREE.Mesh(new THREE.PlaneGeometry(A.base,A.base), mat);
-    designMesh.position.set(state.dPos.x, state.dPos.y, thick/2 + 0.012);
-  } else if(isGarment() && productMesh.userData.frontZ){
-    var fld = GF() ? GF()[state.shirtZone] : null; /* los campos de LA prenda activa (antes se miraba siempre la playera y la sudadera se quedaba sin zona si aquella no había cargado) */
-    if(fld && fld.sleeve){
-      /* MANGA: el diseño ENVUELVE el tubo — cilindro completo sobre la
-         franja de la manga, con la textura repartida dentro de él */
-      designMesh = sleeveWrapMesh(fld.sleeve, GZ()[state.shirtZone], mat);
-      sleevePlaced = true;
-    } else if(fld){
-      /* diseño pegado a la zona activa: geometría curvada con el campo
-         de esa zona y el mesh orientado con el marco de la zona */
-      var Z = GZ()[state.shirtZone];
-      var pgz = new THREE.PlaneGeometry(Z.base, Z.base, 40, 40);
-      hugZone(pgz, fld);
-      designMesh = new THREE.Mesh(pgz, mat);
-      designMesh.position.copy(fld.o).addScaledVector(fld.u, state.dPos.x).addScaledVector(fld.v, state.dPos.y);
-      var qb = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(fld.u, fld.v, fld.n));
-      var qz = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1), THREE.MathUtils.degToRad(state.designRot));
-      designMesh.quaternion.copy(qb).multiply(qz);
-      zonePlaced = true;
-    } else {
-      var pg = new THREE.PlaneGeometry(A.base, A.base, 24, 24);
-      hugShirt(pg);
-      designMesh = new THREE.Mesh(pg, mat);
-      designMesh.position.set(state.dPos.x, state.dPos.y, A.z);
-    }
-  } else if(state.product==="stickers"){
-    /* el sticker en edición va PLANO (lógica aprobada, una sola
-       fuente — corrección de Wicho, 2026-12-12): la imagen NUNCA
-       se dobla; el despegado vive solo en el REVERSO (el liner):
-       la gemela BackSide lleva la geometría de despegado del
-       respaldo (stkBackPeelGeo, se curva HACIA ATRÁS) con el papel
-       blanco de la silueta, así por detrás se ve el liner
-       separándose y por el frente el sticker queda plano y limpio.
-       La versión anterior aplicaba stkPeelGeo a la malla del
-       frente: el sticker mismo salía doblado/enrollado. */
-    mat.side = THREE.FrontSide;
-    designMesh = new THREE.Mesh(new THREE.PlaneGeometry(A.base, A.base), mat);
-    designMesh.position.set(state.dPos.x, state.dPos.y, A.z);
-    stkUnderMat = new THREE.MeshBasicMaterial({map:stkPresTextures(designTex).under, transparent:true,
-      opacity:(state.designOpacity != null ? state.designOpacity : 1), side:THREE.BackSide, depthWrite:false, vertexColors:true});
-    stkUnderMat.polygonOffset = true; stkUnderMat.polygonOffsetFactor = -slot0;
-    stkUnderMesh = new THREE.Mesh(stkBackPeelGeo(A.base, stkAlphaCorner(state.designImg, A.base)), stkUnderMat);
-    stkUnderMesh.position.copy(designMesh.position);
-    stkUnderMesh.renderOrder = slot0;
-    designHolder.add(stkUnderMesh);
-  } else {
-    designMesh = new THREE.Mesh(new THREE.PlaneGeometry(A.base,A.base), mat);
-    /* bolsa atrás: el diseño va pegado a la cara trasera, mirando hacia −Z.
-       En DTF el estampado se despega un pelo de la tela: su leve relieve
-       también es distancia real sobre la superficie */
-    var lift = (state.product==="bolsa" && state.material && state.material.tipo==="dtf") ? 0.016 : 0;
-    var bz = (state.product==="bolsa" && state.bagSide==="atras") ? -(A.z + lift) : A.z + lift;
-    if(typeof isImpresos === "function" && isImpresos() && state.impSide==="reverso") bz = -A.z; /* el diseño del REVERSO va pegado a la cara trasera de la pieza (1.49 en Tarjetas; 2.72 en toda la papelería), como la cara de atrás de la bolsa */
-    designMesh.position.set(state.dPos.x, state.dPos.y, bz);
-  }
-  var ms = maxScale();
-  if(state.designScale > ms){ state.designScale = ms; syncSizeUI(); }
-  if(cc0){
-    designMesh.scale.setScalar(1);
-    designMesh.rotation.z = 0;
-    applyMugTex();
-  } else if(sleevePlaced){
-    designMesh.scale.setScalar(1);
-    var Zs = GZ()[state.shirtZone], fls = GF()[state.shirtZone];
-    sleeveTexApply(designTex, fls.sleeve, Zs, state.designScale, state.designRot, state.dPos.y, state.dPos.x - Zs.cu);
-  } else if(zonePlaced){
-    designTex.wrapS = THREE.ClampToEdgeWrapping;
-    designTex.repeat.set(1,1); designTex.offset.set(0,0);
-    designTex.center.set(0,0); designTex.rotation = 0;
-    designMesh.scale.setScalar(state.designScale); /* la orientación ya va en el quaternion de la zona */
-  } else if((state.product==="taza" && state.mugZone!=="cuerpo") || (state.product==="termo" && state.termoZone!=="cuerpo")){
-    /* asa y base de la taza y tapa del termo: la malla NO se escala
-       ni se gira; su tamaño, giro y posición viven en la ventana
-       de la textura (applyMugTex) */
-    designMesh.scale.setScalar(1);
-    designMesh.rotation.z = 0;
-    applyMugTex();
-  } else {
-    designTex.wrapS = THREE.ClampToEdgeWrapping;
-    designTex.repeat.set(1,1); designTex.offset.set(0,0);
-    designTex.center.set(0,0); designTex.rotation = 0;
-    designMesh.scale.setScalar(state.designScale);
-    designMesh.rotation.z = THREE.MathUtils.degToRad(state.designRot);
-    if(state.product==="bolsa" && state.bagSide==="atras") designMesh.rotation.y = Math.PI; /* la cara impresa mira atrás, sin espejo */
-    if(typeof isImpresos === "function" && isImpresos() && state.impSide==="reverso") designMesh.rotation.y = Math.PI; /* el reverso mira atrás, sin espejo */
-  }
-  if(stkUnderMesh){ stkUnderMesh.scale.copy(designMesh.scale); stkUnderMesh.rotation.copy(designMesh.rotation); }
-  designMesh.renderOrder = slot0;
-  designMesh.userData.capaIdx = slot0; designMesh.userData.esActiva = true;
-  designHolder.add(designMesh);
-  /* MÁSCARA DEL ÁREA: el diseño plano se recorta en el borde de su
-     área imprimible — bolsa (la cara), placa (18 × 18) y zonas de la
-     playera. Los envolventes (taza, termo, manga) ya viven dentro de
-     su cilindro-área y no la necesitan */
-  if(state.product==="bolsa"){
-    regClip(mat, new THREE.Vector3(0,0,0), new THREE.Vector3(1,0,0), new THREE.Vector3(0,1,0), 0, A.cy, A.w/2, A.h/2);
-  } else if(state.product==="stickers"){
-    /* el sticker vive SOBRE la hoja: se recorta a su rectángulo,
-       nunca flota fuera de la planilla — salvo en PRESENTACIÓN,
-       donde no hay hoja y el sticker manda solo en el cuadro */
-    if(!stkPresentMode()){
-      regClip(mat, new THREE.Vector3(0,0,0), new THREE.Vector3(1,0,0), new THREE.Vector3(0,1,0), 0, 0, A.w/2, A.h/2);
-      if(stkUnderMat) regClip(stkUnderMat, new THREE.Vector3(0,0,0), new THREE.Vector3(1,0,0), new THREE.Vector3(0,1,0), 0, 0, A.w/2, A.h/2);
-    }
-  } else if(isImpresos()){
-    /* IMPRESOS: el diseño vive sobre LA PIEZA (la primera del
-       acomodo; en la membretada, la hoja entera): se recorta a su
-       rectángulo, nunca se sale de la pieza a la hoja vecina */
-    var ipc = impZoneRectWorld(); /* (2.65) la máscara sigue al área editada de la cara */
-    regClip(mat, new THREE.Vector3(0,0,0), new THREE.Vector3(1,0,0), new THREE.Vector3(0,1,0), ipc.x, ipc.y, ipc.w/2, ipc.h/2);
-  } else if(state.product==="placa"){
-    if(plateZoneActive()){
-      /* LA ZONA MANDA (Wicho, 2026-12-14 17:12–17:15): con zona
-         definida, la máscara es LA ZONA con su forma — lo que cae
-         fuera no se muestra (así se esconde, p. ej., el nombre que
-         trae una imagen). La malla de la forma escribe el stencil
-         y este material solo se pinta dentro; sin stencil en el
-         webview, el respaldo es el recorte por polígono. */
-      if(stencilCapable()) applyZoneStencilTest(mat); /* la malla de la marca ya se agregó tras el reset de máscaras */
-      else applyPlateZoneMask(mat);
-    } else {
-    /* sin zona: el diseño se recorta a la PIEZA elegida, no a la
-       placa fija — en círculos manda el cuadrado inscrito, para
-       que ninguna esquina del diseño quede flotando fuera de la
-       pieza redonda */
-    var pw2 = pieceWorldSize(), chw = pw2.w/2, chh = pw2.h/2;
-    var pType2 = plateShapeDef().type;
-    if(pType2==="circle"){ chw *= 0.71; chh *= 0.71; }
-    else if(pType2==="tri"){ chw *= 0.5; chh *= 0.62; }
-    else if(pType2==="star"){ chw *= 0.6; chh *= 0.6; }
-    else if(pType2==="heart"){ chw *= 0.66; chh *= 0.66; }
-    regClip(mat, new THREE.Vector3(0,0,0), new THREE.Vector3(1,0,0), new THREE.Vector3(0,1,0), 0, 0, chw, chh);
-    }
-  } else if(zonePlaced && fld){
-    var Zc = GZ()[state.shirtZone];
-    regClip(mat, fld.o, fld.u, fld.v, Zc.cu, Zc.cv, Zc.w/2, Zc.h/2);
-  } else if(isGarment() && !sleevePlaced && !fld){
-    regClip(mat, new THREE.Vector3(0,0,0), new THREE.Vector3(1,0,0), new THREE.Vector3(0,1,0), 0, A.cy, A.w/2, A.h/2);
-  }
-  clampDesignPos();
-  /* PRESENTACIÓN al cliente (vista limpia) con un diseño puesto:
-     la malla de trabajo se apaga y el MISMO diseño se presenta
-     SOLO, plano y grande, con su hoja de respaldo despegándose
-     detrás — sin planilla, sin las demás capas */
-  var stkPres = (state.product==="stickers" && stkPresentMode() && designMesh && designTex);
-  if(stkPres){
-    designMesh.visible = false;
-    if(stkUnderMesh) stkUnderMesh.visible = false; /* en presentación manda la pila de presentación, no la malla de trabajo */
-    var pt = stkPresTextures(designTex);
-    stkPresentStack(designTex, pt.back, pt.shadow, A, -0.12, (state.designOpacity!=null ? state.designOpacity : 1)); /* la presentación lleva SOLO su inclinación fija: heredar el giro de trabajo (state.designRot) sacaba el sticker torcido ~50° en la captura de Wicho — el giro del diseño manda en la planilla, no en la presentación */
-  }
-  if(!stkPres){ buildZoneExtras(); buildMugExtras(); } /* en PRESENTACIÓN de stickers no sale NINGUNA capa extra de ningún sistema: un solo sticker, plano y derecho — con un estado guardado con capas duplicadas o giros heredados, cualquier «extra» se leía como fantasma/extrusión detrás (captura de Wicho, 2026-12-12) */
-  if(!stkPres) buildGenericExtras(); /* las demás CAPAS de esta zona (termo, bolsa, placa) — en presentación no salen */
-  buildStickerDemo(); /* sin stickers puestos, la presentación: el isotipo solo, despegándose */
-  if(isImpresos()) impLayoutRefresh(); /* la hoja enseña el acomodo real, con el diseño repetido en cada pieza */
-  loteFocusApply(); /* la barrita del lote: la pieza resaltada manda */
-}
-function syncSizeUI(){
-  var r = document.getElementById("rngSize");
-  /* el tope del slider ES el máximo real de este diseño en este
-     producto: el pulgar se detiene justo cuando el diseño llena el
-     área imprimible, ni antes ni después. El mínimo es 1% en TODOS
-     los productos: hay estampados que van chiquitos de verdad
-     (un logo de 1–2 cm en la manga, el asa o la placa) */
-  r.min = 1;
-  r.max = Math.max(40, Math.ceil(maxScale()*100));
-  r.value = Math.round(state.designScale*100);
-  document.getElementById("valSize").textContent = r.value + "%";
-  updateSizeCm();
-  if(typeof syncStickerFit === "function") syncStickerFit(); /* el tamaño manda: la cabida de la planilla se recalcula al moverlo */
-  if(typeof syncImpFit === "function") syncImpFit(); /* ídem en Impresos: la línea de cabida sigue al tamaño */
-  if(typeof impLayoutRefreshSoon === "function") impLayoutRefreshSoon(); /* y las copias del acomodo, al nuevo tamaño */
-}
-
-/* ================= Textura del diseño según acabado ================= */
-function silhouette(src, S, fillStyle, dx, dy){
-  var m = document.createElement("canvas"); m.width=S; m.height=S;
-  var c = m.getContext("2d");
-  c.drawImage(src,0,0); c.globalCompositeOperation="source-in";
-  c.fillStyle = fillStyle; c.fillRect(0,0,S,S);
-  var out = document.createElement("canvas"); out.width=S; out.height=S;
-  out.getContext("2d").drawImage(m, dx||0, dy||0);
-  return out;
-}
-function hexRgb(hex){ var n=parseInt(hex.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
-/* Borde quemado/pulido alrededor de un corte real: anillo fino de la silueta.
-   El hueco es geometría de verdad; esto solo marca la cara junto al corte. */
-function burnRim(src, S, color){
-  var out=document.createElement("canvas"); out.width=S; out.height=S;
-  var c=out.getContext("2d");
-  c.drawImage(silhouette(src,S,color,0,0),0,0);
-  c.globalCompositeOperation="destination-out";
-  [[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,-2],[2,-2],[-2,2]].forEach(function(o){
-    c.drawImage(silhouette(src,S,"#000000",o[0],o[1]),0,0);
-  });
-  c.globalCompositeOperation="source-over";
-  return out;
-}
-/* Detalles interiores oscuros del diseño (ojos, líneas) en tono de grabado:
-   son lo que se graba cuando el contorno exterior va cortado */
-function detailLayer(src, S, rgb){
-  var out=document.createElement("canvas"); out.width=S; out.height=S;
-  var c=out.getContext("2d"); c.drawImage(src,0,0);
-  var id=c.getImageData(0,0,S,S), d=id.data;
-  for(var i=0;i<d.length;i+=4){
-    if(d[i+3]<40){ d[i+3]=0; continue; }
-    var lum=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];
-    if(lum>100){ d[i+3]=0; continue; }
-    d[i]=rgb[0]; d[i+1]=rgb[1]; d[i+2]=rgb[2];
-  }
-  c.putImageData(id,0,0);
-  /* Lo que cae dentro del hueco cortado se va con la pieza: no se dibuja.
-     Solo quedan grabados los detalles sobre el material que permanece. */
-  if(state.designLoops){
-    var mask=document.createElement("canvas"); mask.width=S; mask.height=S;
-    var mc=mask.getContext("2d"); mc.fillStyle="#000";
-    cutLoops().forEach(function(L){
-      mc.beginPath();
-      L.pts.forEach(function(p,i){ if(i===0) mc.moveTo(p[0],p[1]); else mc.lineTo(p[0],p[1]); });
-      mc.closePath(); mc.fill();
-    });
-    c.globalCompositeOperation="destination-out";
-    c.drawImage(mask,0,0);
-    c.globalCompositeOperation="source-over";
-  }
-  return out;
-}
-/* Grabado con profundidad pintada, como simulación de grabado REAL:
-   el surco se lee hundido — sombra interior fuerte arriba y a un lado
-   (la pared del surco que tapa la luz), luz viva en el borde inferior
-   contrario (la pared que la recibe), un degradado vertical de
-   profundidad sobre todo el dibujo, las pasadas finas del láser y un
-   moteado quemado sutil. Todo recortado a la silueta (source-atop). */
-function engravedLayer(src, S, fill, darkA, lightA, grainLines){
-  var g1 = silhouette(src, S, fill, 0, 0);
-  var gc = g1.getContext("2d");
-  var u = Math.max(1, S*0.006); /* unidad de desplazamiento según el tamaño del lienzo */
-  gc.globalCompositeOperation = "source-atop";
-  /* sombra interior del surco: doble pasada arriba, una al lado */
-  gc.globalAlpha = darkA;        gc.drawImage(silhouette(src, S, "#000000", 0, -u*1.7), 0, 0);
-  gc.globalAlpha = darkA*0.55;   gc.drawImage(silhouette(src, S, "#000000", 0, -u*0.8), 0, 0);
-  gc.globalAlpha = darkA*0.45;   gc.drawImage(silhouette(src, S, "#000000", -u*1.1, 0), 0, 0);
-  /* luz en el borde inferior y lateral contrario del surco */
-  gc.globalAlpha = lightA;       gc.drawImage(silhouette(src, S, "#ffffff", 0, u*1.5), 0, 0);
-  gc.globalAlpha = lightA*0.5;   gc.drawImage(silhouette(src, S, "#ffffff", u*0.9, u*0.6), 0, 0);
-  /* degradado de profundidad: el fondo del surco es más oscuro arriba.
-     El grabado real sale QUEMADO, no solo sombreado (ojo de Wicho:
-     «cuando es un grabado es un poquito más quemadito»): el fondo del
-     surco lleva además una veladura tostada general que oscurece el
-     relleno hacia el café-negro de la quemadura. */
-  var dg = gc.createLinearGradient(0, 0, 0, S);
-  dg.addColorStop(0, "rgba(0,0,0,0.30)"); dg.addColorStop(0.45, "rgba(0,0,0,0.10)"); dg.addColorStop(1, "rgba(255,255,255,0.05)");
-  gc.globalAlpha = 1; gc.fillStyle = dg; gc.fillRect(0, 0, S, S);
-  gc.globalAlpha = 0.20; gc.fillStyle = "#180a02"; gc.fillRect(0, 0, S, S);
-  /* pasadas del láser: líneas horizontales finísimas, como el barrido
-     real de la máquina, apenas más oscuras/claras por turno */
-  gc.lineWidth = Math.max(1, S*0.0016);
-  var passStep = Math.max(3, S*0.010);
-  for(var gy=0; gy<S; gy+=passStep){
-    gc.globalAlpha = 0.055; gc.strokeStyle = (Math.round(gy/passStep)%2) ? "#000" : "#fff";
-    gc.beginPath(); gc.moveTo(0, gy); gc.lineTo(S, gy); gc.stroke();
-  }
-  if(grainLines){ /* la veta del material cruza también el grabado */
-    gc.globalAlpha = 0.16; gc.strokeStyle = "#000"; gc.lineWidth = Math.max(1, S*0.002);
-    for(var gy2=0; gy2<S; gy2+=Math.max(14, S*0.026)){ gc.beginPath(); gc.moveTo(0,gy2); gc.lineTo(S, gy2 + Math.sin(gy2)*6); gc.stroke(); }
-  }
-  /* moteado quemado: el fondo del surco nunca es un color plano */
-  var rndE = shirtRand(9182);
-  for(var ei=0; ei<S*2.2; ei++){
-    gc.globalAlpha = 0.04 + rndE()*0.05;
-    gc.fillStyle = rndE()<0.55 ? "#000" : "#fff";
-    gc.fillRect(rndE()*S, rndE()*S, 1+rndE()*2.4, 1+rndE()*1.6);
-  }
-  gc.globalAlpha = 1; gc.globalCompositeOperation = "source-over";
-  return g1;
-}
-/* ===== Grabado de IMAGEN (foto) en la placa =====
-   Una foto NO se graba como una silueta de un solo tono: el láser la
-   quema por TONOS, como cuando se graba una imagen en MDF de verdad.
-   Cada píxel se quema según su luz — lo oscuro quema hondo y café
-   oscuro, lo medio tuesta, lo claro casi no marca y deja ver el
-   material — con el tramado de puntos (semitono) propio del barrido
-   del láser y la veta del material cruzando el grabado. Antes, la
-   foto salía como un rectángulo gris plano y un ejemplo a color como
-   silueta gris: eso era la silueta rellena de UN color. */
-var BAYER8 = [0,32,8,40,2,34,10,42, 48,16,56,24,50,18,58,26, 12,44,4,36,14,46,6,38, 60,28,52,20,62,30,54,22,
-              3,35,11,43,1,33,9,41, 51,19,59,27,49,17,57,25, 15,47,7,39,13,45,5,37, 63,31,55,23,61,29,53,21];
-var _photoAna = {src:null, rast:null, val:false};
-function designIsPhoto(){
-  var src = state.designSrc; if(!src) return false;
-  if(_photoAna.src === src && _photoAna.rast === state.designRaster) return _photoAna.val;
-  var val = !!state.designRaster; /* toda foto subida (PNG/JPG/WebP) se graba por tonos */
-  if(!val){
-    /* Ejemplo o vector: es «imagen» si sus píxeles opacos reparten la
-       luz en varios tonos con peso (foto o dibujo a color); un vector
-       de línea o texto usa 1-2 tonos y sigue como silueta hundida */
-    try{
-      var W=128, cv=document.createElement("canvas"); cv.width=W; cv.height=W;
-      var cx=cv.getContext("2d"); cx.drawImage(src,0,0,W,W);
-      var d=cx.getImageData(0,0,W,W).data, buckets=new Array(16), opaque=0, i, b;
-      for(b=0;b<16;b++) buckets[b]=0;
-      for(i=0;i<d.length;i+=4){
-        if(d[i+3]<110) continue;
-        opaque++;
-        var lum=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];
-        buckets[Math.min(15, (lum/16)|0)]++;
-      }
-      if(opaque > W*W*0.05){
-        var sig=0;
-        for(b=0;b<16;b++) if(buckets[b] > opaque*0.02) sig++;
-        val = sig>=4 || (opaque > W*W*0.96 && sig>=3);
-      }
-    }catch(e){}
-  }
-  _photoAna = {src:src, rast:state.designRaster, val:val};
-  return val;
-}
-/* Quema de un píxel según su luz: 0 = sin marca (el material se ve),
-   1 = quemado a fondo. Contraste con negros y blancos reales. */
-function photoBurn(L){
-  L = Math.min(1, Math.max(0, (L - 0.03) / 0.92));
-  return Math.pow(1 - L, 1.24); /* curva más cargada a quemado: los medios también tuestan, no solo las sombras */
-}
-function photoEngraveLayer(src, S, m, v){
-  var W = 512;
-  var wk = document.createElement("canvas"); wk.width=W; wk.height=W;
-  var wx = wk.getContext("2d"); wx.drawImage(src, 0, 0, W, W);
-  var id = wx.getImageData(0, 0, W, W), d = id.data;
-  var deep = hexRgb(m.grab);
-  var deepLum = 0.2126*deep[0] + 0.7152*deep[1] + 0.0722*deep[2];
-  var lightMark = deepLum > 150; /* materiales donde el láser ACLARA la marca (vidrio, aluminio, mezclilla…) */
-  var base = hexRgb((v && v.base) || "#cfa06c");
-  function mixc(a, b, t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]; }
-  var scorch = mixc(base, deep, 0.38);        /* tostado de los tonos claros: ya se nota quemado, no solo sombreado */
-  var mid = mixc(base, deep, 0.74);           /* café quemado de los tonos medios */
-  var deepD = [deep[0]*0.52|0, deep[1]*0.52|0, deep[2]*0.52|0]; /* quemado a fondo de las sombras: casi negro tostado */
-  for(var y=0; y<W; y++){
-    for(var x=0; x<W; x++){
-      var i = (y*W + x)*4;
-      var a = d[i+3]/255;
-      if(a < 0.03){ d[i+3]=0; continue; }
-      var L = (0.2126*d[i] + 0.7152*d[i+1] + 0.0722*d[i+2]) / 255;
-      var b = photoBurn(L);
-      b += (BAYER8[(y&7)*8 + (x&7)]/64 - 0.5) * 0.36; /* semitono: el tramado de puntos del láser */
-      b = Math.min(1, Math.max(0, b));
-      if(b < 0.02){ d[i+3]=0; continue; } /* lo más claro no se quema: se ve el material */
-      if(lightMark){
-        d[i]=deep[0]; d[i+1]=deep[1]; d[i+2]=deep[2];
-        d[i+3] = a * Math.pow(b, 0.72) * 245;
-      } else {
-        var col = b < 0.5 ? mixc(scorch, mid, b*2) : mixc(mid, deepD, (b-0.5)*2);
-        d[i]=col[0]; d[i+1]=col[1]; d[i+2]=col[2];
-        d[i+3] = a * Math.pow(b, 0.52) * 252; /* la marca entra con más cuerpo: menos lavado, más quemado */
-      }
-    }
-  }
-  wx.putImageData(id, 0, 0);
-  var out = document.createElement("canvas"); out.width=S; out.height=S;
-  var oc = out.getContext("2d");
-  oc.imageSmoothingEnabled = true;
-  oc.drawImage(wk, 0, 0, S, S);
-  oc.globalCompositeOperation = "source-atop";
-  /* pasadas del láser: líneas horizontales finísimas del barrido */
-  oc.lineWidth = Math.max(1, S*0.0016);
-  var passStep = Math.max(3, S*0.009);
-  for(var gy=0; gy<S; gy+=passStep){
-    oc.globalAlpha = 0.05; oc.strokeStyle = (Math.round(gy/passStep)%2) ? "#000" : "#fff";
-    oc.beginPath(); oc.moveTo(0, gy); oc.lineTo(S, gy); oc.stroke();
-  }
-  if(m.grainLines !== false){ /* la veta del material cruza también el grabado: queda integrado, no pegado */
-    oc.lineWidth = Math.max(1, S*0.0022); oc.strokeStyle = "#1a0d04";
-    for(var gy2=0; gy2<S; gy2+=Math.max(16, S*0.03)){
-      oc.globalAlpha = 0.12;
-      oc.beginPath(); oc.moveTo(0, gy2);
-      for(var gx=0; gx<=S; gx+=S/6) oc.lineTo(gx, gy2 + Math.sin(gx*0.01 + gy2)*3);
-      oc.stroke();
-    }
-    oc.globalAlpha = 0.05; oc.strokeStyle = "#ffffff";
-    for(var gy3=S*0.015; gy3<S; gy3+=Math.max(16, S*0.03)){
-      oc.beginPath(); oc.moveTo(0, gy3); oc.lineTo(S, gy3 + Math.sin(gy3)*3); oc.stroke();
-    }
-  }
-  /* moteado quemado: el fondo del surco nunca es un color plano */
-  var rndP = shirtRand(5177);
-  for(var ei=0; ei<S*1.6; ei++){
-    oc.globalAlpha = 0.03 + rndP()*0.05;
-    oc.fillStyle = rndP()<0.6 ? "#000" : "#fff";
-    oc.fillRect(rndP()*S, rndP()*S, 1+rndP()*2.2, 1+rndP()*1.5);
-  }
-  oc.globalAlpha = 1; oc.globalCompositeOperation = "source-over";
-  return out;
-}
-/* Profundidad del grabado de foto para el relieve (bump) de la placa:
-   lo oscuro de la imagen se hunde más; lo claro queda a ras. */
-function photoDepthCanvas(src, S){
-  var W = 256;
-  var wk = document.createElement("canvas"); wk.width=W; wk.height=W;
-  var wx = wk.getContext("2d"); wx.drawImage(src, 0, 0, W, W);
-  var id = wx.getImageData(0, 0, W, W), d = id.data;
-  for(var i=0; i<d.length; i+=4){
-    var a = d[i+3];
-    if(a < 8){ d[i+3]=0; continue; }
-    var L = (0.2126*d[i] + 0.7152*d[i+1] + 0.0722*d[i+2]) / 255;
-    var g = Math.round(128 - photoBurn(L)*116); /* el relieve acompaña al quemado más cargado: lo quemado se hunde más */
-    d[i]=g; d[i+1]=g; d[i+2]=g; d[i+3]=a;
-  }
-  wx.putImageData(id, 0, 0);
-  var out = document.createElement("canvas"); out.width=S; out.height=S;
-  var oc = out.getContext("2d"); oc.imageSmoothingEnabled = true;
-  oc.drawImage(wk, 0, 0, S, S);
-  return out;
-}
-/* Multiplica los canales por un factor (1.65 = brillo fuerte,
-   0.55 = sombra), con tope 0–255: es la escala de los degradados
-   de vinil de abajo. Se llama shadeMul y NO shadeHex a propósito:
-   más abajo hay OTRO shadeHex (mezcla hacia blanco/negro, para los
-   fondos personalizados) y al compartir nombre ganaba el último
-   para TODOS — los factores de aquí (1.65) caían en la mezcla y
-   producían colores inválidos tipo «#122143187», el degradado
-   metálico tronaba a mitad de buildTexture y el acabado NUNCA se
-   aplicaba: el diseño se quedaba con su textura anterior, como si
-   el material no se hubiera asignado. Esa era la falla reportada
-   («le di metalizado y no me lo agarró»). */
-function shadeMul(hex, f){
-  var r=hexRgb(hex); function cl(x){ return Math.max(0, Math.min(255, Math.round(x))); }
-  function h(x){ var s=cl(x).toString(16); return s.length<2 ? "0"+s : s; }
-  return "#" + h(r[0]*f) + h(r[1]*f) + h(r[2]*f);
-}
-/* Silueta rellena con un degradado (metalizado, espejo, holográfico…) */
-function filledGrad(src, S, stops, diag){
-  var out=document.createElement("canvas"); out.width=S; out.height=S;
-  var c=out.getContext("2d");
-  var g = diag ? c.createLinearGradient(0,0,S,S) : c.createLinearGradient(0,0,S*0.15,S);
-  stops.forEach(function(st){ g.addColorStop(st[0], st[1]); });
-  c.fillStyle=g; c.fillRect(0,0,S,S);
-  c.globalCompositeOperation="destination-in";
-  c.drawImage(silhouette(src,S,"#ffffff",0,0),0,0);
-  c.globalCompositeOperation="source-over";
-  return out;
-}
-/* Detalles oscuros del diseño original = huecos del recorte de vinil */
-function cutDarkHoles(cv, sdata){
-  var c=cv.getContext("2d");
-  var W=cv.width, H=cv.height;
-  var idata=c.getImageData(0,0,W,H), d=idata.data;
-  /* Los píxeles oscuros del diseño original se recortan como DETALLE
-     (las vetas negras de una mariposa a color, por ejemplo, dejan ver
-     la tela). Pero si lo oscuro es la MAYORÍA de la tinta, lo oscuro
-     ES el diseño — un 
+    
