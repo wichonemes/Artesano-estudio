@@ -18,7 +18,7 @@
      fuente de versión de la app (la misma que enseña el sello
      «2.0» y la que llevará el BUNDLED_APP_VERSION del paquete).
      Se sube junto con APP_VERSION en cada ronda. -->
-<meta name="app-version" content="2.35">
+<meta name="app-version" content="2.36">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Artesano Lab">
@@ -27270,4 +27270,24 @@ function buildDesignMesh(){
     }
   } else if(state.product==="termo" && state.termoZone!=="cuerpo"){
     /* TAPA Y BASE DEL TERMO: círculos fijos (la tapa mirando
-    
+       arriba, pegada a su cara superior; la base hacia abajo);
+       su tamaño, giro y posición viven en la ventana de la
+       textura (applyMugTex), como la base de la taza */
+    var TZB = TERMOZ[state.termoZone];
+    designMesh = new THREE.Mesh(new THREE.CircleGeometry(TZB.base/2, 40), mat); /* el radio sigue al área editada de la zona */
+    if(state.termoZone === "base"){ designMesh.position.set(0, -1.256, 0); designMesh.rotation.x = Math.PI/2; }
+    else { designMesh.position.set(0, 1.346, 0); designMesh.rotation.x = -Math.PI/2; }
+  } else if(state.product==="placa"){
+    var thick = (productMesh && productMesh.userData.thick) || 0.15;
+    designMesh = new THREE.Mesh(new THREE.PlaneGeometry(A.base,A.base), mat);
+    designMesh.position.set(state.dPos.x, state.dPos.y, thick/2 + 0.012);
+  } else if(isGarment() && productMesh.userData.frontZ){
+    var fld = GF() ? GF()[state.shirtZone] : null; /* los campos de LA prenda activa (antes se miraba siempre la playera y la sudadera se quedaba sin zona si aquella no había cargado) */
+    if(fld && fld.sleeve){
+      /* MANGA: el diseño ENVUELVE el tubo — cilindro completo sobre la
+         franja de la manga, con la textura repartida dentro de él */
+      designMesh = sleeveWrapMesh(fld.sleeve, GZ()[state.shirtZone], mat);
+      sleevePlaced = true;
+    } else if(fld){
+      /* diseño pegado a la zona activa: geometría curvada con el campo
+         de esa zona y el mesh orie
