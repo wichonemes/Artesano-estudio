@@ -18,7 +18,7 @@
      fuente de versión de la app (la misma que enseña el sello
      «2.0» y la que llevará el BUNDLED_APP_VERSION del paquete).
      Se sube junto con APP_VERSION en cada ronda. -->
-<meta name="app-version" content="2.44">
+<meta name="app-version" content="2.48">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Artesano Lab">
@@ -1681,6 +1681,16 @@ select.qin{width:100%}
   padding:14px 14px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   box-shadow:0 -8px 30px rgba(0,0,0,.35);
 }
+/* ===== (2.47) EL APARTADO COMPARTIDO «ESFERAS · LLAVEROS»: al
+   entrar se elige MADRE en dos teselas lado a lado (el patrón del
+   apartado Objetos de los generadores de cajas) — Esferas con su
+   generador de siempre y Llaveros con el generador de nombres;
+   cada madre abre su propio flujo completo de pasos 1–5 ===== */
+.madreTiles{display:flex; gap:10px; margin-top:12px}
+.madreTile{flex:1 1 0; display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:13px; border-radius:14px; border:1px solid var(--line); background:rgba(127,127,127,.08); color:var(--text); text-align:left; cursor:pointer; min-height:92px; font:inherit}
+.madreTile svg{width:30px; height:30px}
+.madreTile .mt-n{font-size:14px; font-weight:800}
+.madreTile .mt-s{font-size:11px; color:var(--muted); line-height:1.35}
 /* ===== (3.26) SELECTOR DE INICIO DE LA MÚSICA, estilo Reels: la
    barra ES la pista completa (sus golpes pintados) y la ventana
    clara — del largo del video — se arrastra con el dedo para
@@ -3075,6 +3085,65 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
       </div>
     </div>
   </div>
+  <!-- (2.47) EL APARTADO COMPARTIDO ESFERAS · LLAVEROS: la tesela
+       de Esferas abre esta hoja con las DOS MADRES en teselas —
+       Esferas (su generador de siempre, intacto) y Llaveros (el
+       generador de nombres paramétricos); cada una abre su propio
+       flujo completo de pasos 1–5, sin mezclarse con la otra -->
+  <div id="esfLlvSheet" class="osheet" role="dialog" aria-modal="true" aria-label="Esferas y Llaveros: elige la madre">
+    <div class="osheet-card">
+      <span class="upSheet-title">Esferas · Llaveros</span>
+      <span class="upSheet-sub">El apartado de láser MDF, con <b>dos madres</b>: Esferas de MDF y Llaveros de MDF</span>
+      <div class="madreTiles">
+        <button type="button" class="madreTile" id="madreEsferasBtn">
+          <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M120,64.37V16a8,8,0,0,0-16,0V64.37a88,88,0,1,0,16,0ZM183.54,144H151.77c-1.51-28.36-10.79-48.36-19.44-61.06A72.16,72.16,0,0,1,183.54,144Zm-47.78,16c-2,33.52-16.13,52.95-23.76,61.08-7.64-8.15-21.77-27.57-23.76-61.08ZM91.67,82.94C83,95.64,73.74,115.64,72.23,144H40.46A72.16,72.16,0,0,1,91.67,82.94ZM40.46,160H72.23c1.51,28.36,10.79,48.36,19.44,61.06A72.16,72.16,0,0,1,40.46,160Z"/></svg>
+          <span class="mt-n">Esferas de MDF</span>
+          <span class="mt-s">Esferas y adornos en láser MDF, con su generador de siempre</span>
+        </button>
+        <button type="button" class="madreTile" id="madreLlaverosBtn">
+          <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M96 224a64 64 0 1 1 64-64 64 64 0 0 1-64 64Zm0-96a32 32 0 1 0 32 32 32 32 0 0 0-32-32Z"/><path d="M141.4 114.6 224.9 31.1a13.8 13.8 0 0 1 19.5 0l11.5 11.5a13.8 13.8 0 0 1 0 19.5L172.4 145.6a76.5 76.5 0 0 0-31-31Z"/></svg>
+          <span class="mt-n">Llaveros de MDF</span>
+          <span class="mt-s">Llaveros cortados en MDF · su contenido entra en su propia corrida</span>
+        </button>
+      </div>
+      <div class="upSheet-btns">
+        <button class="ghostbtn" id="esfLlvSheetClose">Cancelar</button>
+      </div>
+    </div>
+  </div>
+  <!-- (2.48) EL APARTADO «LLAVEROS 3D» (MAPA CERRADO POR WICHO,
+       2026-12-22 20:24): la tesela de Impresión 3D abre esta hoja
+       con las TRES MADRES del apartado — Logos · Nombres ·
+       Clickers — y cada una abre su propio flujo completo de
+       pasos 1–5 sobre la MISMA maquinaria del Llavero (módulo
+       llv): los Clickers NO van en Esferas · Llaveros ni como
+       producto suelto de Piezas 3D. -->
+  <div id="llv3Sheet" class="osheet" role="dialog" aria-modal="true" aria-label="Llaveros 3D: elige la madre">
+    <div class="osheet-card">
+      <span class="upSheet-title">Llaveros 3D</span>
+      <span class="upSheet-sub">Un apartado, <b>tres madres</b>: cada una con su puerta y sus pasos 1–5</span>
+      <div class="madreTiles">
+        <button type="button" class="madreTile" id="madreLogosBtn">
+          <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M96 224a64 64 0 1 1 64-64 64 64 0 0 1-64 64Zm0-96a32 32 0 1 0 32 32 32 32 0 0 0-32-32Z"/><path d="M141.4 114.6 224.9 31.1a13.8 13.8 0 0 1 19.5 0l11.5 11.5a13.8 13.8 0 0 1 0 19.5L172.4 145.6a76.5 76.5 0 0 0-31-31Z"/></svg>
+          <span class="mt-n">Logos</span>
+          <span class="mt-s">Tu logo en un llavero: vector directo o calco, con sus cuatro bases</span>
+        </button>
+        <button type="button" class="madreTile" id="madreNombresBtn">
+          <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228.5,115.35,172.25,26.9a8,8,0,0,0-11.89-1.62L144,37.78V40H48a16,16,0,0,0-16,16V200a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V125.31A8,8,0,0,0,228.5,115.35ZM88,152H72V88h16Zm32-16a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h16A8,8,0,0,1,120,136Zm64,40a8,8,0,0,1-8,8H152a8,8,0,0,1,0-16h24A8,8,0,0,1,184,176Z"/></svg>
+          <span class="mt-n">Nombres</span>
+          <span class="mt-s">Escribe el nombre: nace como trazo, con sus tipografías y las mismas bases</span>
+        </button>
+        <button type="button" class="madreTile" id="madreClickersBtn">
+          <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,96H192V48a16,16,0,0,0-16-16H80A16,16,0,0,0,64,48V96H32a16,16,0,0,0-16,16v96a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V112A16,16,0,0,0,224,96ZM80,48h96V96H80Zm56,128a24,24,0,1,1,24-24A24,24,0,0,1,136,176Z"/></svg>
+          <span class="mt-n">Clickers</span>
+          <span class="mt-s">Llavero con switch MX dentro y tu diseño encima</span>
+        </button>
+      </div>
+      <div class="upSheet-btns">
+        <button class="ghostbtn" id="llv3SheetClose">Cancelar</button>
+      </div>
+    </div>
+  </div>
   <div id="projSheet" class="osheet" role="dialog" aria-modal="true" aria-label="Mis proyectos guardados">
     <div class="osheet-card">
       <span class="upSheet-title">Mis proyectos</span>
@@ -3196,9 +3265,17 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
              vuelve a ser solo el comodín de SVG libre — y viven
              aquí: al picarlo se despliega solo la lista de
              esferas, con su pestaña de Espiral y su Lote. -->
+        <!-- (2.47) EL APARTADO COMPARTIDO: esta tesela ya no abre
+             Esferas directo — abre el apartado «Esferas · Llaveros»
+             con sus DOS MADRES en teselas (openEsfLlvSheet): la
+             madre Esferas (su generador de siempre, intacto) y la
+             madre Llaveros (el generador de nombres en 3D). Su
+             data-product sigue siendo «esferas»: es la tesela del
+             apartado y se ilumina en cualquiera de las dos madres
+             (syncProductTile). -->
         <button class="pbtn" data-product="esferas">
           <svg viewBox="0 0 256 256" fill="currentColor"><path d="M120,64.37V16a8,8,0,0,0-16,0V64.37a88,88,0,1,0,16,0ZM183.54,144H151.77c-1.51-28.36-10.79-48.36-19.44-61.06A72.16,72.16,0,0,1,183.54,144Zm-47.78,16c-2,33.52-16.13,52.95-23.76,61.08-7.64-8.15-21.77-27.57-23.76-61.08ZM91.67,82.94C83,95.64,73.74,115.64,72.23,144H40.46A72.16,72.16,0,0,1,91.67,82.94ZM40.46,160H72.23c1.51,28.36,10.79,48.36,19.44,61.06A72.16,72.16,0,0,1,40.46,160ZM256,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,256,88ZM152,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H192V64a8,8,0,0,1-16,0V48H160A8,8,0,0,1,152,40Z"/></svg>
-          Esferas y adornos
+          Esferas · Llaveros
         </button>
         <!-- PAPELERÍA COMO PRODUCTOS (Wicho, 2026-12-12 21:43):
              tarjetas, membretadas e invitaciones son cuadritos
@@ -3289,7 +3366,7 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
         <!-- (2.38) LLAVERO 3D · PRODUCTO PROPIO DE LA FAMILIA PIEZAS 3D (pedido de Wicho, 2026-12-22): la pieza nace del logo del cliente — su cuadrito vive junto a Cajas 3D, como las demás piezas impresas; su motor es propio (módulo llv, al final del script) sobre los servicios de Piezas 3D -->
         <button class="pbtn" data-product="llavero3d">
           <svg viewBox="0 0 256 256" fill="currentColor"><path fill-rule="evenodd" d="M96 224a64 64 0 1 1 64-64 64 64 0 0 1-64 64Zm0-96a32 32 0 1 0 32 32 32 32 0 0 0-32-32Z"/><path d="M141.4 114.6 224.9 31.1a13.8 13.8 0 0 1 19.5 0l11.5 11.5a13.8 13.8 0 0 1 0 19.5L172.4 145.6a76.5 76.5 0 0 0-31-31Z"/><path d="M205.5 61.5 225 81l-13.8 13.8L191.7 75.3Z"/><path d="M178.5 88.5 198 108l-13.8 13.8-19.5-19.5Z"/></svg>
-          Llavero 3D
+          Llaveros 3D
         </button>
         <button class="pbtn" data-product="emb-generador">
           <span class="genmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span>
@@ -6818,13 +6895,55 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
         </div>
       </div>
       </div>
+      <!-- (2.47) LLAVEROS · EL GENERADOR DE NOMBRES (la madre del
+           apartado compartido): se escribe un nombre y el llavero
+           nace paramétrico — tipografías curadas que imprimen bien
+           en teselas, espaciado entre letras y «letra más gordita»
+           para que cualquier fuente quede en una sola pieza unida
+           con sus huecos. Si la tipografía no trae un carácter del
+           nombre (ñ, tildes, signos), la línea de aviso lo declara:
+           jamás se quita una letra en silencio. Sus bases viven en
+           el apartado «Base» (Silueta · Borde conector · Círculo ·
+           Cuadrado) y su Piezas/Cotización/Taller son la maquinaria
+           compartida del Llavero 3D. El reverso siempre liso. -->
+      <div class="tsec" id="llvnSec" data-tile="Nombre" data-icon="llvn-aa" data-only="llaveros" data-ord="1">
+        <div class="row">
+          <input type="text" id="llvnInput" class="qin" maxlength="16" placeholder="Escribe el nombre" autocomplete="off" style="flex:1; min-width:0" aria-label="Nombre del llavero">
+          <button type="button" class="ghostbtn" id="btnLlvNGo">Crear</button>
+        </div>
+        <div class="row">
+          <span class="lbl">Tipografía</span>
+          <div class="cjmodels" id="llvnFontSeg">
+            <button type="button" class="cjmodel sel" data-llvnfont="chewy"><span class="cjmodel-n">Redonda</span><span class="cjmodel-s">Chewy · la de la casa</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="cutsans"><span class="cjmodel-n">Limpia bold</span><span class="cjmodel-s">Cut Sans · gruesa y limpia</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="bebasneue"><span class="cjmodel-n">Bloque</span><span class="cjmodel-s">Bebas Neue · alta y firme</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="minecrafter"><span class="cjmodel-n">Bloque pixel</span><span class="cjmodel-s">Minecrafter · de bloques</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="pacifico"><span class="cjmodel-n">Script</span><span class="cjmodel-s">Pacifico · unida a mano</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="patrickhand"><span class="cjmodel-n">A mano</span><span class="cjmodel-s">Patrick Hand · limpia</span></button>
+          </div>
+        </div>
+        <div class="row">
+          <span style="font-size:11px;font-weight:700;min-width:76px">Espaciado</span>
+          <input type="range" id="llvnSpace" min="-1" max="2" step="0.1" value="0" style="flex:1" aria-label="Espaciado entre letras en milímetros">
+          <span class="val" id="llvnSpaceV">0 mm</span>
+        </div>
+        <div class="row">
+          <span style="font-size:11px;font-weight:700;min-width:76px">Letra gordita</span>
+          <input type="range" id="llvnBold" min="0" max="0.8" step="0.1" value="0" style="flex:1" aria-label="Engordar el trazo de la letra en milímetros">
+          <span class="val" id="llvnBoldV">+0 mm</span>
+        </div>
+        <div class="row"><span class="effect" id="llvnTxt">Escribe el nombre: las letras nacen unidas en una sola pieza, con sus huecos</span></div>
+        <div class="row warnrow" id="llvnMissRow" style="display:none"><span id="llvnMissTxt"></span></div>
+        <div class="row warnrow" id="llvnWarnRow" style="display:none"><span id="llvnWarnTxt"></span></div>
+        <div class="row warnrow" id="llvnBlockRow" style="display:none"><span id="llvnBlockTxt"></span></div>
+      </div>
       <!-- (2.38) LLAVERO 3D · LA PUERTA DEL LOGO: una sola puerta de
            subida con DOS rutas declaradas — VECTOR DIRECTO primero
            (SVG o el trazo real de un PDF/AI vectorial, sin calco,
            con sus nodos originales) y CALCO como respaldo (imagen o
            PDF plano, por el motor VTracer de la casa). Sin trazo no
            hay pieza: su estado y su bloqueo viven en el módulo llv. -->
-      <div class="tsec" id="llvLogoSec" data-tile="Logo" data-icon="upload" data-only="llavero3d" data-ord="1">
+      <div class="tsec" id="llvLogoSec" data-tile="Logo" data-icon="upload" data-only="llavero3d,clicker" data-ord="1">
         <div class="row">
           <label class="upbtn" for="llvFile">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V5"/><path d="m7 9 5-5 5 5"/><path d="M4 21h16"/></svg>
@@ -6844,6 +6963,11 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
         <div class="row">
           <div class="cjmodels" id="llvSnackRow">
             <button type="button" class="cjmodel" id="btnLlvSnack"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h13l15 13-13 13L13 18V5Z"/><circle cx="20.5" cy="12" r="2.3"/></svg><span class="cjmodel-n">Ejemplo · SNACK</span><span class="cjmodel-s">precargado · vector directo</span></button>
+            <!-- (2.47) LA PUERTA «NOMBRE» SALIÓ DE AQUÍ: los
+                 llaveros de nombre viven en su propia madre
+                 «Llaveros» del apartado compartido Esferas ·
+                 Llaveros, como generador propio — este producto
+                 queda solo para logos (vector directo o calco) -->
           </div>
         </div>
         <div class="row"><span class="effect" id="llvRoute">Vector directo si el archivo trae trazo (SVG · PDF vectorial) · calco si viene en imagen</span></div>
@@ -6854,20 +6978,65 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
         </div>
         <div class="row warnrow" id="llvBlockRow" style="display:none"><span id="llvBlockTxt"></span></div>
       </div>
+      <!-- (2.48) CLICKER · LA MADRE CLICKERS DE «LLAVEROS 3D»:
+           la pieza es un llavero con un SWITCH MX dentro (los de
+           Wicho: blancos de vástago azul, clicky) y el diseño
+           encima, por la misma puerta del logo. Su caja trae el
+           hueco inferior real para el switch y la receta lo
+           declara como insumo (ver llvPartidas). -->
+      <div class="tsec" id="llvClkSec" data-tile="Clicker" data-icon="llvn-aa" data-only="clicker" data-ord="1">
+        <div class="row"><span class="effect" id="llvClkTxt">Clicker: sube tu diseño en «Logo» — va encima de la caja, con su hueco inferior para el switch MX</span></div>
+        <div class="row"><span class="effect">El switch MX (blanco de vástago azul, clicky) se declara como insumo en la receta; la argolla va incluida como en todo llavero</span></div>
+      </div>
       <!-- (2.38) LLAVERO 3D · LA BASE Y LAS MEDIDAS DE LA PIEZA:
-           la base se elige en teselas (Silueta del logo · Redonda ·
-           Rectangular) y las medidas de nacimiento del brief se
-           ajustan aquí (ancho 50 · base 3 · relieve 1.2 · agujero
-           Ø 4.5 reforzado). El relieve va realzado de verdad sobre
-           la base y el agujero es hueco real en la pieza. -->
-      <div class="tsec" id="llvBaseSec" data-tile="Base" data-icon="dsub-shapes" data-only="llavero3d" data-ord="2">
-        <div class="row">
+           la base se elige en teselas — el juego CERRADO de la
+           2.47: Círculo · Cuadrado con bordes redondeados ·
+           Silueta (placa sólida con el margen del diseño) · Base
+           propia (el diseño ya es la base) — y las medidas de
+           nacimiento del brief se ajustan aquí (ancho 50 · base
+           3 · relieve 1.2 · agujero Ø 4.5 reforzado). El relieve
+           va realzado de verdad sobre la base y el agujero es
+           hueco real en la pieza. -->
+      <div class="tsec" id="llvBaseSec" data-tile="Base" data-icon="dsub-shapes" data-only="llavero3d,llaveros,clicker" data-ord="2">
+        <div class="row" id="llvBaseSegRow">
           <span class="lbl">Base del llavero</span>
           <div class="cjmodels" id="llvBaseSeg">
-            <button type="button" class="cjmodel sel" data-llvbase="silueta"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 4c5 0 10 3.6 10 8.4 0 3.2-2.2 4.8-2.2 8S28.9 32 24 32s-7.8-2.4-7.8-5.6-2.2-4.8-2.2-8C14 7.6 19 4 24 4Z"/><circle cx="24" cy="8.6" r="1.7"/></svg><span class="cjmodel-n">Silueta</span></button>
             <button type="button" class="cjmodel" data-llvbase="redonda"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="18" r="13.5"/><circle cx="24" cy="8.2" r="1.7"/><path d="M17 22c2-3.4 4.4-5 7-5s5 1.6 7 5c-2 3.4-4.4 5-7 5s-5-1.6-7-5Z"/></svg><span class="cjmodel-n">Círculo</span></button>
             <button type="button" class="cjmodel" data-llvbase="rectangular"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="34" height="24" rx="4"/><circle cx="24" cy="10.6" r="1.7"/><path d="M16 23.5c2.4-3.2 5-4.7 8-4.7s5.6 1.5 8 4.7c-2.4 3.2-5 4.7-8 4.7s-5.6-1.5-8-4.7Z"/></svg><span class="cjmodel-n">Cuadrado con bordes redondeados</span></button>
+            <button type="button" class="cjmodel sel" data-llvbase="silueta"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 4c5 0 10 3.6 10 8.4 0 3.2-2.2 4.8-2.2 8S28.9 32 24 32s-7.8-2.4-7.8-5.6-2.2-4.8-2.2-8C14 7.6 19 4 24 4Z"/><circle cx="24" cy="8.6" r="1.7"/></svg><span class="cjmodel-n">Silueta</span><span class="cjmodel-s">placa con margen</span></button>
+            <button type="button" class="cjmodel" data-llvbase="propia"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 9c7-3.4 19-3.4 26 .6 3.4 2 4.4 6 3.4 10.4-1 4.8-4.4 8.4-9.4 9.6-6.4 1.6-15.6.4-20.6-3C6.6 23.4 6.4 12.6 11 9Z"/><circle cx="33.5" cy="9.5" r="1.7"/><path d="M17 22.5c2-2.8 4.2-4.2 7-4.2s5 1.4 7 4.2c-2 2.8-4.2 4.2-7 4.2s-5-1.4-7-4.2Z"/></svg><span class="cjmodel-n">Base propia</span><span class="cjmodel-s">el diseño ya es la base</span></button>
           </div>
+        </div>
+        <!-- (2.47) LAS BASES DEL NOMBRE (solo en la madre
+             Llaveros): Silueta con su placa y margen · Borde
+             conector que une las letras sin placa completa ·
+             Círculo · Cuadrado con el nombre en relieve. El
+             juego del Llavero 3D (con Base propia) es OTRO y no
+             se mezcla: cada madre enseña solo las suyas. -->
+        <div class="row" id="llvnBaseSegRow" style="display:none">
+          <span class="lbl">Base del nombre</span>
+          <div class="cjmodels" id="llvnBaseSeg">
+            <button type="button" class="cjmodel sel" data-llvnbase="silueta"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 4c5 0 10 3.6 10 8.4 0 3.2-2.2 4.8-2.2 8S28.9 32 24 32s-7.8-2.4-7.8-5.6-2.2-4.8-2.2-8C14 7.6 19 4 24 4Z"/><circle cx="24" cy="8.6" r="1.7"/></svg><span class="cjmodel-n">Silueta</span><span class="cjmodel-s">placa con margen</span></button>
+            <button type="button" class="cjmodel" data-llvnbase="propia"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 9c7-3.4 19-3.4 26 .6 3.4 2 4.4 6 3.4 10.4-1 4.8-4.4 8.4-9.4 9.6-6.4 1.6-15.6.4-20.6-3C6.6 23.4 6.4 12.6 11 9Z"/><circle cx="33.5" cy="9.5" r="1.7"/><path d="M17 22.5c2-2.8 4.2-4.2 7-4.2s5 1.4 7 4.2c-2 2.8-4.2 4.2-7 4.2s-5-1.4-7-4.2Z"/></svg><span class="cjmodel-n">Base propia</span><span class="cjmodel-s">el nombre unido ya es la pieza</span></button>
+            <button type="button" class="cjmodel" data-llvnbase="redonda"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="18" r="13.5"/><circle cx="24" cy="8.2" r="1.7"/><path d="M17 22c2-3.4 4.4-5 7-5s5 1.6 7 5c-2 3.4-4.4 5-7 5s-5-1.6-7-5Z"/></svg><span class="cjmodel-n">Círculo</span><span class="cjmodel-s">nombre en relieve</span></button>
+            <button type="button" class="cjmodel" data-llvnbase="rectangular"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="34" height="24" rx="4"/><circle cx="24" cy="10.6" r="1.7"/><path d="M16 23.5c2.4-3.2 5-4.7 8-4.7s5.6 1.5 8 4.7c-2.4 3.2-5 4.7-8 4.7s-5.6-1.5-8-4.7Z"/></svg><span class="cjmodel-n">Cuadrado</span><span class="cjmodel-s">nombre en relieve</span></button>
+          </div>
+        </div>
+        <!-- (2.48) EL BORDE CONECTOR COMO OPCIÓN DEL NOMBRE: ya no
+             es una «base» más — convive con las cuatro bases: se
+             enciende aparte, une las letras SIN placa completa y
+             su ancho se ajusta en su renglón; al usarlo se declara
+             en una línea (llvnTxt). -->
+        <div class="row" id="llvnBordeOptRow" style="display:none">
+          <span class="lbl">Borde conector · opcional</span>
+          <div class="cjmodels" id="llvnBordeSeg">
+            <button type="button" class="cjmodel" id="llvnBordeToggle"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 26c1-8 4-13 8-13 3 0 4 3 6 3s3-3 6-3c4 0 7 5 8 13-1 3-3 4-6 4-3 0-4-2-8-2s-5 2-8 2c-3 0-5-1-6-4Z"/><circle cx="24" cy="8.6" r="1.7"/></svg><span class="cjmodel-n">Borde conector</span><span class="cjmodel-s">une las letras, sin placa completa</span></button>
+          </div>
+        </div>
+        <div class="row" id="llvnBordeRow" style="display:none">
+          <span style="font-size:11px;font-weight:700;min-width:52px">Borde</span>
+          <input type="range" id="llvnBordeW" min="1.2" max="3.5" step="0.1" value="2" style="flex:1" aria-label="Ancho del borde conector en milímetros">
+          <span class="val" id="llvnBordeWV">2 mm</span>
         </div>
         <div class="row">
           <span style="font-size:11px;font-weight:700;min-width:52px">Ancho</span>
@@ -7259,7 +7428,7 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
            que encaja en su hueco, con su holgura declarada) o CAMBIO
            POR CAPA (una sola pieza, pausa a la altura del relieve) —
            elegido y declarado aquí, jamás simulado pintando. -->
-      <div class="tsec" id="llvFinSec" data-tile="Piezas" data-icon="layers" data-only="llavero3d" data-ord="1">
+      <div class="tsec" id="llvFinSec" data-tile="Piezas" data-icon="layers" data-only="llavero3d,llaveros,clicker" data-ord="1">
         <div class="row">
           <span class="lbl">El segundo color se produce</span>
           <div class="seg" id="llvModeSeg" style="flex-wrap:wrap">
@@ -10196,7 +10365,23 @@ var PRODUCT_DEFS = {
      (módulo llv): la pieza nace del trazo del logo del cliente
      (vector directo o calco), no de un archivo 3D subido — por
      eso su fmt es el de la puerta del logo, no OBJ/STL. */
-  llavero3d:{engine:"print3d", name:"Llavero 3D", chip:"Llavero 3D", family:"print", slot:"llavero3d", catalog:"filamento", area:{txt:"Llavero impreso · la pieza nace del logo", cmW:0, cmH:0, w:2, h:2, cy:0, base:1.5, z:0}, frame:{x:0, y:0.02, s:1.0, ry:-0.55}, fmt:"<b>SVG · PDF · AI · EPS · PSD · PNG · JPG · JPEG</b>"}
+  llavero3d:{engine:"print3d", name:"Llavero 3D", chip:"Llavero 3D", family:"print", slot:"llavero3d", catalog:"filamento", area:{txt:"Llavero impreso · la pieza nace del logo", cmW:0, cmH:0, w:2, h:2, cy:0, base:1.5, z:0}, frame:{x:0, y:0.02, s:1.0, ry:-0.55}, fmt:"<b>SVG · PDF · AI · EPS · PSD · PNG · JPG · JPEG</b>"},
+  /* (2.47) LLAVEROS · LA MADRE DE NOMBRES del apartado compartido
+     «Esferas · Llaveros»: producto propio de la familia Piezas 3D
+     que corre sobre la MISMA maquinaria del Llavero 3D (módulo
+     llv en modo «nombre»): se escribe un nombre y el llavero nace
+     paramétrico — tipografías por tesela, espaciado y letra más
+     gordita, y sus bases Silueta · Borde conector · Círculo ·
+     Cuadrado, con el reverso siempre liso. La puerta «Nombre»
+     salió del Llavero 3D: los nombres viven AQUÍ. */
+   llaveros:{engine:"print3d", name:"Llaveros 3D · Nombres", chip:"Nombres", family:"print", slot:"llaveros", catalog:"filamento", area:{txt:"Llavero de nombre · la pieza nace del nombre", cmW:0, cmH:0, w:2, h:2, cy:0, base:1.5, z:0}, frame:{x:0, y:0.02, s:1.0, ry:-0.55}, fmt:"<b>Nombre paramétrico · tipografías de la casa</b>"},
+   /* (2.48) CLICKER · LA TERCERA MADRE DE «LLAVEROS 3D» (mapa
+      cerrado 20:24): pieza de llavero con un diseño encima — por
+      la misma puerta del logo — y un SWITCH MX dentro (hueco
+      inferior real de 14 × 14 mm en su caja); corre sobre la
+      misma maquinaria llv en modo «clicker», con el switch
+      declarado como insumo pendiente de precio en su receta. */
+   clicker:{engine:"print3d", name:"Llaveros 3D · Clicker", chip:"Clicker", family:"print", slot:"clicker", catalog:"filamento", area:{txt:"Clicker · diseño encima, switch MX dentro", cmW:0, cmH:0, w:2, h:2, cy:0, base:1.5, z:0}, frame:{x:0, y:0.02, s:1.0, ry:-0.55}, fmt:"<b>SVG · PDF · AI · EPS · PSD · PNG · JPG · JPEG</b>"}
 };
 function productDef(key){ return PRODUCT_DEFS[key] || null; }
 function engineOf(key){ var d = productDef(key); return (d && d.engine) ? d.engine : key; }
@@ -14579,6 +14764,26 @@ function clearAllDesigns(){
       toast("Llavero restablecido");
       return;
     }
+    if(state.product === "clicker" && typeof llvResetDiseno === "function"){
+      /* (2.48) EL RESTABLECER DEL CLICKER: la maquinaria llv en
+         modo «clicker» (llvResetDiseno conserva su madre) */
+      llvResetDiseno();
+      if(typeof qRender === "function") qRender();
+      try{ projLastFp = null; if(typeof projAutosave === "function") projAutosave(); }catch(eRLc){}
+      toast("Clicker restablecido");
+      return;
+    }
+    if(state.product === "llaveros" && typeof llvnResetDiseno === "function"){
+      /* (2.47) EL RESTABLECER DE LA MADRE LLAVEROS: su prediseño
+         es el nombre puesto con su tipografía y bases de
+         nacimiento — lo declarado en Acabado se conserva, como
+         en el Llavero 3D */
+      llvnResetDiseno();
+      if(typeof qRender === "function") qRender();
+      try{ projLastFp = null; if(typeof projAutosave === "function") projAutosave(); }catch(eRLn){}
+      toast("Llaveros restablecidos");
+      return;
+    }
     if(state.embalajes && state.embFamily === "generador" && typeof gdResetDefault === "function"){
       /* EL RESTABLECER DEL GENERADOR (limpieza 1.92): restablece
          el estado gd COMPLETO (tipo, producto, piezas, logo y
@@ -14623,6 +14828,24 @@ function clearAllDesigns(){
       llvResetAcabado();
       if(typeof qRender === "function") qRender();
       try{ projLastFp = null; if(typeof projAutosave === "function") projAutosave(); }catch(eRL2){}
+      toast("Acabado restablecido: incrustación");
+      return;
+    }
+    if(state.product === "clicker" && typeof llvResetAcabado === "function"){
+      /* (2.48) el Acabado del Clicker es el MISMO del Llavero
+         (Piezas compartidas): vuelve a incrustación */
+      llvResetAcabado();
+      if(typeof qRender === "function") qRender();
+      try{ projLastFp = null; if(typeof projAutosave === "function") projAutosave(); }catch(eRL2c){}
+      toast("Acabado restablecido: incrustación");
+      return;
+    }
+    if(state.product === "llaveros" && typeof llvResetAcabado === "function"){
+      /* (2.47) el Acabado de la madre Llaveros es el MISMO del
+         Llavero 3D (Piezas compartidas): vuelve a incrustación */
+      llvResetAcabado();
+      if(typeof qRender === "function") qRender();
+      try{ projLastFp = null; if(typeof projAutosave === "function") projAutosave(); }catch(eRL2n){}
       toast("Acabado restablecido: incrustación");
       return;
     }
@@ -14699,6 +14922,25 @@ function clearAllDesigns(){
       llvResetProducto();
       if(typeof qRender === "function") qRender();
       try{ projLastFp = null; if(typeof projAutosave === "function") projAutosave(); }catch(eRPllv){}
+      toast("Producto restablecido");
+      return;
+    }
+    if(state.product === "clicker" && typeof llvResetProducto === "function"){
+      /* (2.48) EL CLICKER EN 1 · PRODUCTO: su fábrica entera es
+         la de su madre (llvResetProducto la conserva) */
+      llvResetProducto();
+      if(typeof qRender === "function") qRender();
+      try{ projLastFp = null; if(typeof projAutosave === "function") projAutosave(); }catch(eRPclk){}
+      toast("Producto restablecido");
+      return;
+    }
+    if(state.product === "llaveros" && typeof llvnResetProducto === "function"){
+      /* (2.47) LA MADRE LLAVEROS EN 1 · PRODUCTO: su fábrica
+         entera es su nombre de nacimiento, como el Llavero 3D
+         tiene la suya */
+      llvnResetProducto();
+      if(typeof qRender === "function") qRender();
+      try{ projLastFp = null; if(typeof projAutosave === "function") projAutosave(); }catch(eRPllvn){}
       toast("Producto restablecido");
       return;
     }
@@ -26836,7 +27078,7 @@ function buildProduct(){
   else if(state.product==="stickers") productMesh = stickerSheetMesh();
   else if(isImpresos()) productMesh = impSheetMesh();
   else if(state.product==="print3d") productMesh = buildPrintMesh();
-  else if(state.product==="llavero3d") productMesh = (typeof llvBuildMesh === "function") ? llvBuildMesh() : new THREE.Group(); /* (2.38) el Llavero 3D lo construye su módulo: base + relieve realzado + agujero reforzado, desde el trazo del logo */
+  else if(state.product==="llavero3d" || state.product==="llaveros" || state.product==="clicker") productMesh = (typeof llvBuildMesh === "function") ? llvBuildMesh() : new THREE.Group(); /* (2.38) el Llavero 3D lo construye su módulo: base + relieve realzado + agujero reforzado, desde el trazo del logo · (2.47) la madre Llaveros usa la MISMA malla: su pieza nace del nombre */
   else productMesh = bagMesh(c);
   productGroup.add(productMesh);
   productGroup.add(designHolder);
@@ -27156,7 +27398,7 @@ function updateColorLabel(){
   var pk205 = (typeof productKey === "function") ? productKey() : state.product;
   var enEsferas205 = (typeof inEsferas === "function" && inEsferas()) || !!state.esferasProd || pk205 === "esferas";
   var enEmb205 = !!state.embalajes || (typeof pk205 === "string" && pk205.indexOf("emb-") === 0);
-  if(state.product==="stickers" || isImpresos() || state.product==="placa" || state.product==="print3d" || state.product==="llavero3d" || state.product==="gorras" || enEsferas205 || enEmb205){ /* (2.38) Llavero 3D: su color vive por pieza en su paso 3, como en Impresión 3D */ /* (3.44) Gorras: sin selector de color — el suyo viene horneado en la textura escaneada */
+  if(state.product==="stickers" || isImpresos() || state.product==="placa" || state.product==="print3d" || state.product==="llavero3d" || state.product==="llaveros" || state.product==="clicker" || state.product==="gorras" || enEsferas205 || enEmb205){ /* (2.38) Llavero 3D: su color vive por pieza en su paso 3, como en Impresión 3D */ /* (3.44) Gorras: sin selector de color — el suyo viene horneado en la textura escaneada */
     if(crow) crow.style.display = "none";
     note.style.display = "none";
   } else {
@@ -27773,7 +28015,7 @@ function buildDesignMesh(){
       designHolder.rotation.y = 0;
     } else impPoseHeld = false;
   }
-  if(state.product==="print3d" || state.product==="llavero3d") return; /* (2.38) el Llavero 3D no usa el Motor de diseños: su trazo ES la pieza (módulo llv) */
+  if(state.product==="print3d" || state.product==="llavero3d" || state.product==="llaveros" || state.product==="clicker") return; /* (2.38) el Llavero 3D no usa el Motor de diseños: su trazo ES la pieza (módulo llv) · (2.47) la madre Llaveros igual: su nombre ES la pieza */
   buildGuide();
   if(state.builtProduct !== state.product){
     /* PRIMER pase del producto, AUN SIN TEXTURA: la posición
@@ -27857,4 +28099,20 @@ function buildDesignMesh(){
       designMesh.position.copy(fld.o).addScaledVector(fld.u, state.dPos.x).addScaledVector(fld.v, state.dPos.y);
       var qb = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(fld.u, fld.v, fld.n));
       var qz = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1), THREE.MathUtils.degToRad(state.designRot));
-      d
+      designMesh.quaternion.copy(qb).multiply(qz);
+      zonePlaced = true;
+    } else {
+      var pg = new THREE.PlaneGeometry(A.base, A.base, 24, 24);
+      hugShirt(pg);
+      designMesh = new THREE.Mesh(pg, mat);
+      designMesh.position.set(state.dPos.x, state.dPos.y, A.z);
+    }
+  } else if(state.product==="stickers"){
+    /* el sticker en edición va PLANO (lógica aprobada, una sola
+       fuente — corrección de Wicho, 2026-12-12): la imagen NUNCA
+       se dobla; el despegado vive solo en el REVERSO (el liner):
+       la gemela BackSide lleva la geometría de despegado del
+       respaldo (stkBackPeelGeo, se curva HACIA ATRÁS) con el papel
+       blanco de la silueta, así por detrás se ve el liner
+       separándose y por el frente el sticker queda plano y limpio.
+       La versión anterior aplicaba stkPeelGeo a l
