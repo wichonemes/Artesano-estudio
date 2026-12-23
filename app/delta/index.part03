@@ -1,4 +1,58 @@
-tx:0, ty:0}; return c; } /* el cierre: quieto donde el giro completó la vuelta */
+(sh, i){ return dis.indexOf(cineShotKey(sh, i)) < 0; });
+    if(kept.length >= 2) list = kept;
+  }
+  /* 2.46 · AUTO-AJUSTE A LA MÚSICA (Wicho, 2026-12-15 17:52):
+     el guion se acomoda solo a los golpes de la pista — como esta
+     lista es la que corre en el previo Y la que graba la
+     exportación, el ajuste es el mismo en los dos lados.
+     (3.19) Primero manda la banda de la 3.13 y encima, SOLO si el
+     interruptor del panel de música está encendido (viene
+     encendido), el auto-ajuste pega los cortes a los golpes.
+     (3.214) Al final de todo, SOLO con un Entorno 3D activo, el
+     cuerpo se reescribe como giro rotativo puro (cineEnvSpinList):
+     como esta lista es la que corre en el previo Y la que graba
+     la exportación, el modo rotativo es el mismo en los dos
+     lados, con la música amarrada como siempre. */
+  return cineEnvSpinList(cineAutofitList(cineBandFitList(list)));
+}
+/* (3.214) EL CINE EN ENTORNO 3D ES SOLO ROTATIVO (Wicho,
+   2026-12-19 12:39–12:40): con un escenario de Entorno 3D activo,
+   el cuerpo del guion se convierte en UN giro horizontal
+   continuo de 360° — cada toma conserva su duración (las bandas
+   de la ley no se tocan: esto corre DESPUÉS del ajuste de banda
+   y del auto-ajuste a la música) y su tramo del giro es
+   proporcional a ella; rx fijo, zoom fijo, sin desplazamiento
+   lateral ni mira al diseño: ningún movimiento de cámara que no
+   sea el giro. La apertura y el cierre con logo se conservan
+   como poses quietas empalmadas al giro (arrancan y cierran en
+   el mismo ángulo en que el cuerpo empieza y da la vuelta
+   completa). Las banderas de efecto de cada toma (fold de la
+   apertura de la caja armada, gdExpl/boxExpl de las explosiones,
+   lote, rack) VIAJAN en la copia: esos efectos corren por el
+   avance de la toma, no por la cámara, y se conservan girando.
+   Lo que el giro puro no admite queda declarado en la NOTA de
+   entornos: los detalles/macros y la toma centrada en el diseño
+   no acercan en este modo, y el tick neutraliza las transiciones
+   con movimiento de cámara (cine.envSpin). Fuera del entorno,
+   esta función devuelve la lista intacta. */
+function cineEnvSpinList(list){
+  cine.envSpin = false;
+  if(!list || list.length < 2) return list;
+  if(typeof pvEnvOn !== "function" || !pvEnvOn()) return list;
+  var RX = 0.06, Z = 1.0; /* la pose quieta del giro: la de la apertura de la casa */
+  var i0 = (list[0] && list[0].intro) ? 1 : 0;
+  var i1 = list.length - 1; if(list[i1] && list[i1].outroLogo) i1--;
+  if(i1 < i0) return list;
+  var tot = 0, k;
+  for(k = i0; k <= i1; k++) tot += (list[k] && list[k].dur) || cine.dur;
+  if(tot <= 0) return list;
+  var start = (i0 === 1 && list[0].a && list[0].a.ry != null) ? list[0].a.ry : ((list[i0].a && list[i0].a.ry) || 0);
+  var acc = 0;
+  var out = list.map(function(sh, i){
+    if(!sh || !sh.a || !sh.b) return sh;
+    var c = {}; for(var key in sh) c[key] = sh[key];
+    if(i < i0){ c.a = {ry:start, rx:RX, z:Z, x:0, tx:0, ty:0}; c.b = {ry:start, rx:RX, z:Z, x:0, tx:0, ty:0}; return c; } /* la apertura: quieta en el ángulo donde el giro arranca */
+    if(i > i1){ c.a = {ry:start + Math.PI*2, rx:RX, z:Z, x:0, tx:0, ty:0}; c.b = {ry:start + Math.PI*2, rx:RX, z:Z, x:0, tx:0, ty:0}; return c; } /* el cierre: quieto donde el giro completó la vuelta */
     var span = Math.PI * 2 * (((sh.dur) || cine.dur) / tot);
     c.a = {ry:start + acc, rx:RX, z:Z, x:0, tx:0, ty:0};
     acc += span;

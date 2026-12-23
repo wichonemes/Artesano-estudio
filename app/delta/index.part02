@@ -1,114 +1,4 @@
- nacía del preset rectangular de gdLayout (Wi = ancho del
-   contenido + holgura, Hi = su alto + aire) y el objeto se
-   probaba contra ella: una lente no es un rectángulo — al
-   ancho del objeto su arco ya cayó — y ni el bloque del
-   preset (160×100×50) ni el Cilindro Ø82×95 de la captura de
-   Wicho cabían en su propia lente (gdAlmFit en falso, la
-   escena los escondía). Desde hoy el mando se invierte:
-   gdAlmDerive declara UNA vez las referencias de la pieza —
-   la huella del contenido envuelto, la holgura de la familia
-   y la guarda — y resuelve la lente que lo contiene:
-   · CONTENIDO: el objeto principal del apartado Objetos
-     (su forma y sus medidas). Con inserto, la envolvente
-     acomodada que gdLayout ya resuelve (principal + la
-     bandeja como contenido secundario alrededor suyo, en su
-     planta y su alto contH): la bandeja entra a la
-     derivación aunque no se dibuje dentro de la lente (una
-     lente no tiene cavidad plana donde sentarla — sigue en
-     su plantilla, como declara la 3.198).
-   · PERFIL por forma, el que la prueba de lente muestrea:
-     cubo/libre, su bloque (W × H); cilindro y cono, su
-     bloque de silueta (Ø × H — el costado del cilindro y la
-     base del cono tocan la esquina del perfil); esfera, su
-     disco de radio r = mín(L, W)/2.
-   · HOLGURA: la clr de gdLayout (6 mm por lado; 0 en ajuste
-     exacto) + 0.5 mm de guarda por lado — la guarda es el
-     aire que la propia prueba de lente cobra (0.3) con su
-     redondeo. La altura extra pedida (gdExtraH) suma a la
-     lente como suma a las demás cajas.
-   · LA LENTE: el arco de cada cara (radio R, centro m bajo
-     el centro de la lente) pasa POR FUERA del perfil +
-     su aire en todo su ancho (en la esfera: R ≥ m + r +
-     aire, el disco entero dentro del círculo del arco), y
-     entre los arcos que así contienen se elige el de MENOR
-     PERÍMETRO (barrido de m con refinado): el perímetro P
-     del tubo y su alto Hi SALEN del objeto envuelto, no del
-     preset. El largo del tubo Li = la envolvente a lo largo
-     de gdLayout + su guarda (0.5 por extremo). La BOCA es
-     la sección plena de la lente derivada (Wi × Hi).
-   Las referencias viajan selladas en dims.alm (huella,
-   holgura, P, boca) y las leen la escena (gdFoldModel y
-   gdAttachContent3d, vía dims), esta plantilla y la receta
-   (gdLabel y el paso 5, vía dims) — una sola fuente, como
-   manda la Ley de cajas. */
-function gdAlmDerive(L){
-  var pd = L.prod, clr = L.clr || 0, guard = 0.5;
-  var air = clr + guard, extra = (typeof gdExtraH !== "undefined" ? gdExtraH : 0) / 2;
-  var hw, hh, sphR = 0;
-  if(L.ins){
-    hw = Math.max(1, (L.Wi - 2 * clr) / 2);
-    hh = Math.max(1, L.Hi - (L.insGrow || 0) - (L.ins.exact ? 0 : 10) - (typeof gdExtraH !== "undefined" ? gdExtraH : 0)) / 2;
-  }
-  else if(gdProdShape === "esfera"){ sphR = Math.min(pd.L, pd.W) / 2; hw = sphR; hh = sphR; }
-  else if(gdProdShape === "cilindro" || gdProdShape === "cono"){ hw = pd.L / 2; hh = pd.H / 2; }
-  else { hw = pd.W / 2; hh = pd.H / 2; }
-  var b = hh + air + extra; /* el medio alto que el arco debe dar al ANCHO del contenido: su medio alto + su aire (+ la extra) */
-  function lensAt(m){
-    var R = sphR ? (m + sphR + air + extra) : Math.sqrt(hw * hw + (b + m) * (b + m));
-    var Wi = 2 * Math.sqrt(Math.max(1, R * R - m * m)), Hi = 2 * (R - m);
-    return {m: m, R: R, Wi: Wi, Hi: Hi, P: 4 * R * Math.asin(Math.min(1, (Wi / 2) / R))};
-  }
-  var best = lensAt(0), m, c;
-  for(m = 1; m <= hw + b + 120; m += 1){ c = lensAt(m); if(c.P < best.P) best = c; }
-  for(m = Math.max(0, best.m - 1); m <= best.m + 1; m += 0.05){ c = lensAt(m); if(c.P < best.P) best = c; }
-  var Wi = Math.ceil(best.Wi * 2) / 2, Hi = Math.ceil(best.Hi * 2) / 2;
-  return {Li: L.Li + 2 * guard, Wi: Wi, Hi: Hi,
-    alm: {objL: L.Li - 2 * clr, objW: 2 * hw, objH: 2 * hh, air: clr, guard: guard}};
-}
-/* ALMOHADA (base RECUPERADA en la 3.38, corrida 6 de la lista de
-   Wicho): la construcción del generador antiguo (almohadaGeom del
-   catálogo, fuera en la 1.67) portada a las convenciones del
-   Generador — el tubo es una lente (dos arcos de radio R con
-   cuerda W y flecha H/2); su perímetro exacto P = 4·R·θ manda el
-   alto de la tira, y los extremos se curvan con el perfil de
-   profundidad de la lente: H/2 al centro de cada cara, 0 en las
-   puntas. La solapa de pegado va arriba, sobre una punta. Las
-   caras del sistema: las dos mitades de la tira son las dos
-   caras de la lente (frente / atrás, con tapa y fondo como su
-   espejo) y los extremos pinzados son los laterales.
-   (3.204) SUS MEDIDAS YA NO SON LAS DE gdLayout: la lente se
-   DERIVA del contenido con gdAlmDerive (la función de arriba)
-   y de ahí salen Li, Wi e Hi de esta geometría. */
-function gdGeomAlmohada(L, p){
-  var dv = gdAlmDerive(L);
-  var Li = dv.Li, Wi = dv.Wi, Hi = Math.max(8, dv.Hi), t = Math.max(0.3, p.t || 0.6);
-  var R = (Wi * Wi + Hi * Hi) / (4 * Hi);
-  var theta = Math.asin(Math.min(1, (Wi / 2) / R));
-  var P = 4 * R * theta, g = 12, x0 = Hi / 2, N = 28;
-  function depth(v){
-    var u = ((v % P) + P) % P;
-    var half = u <= P / 2 ? u : u - P / 2;
-    var phi = -theta + half / R;
-    return Math.max(0, R * Math.cos(phi) - (R - Hi / 2));
-  }
-  var outer = [[x0, 0], [x0 + Li, 0], [x0 + Li, g]], fold = [], i, v;
-  for(i = 1; i <= N; i++){ v = P * i / N; outer.push([x0 + Li + depth(v), g + v]); }
-  for(i = N; i >= 0; i--){ v = P * i / N; outer.push([x0 - depth(v), g + v]); }
-  fold.push([[x0, g], [x0 + Li, g]]);
-  fold.push([[x0, g + P / 2], [x0 + Li, g + P / 2]]);
-  var cl = [], cr = [];
-  for(i = 0; i <= N; i++){
-    v = P * i / N;
-    cl.push([x0 - depth(v) + 0.45 * Hi, g + v]);
-    cr.push([x0 + Li + depth(v) - 0.45 * Hi, g + v]);
-  }
-  for(i = 0; i < N; i++){ fold.push([cl[i], cl[i + 1]]); fold.push([cr[i], cr[i + 1]]); }
-  return {TW: Li + Hi, TH: g + P, outer: outer, outerExtra: [], holes: [],
-    cut: [cjPath(outer)], fold: fold, t: t,
-    dims: {Li: Li, Wi: Wi, Hi: Hi, P: P, alm: {objL: dv.alm.objL, objW: dv.alm.objW, objH: dv.alm.objH, air: dv.alm.air, guard: dv.alm.guard, P: P, bocaW: Wi, bocaH: Hi}}, /* (3.204) las referencias de la derivación, selladas: huella del contenido, holgura, perímetro del tubo y boca — las leen la escena, la plantilla y la receta */
-    panels: {tapa: {cx: x0 + Li / 2, cy: g + P / 4, w: Li, h: P / 2},
-             frente: {cx: x0 + Li / 2, cy: g + P / 4, w: Li, h: P / 2},
-             atras: {cx: x0 + Li / 2, cy: g + 3 * P / 4, w: Li, h: P / 2},
+cy: g + 3 * P / 4, w: Li, h: P / 2},
              izq: {cx: x0 - Hi / 4, cy: g + P / 2, w: Hi / 2, h: P},
              der: {cx: x0 + Li + Hi / 4, cy: g + P / 2, w: Hi / 2, h: P},
              fondo: {cx: x0 + Li / 2, cy: g + 3 * P / 4, w: Li, h: P / 2}}};
@@ -22067,18 +21957,100 @@ var RG253_EJEMPLOS = ["PirateChest", "DisplayCase", "Crate", "TwoPiece", "Tissue
    BookBox · la División por cara · el Inserto de mapa · la
    tira de Esquinas con sus extensiones de la 3.255). */
 var rgExSel = null;
+/* (2.44 · MADRES Y EJEMPLOS — PILOTO EN RÍGIDAS, orden de Wicho
+   2026-12-22: mínimo 3–4 ejemplos por caja madre): INVENTARIO
+   HONESTO al abrir la corrida — madres de la rejilla de Tipo:
+   Cerrada · Abierta · Bandeja · Libro · Cajonera (forma Cuadrada),
+   Tambor · Envolvente (Redonda), Corazón, Doble corazón, Letra y
+   las cinco formas Artesano (Cuadrada · Rombo · Hexágono ·
+   Pentágono · Triángulo), más las construcciones de Cierre (Con
+   tapa · Deslizante). Ejemplos que YA traía el escaparate global:
+   Cerrada 5 + Cofre (su derivada) · Envolvente 2 · Cajonera 1 ·
+   Libro 1 — el resto, CERO. Esta corrida completa cada madre a
+   3–4 con configuraciones reales (objeto tipo + sus opciones
+   declaradas: gp de su generador, cierre, inserto, tira, línea
+   Artesano o letra) y la sección EJEMPLOS deja de ser un
+   escaparate global: enseña SOLO los de la madre puesta, bajo su
+   nombre (rgExGroupKey), cada tesela de un toque por rgExApply.
+   Campo madre = la tesela de construcción de la que cuelga el
+   ejemplo (el Cofre cuelga de Cerrada, su madre según BX_GEN_DE);
+   aforma = la forma de la serie cuando la madre es ArtesanoBox;
+   art = la línea escalonada declarada (rgArt); lforma = la letra
+   puesta (rgForma). Los demás generadores no se tocaron. */
 var RG_EX = [
-  {id: "cofre", n: "Cofre con bisagras", s: "nudillos con pasador", gen: "PirateChest", close: "nudillos", obj: {w: 120, d: 90, h: 50, shape: "cubo"}},
-  {id: "redonda-kerf", n: "Redonda de tira kerf", s: "ranuras en línea", gen: "Envolvente", gp: {contorno: "circulo", patron: "ranuras", forma: "linea"}, obj: {w: 90, d: 90, h: 250, shape: "cilindro"}},
-  {id: "cajonera", n: "Cajonera", s: "carcasa + cajón", gen: "SlidingDrawer", obj: {w: 170, d: 60, h: 45, shape: "cubo"}},
-  {id: "libro", n: "Libro", s: "cubierta y lomo", gen: "BookBox", obj: {w: 150, d: 150, h: 30, shape: "cubo"}},
-  {id: "env-hex", n: "Envolvente hexagonal", s: "tira de contorno", gen: "Envolvente", gp: {contorno: "hexagono", patron: "ranuras", forma: "linea"}, obj: {w: 80, d: 80, h: 110, shape: "cilindro"}},
-  {id: "tex-kikko", n: "Textura Kikkō", s: "división calada", gen: "ClosedBox", div: "kikko", obj: {w: 110, d: 80, h: 45, shape: "cubo"}},
-  {id: "tex-papel", n: "Textura Papel picado", s: "división calada", gen: "ClosedBox", div: "papel", obj: {w: 130, d: 90, h: 50, shape: "cubo"}},
-  {id: "tex-asanoha", n: "Textura Asanoha", s: "división calada", gen: "ClosedBox", div: "asanoha", obj: {w: 95, d: 95, h: 45, shape: "cubo"}},
-  {id: "inserto", n: "Con inserto de charola", s: "pieza hundida", gen: "ClosedBox", ins: true, obj: {w: 80, d: 60, h: 25, shape: "cubo"}},
-  {id: "tapa-curva", n: "Tapa curva con patrón", s: "tira de piso a tapa", gen: "ClosedBox", tira: true, obj: {w: 85, d: 85, h: 95, shape: "cilindro"}}
+  {id: "cofre", n: "Cofre con bisagras", s: "nudillos con pasador", gen: "PirateChest", madre: "ClosedBox", close: "nudillos", obj: {w: 120, d: 90, h: 50, shape: "cubo"}},
+  {id: "tex-kikko", n: "Textura Kikkō", s: "división calada", gen: "ClosedBox", madre: "ClosedBox", div: "kikko", obj: {w: 110, d: 80, h: 45, shape: "cubo"}},
+  {id: "tex-papel", n: "Textura Papel picado", s: "división calada", gen: "ClosedBox", madre: "ClosedBox", div: "papel", obj: {w: 130, d: 90, h: 50, shape: "cubo"}},
+  {id: "tex-asanoha", n: "Textura Asanoha", s: "división calada", gen: "ClosedBox", madre: "ClosedBox", div: "asanoha", obj: {w: 95, d: 95, h: 45, shape: "cubo"}},
+  {id: "inserto", n: "Con inserto de charola", s: "pieza hundida", gen: "ClosedBox", madre: "ClosedBox", ins: true, obj: {w: 80, d: 60, h: 25, shape: "cubo"}},
+  {id: "tapa-curva", n: "Tapa curva con patrón", s: "tira de piso a tapa", gen: "ClosedBox", madre: "ClosedBox", tira: true, obj: {w: 85, d: 85, h: 95, shape: "cilindro"}},
+  {id: "ab-pinceles", n: "Para pinceles", s: "abierta · sin divisiones", gen: "OpenBox", madre: "OpenBox", obj: {w: 70, d: 70, h: 110, shape: "cubo"}},
+  {id: "ab-controles", n: "Para controles", s: "abierta · 2 divisiones", gen: "OpenBox", madre: "OpenBox", gp: {divX: "2"}, obj: {w: 150, d: 80, h: 45, shape: "cubo"}},
+  {id: "ab-maquillaje", n: "Para maquillaje", s: "abierta · 4 divisiones", gen: "OpenBox", madre: "OpenBox", gp: {divX: "2", divY: "2"}, obj: {w: 130, d: 95, h: 65, shape: "cubo"}},
+  {id: "ban-joyero", n: "Joyero", s: "bandeja · 3 × 2 secciones", gen: "TypeTray", madre: "TypeTray", gp: {secX: "3", secY: "2"}, obj: {w: 160, d: 110, h: 22, shape: "cubo"}},
+  {id: "ban-tes", n: "Para tés", s: "bandeja · 3 × 3 secciones", gen: "TypeTray", madre: "TypeTray", gp: {secX: "3", secY: "3"}, obj: {w: 140, d: 140, h: 28, shape: "cubo"}},
+  {id: "ban-tornillos", n: "Para tornillos", s: "bandeja · 4 × 2 secciones", gen: "TypeTray", madre: "TypeTray", gp: {secX: "4", secY: "2"}, obj: {w: 180, d: 120, h: 32, shape: "cubo"}},
+  {id: "libro", n: "Libro", s: "cubierta y lomo", gen: "BookBox", madre: "BookBox", obj: {w: 150, d: 150, h: 30, shape: "cubo"}},
+  {id: "lib-album", n: "Álbum de fotos", s: "cubierta con vuelo 6", gen: "BookBox", madre: "BookBox", gp: {vuelo: 6}, obj: {w: 210, d: 210, h: 35, shape: "cubo"}},
+  {id: "lib-documentos", n: "Para documentos", s: "cubierta con vuelo 8", gen: "BookBox", madre: "BookBox", gp: {vuelo: 8}, obj: {w: 240, d: 180, h: 30, shape: "cubo"}},
+  {id: "cajonera", n: "Cajonera", s: "carcasa + cajón", gen: "SlidingDrawer", madre: "SlidingDrawer", obj: {w: 170, d: 60, h: 45, shape: "cubo"}},
+  {id: "caj-cubiertos", n: "Para cubiertos", s: "cajón · tirador media luna", gen: "SlidingDrawer", madre: "SlidingDrawer", gp: {tirador: "media"}, obj: {w: 200, d: 110, h: 38, shape: "cubo"}},
+  {id: "caj-recibos", n: "Para recibos", s: "cajón · sin tirador", gen: "SlidingDrawer", madre: "SlidingDrawer", gp: {tirador: "sin"}, obj: {w: 165, d: 100, h: 32, shape: "cubo"}},
+  {id: "tapa-taza", n: "Para taza", s: "con tapa · fricción", gen: "UniversalBox", madre: "UniversalBox", close: "friccion", obj: {w: 95, d: 95, h: 95, shape: "cubo"}},
+  {id: "tapa-vela", n: "Para vela", s: "con tapa · imán", gen: "UniversalBox", madre: "UniversalBox", close: "iman", obj: {w: 80, d: 80, h: 80, shape: "cilindro"}},
+  {id: "tapa-perfume", n: "Para perfume", s: "con tapa · pasador", gen: "UniversalBox", madre: "UniversalBox", close: "pasador", obj: {w: 70, d: 70, h: 115, shape: "cubo"}},
+  {id: "des-lapices", n: "Para lápices", s: "deslizante · agarre círculo", gen: "SlidingLidBox", madre: "SlidingLidBox", gp: {agarre: "circulo"}, obj: {w: 175, d: 55, h: 30, shape: "cubo"}},
+  {id: "des-te", n: "Para té", s: "deslizante · 2 divisiones", gen: "SlidingLidBox", madre: "SlidingLidBox", gp: {agarre: "media", divX: "2"}, obj: {w: 120, d: 120, h: 55, shape: "cubo"}},
+  {id: "des-domino", n: "Para dominó", s: "deslizante · agarre recto", gen: "SlidingLidBox", madre: "SlidingLidBox", gp: {agarre: "recto"}, obj: {w: 185, d: 65, h: 40, shape: "cubo"}},
+  {id: "tam-velas", n: "Para velas", s: "tambor · ranuras", gen: "TamborBox", madre: "TamborBox", gp: {patron: "ranuras", forma: "linea", radio: 35}, obj: {w: 90, d: 90, h: 120, shape: "cilindro"}},
+  {id: "tam-lampara", n: "Lámpara redonda", s: "tambor · panal", gen: "TamborBox", madre: "TamborBox", gp: {patron: "panal", forma: "linea", radio: 45}, obj: {w: 110, d: 110, h: 160, shape: "cilindro"}},
+  {id: "tam-hilos", n: "Para hilos", s: "tambor · cruces", gen: "TamborBox", madre: "TamborBox", gp: {patron: "cruces", forma: "asi", radio: 30}, obj: {w: 80, d: 80, h: 100, shape: "cilindro"}},
+  {id: "redonda-kerf", n: "Redonda de tira kerf", s: "ranuras en línea", gen: "Envolvente", madre: "Envolvente", gp: {contorno: "circulo", patron: "ranuras", forma: "linea"}, obj: {w: 90, d: 90, h: 250, shape: "cilindro"}},
+  {id: "env-hex", n: "Envolvente hexagonal", s: "tira de contorno", gen: "Envolvente", madre: "Envolvente", gp: {contorno: "hexagono", patron: "ranuras", forma: "linea"}, obj: {w: 80, d: 80, h: 110, shape: "cilindro"}},
+  {id: "env-botella", n: "Para botella", s: "círculo · ondas", gen: "Envolvente", madre: "Envolvente", gp: {contorno: "circulo", patron: "ondas", forma: "linea"}, obj: {w: 85, d: 85, h: 255, shape: "cilindro"}},
+  {id: "cor-chocolates", n: "Para chocolates", s: "corazón · fricción", gen: "HeartBox", madre: "HeartBox", close: "friccion", obj: {w: 120, d: 110, h: 38, shape: "cubo"}},
+  {id: "cor-anillo", n: "Para anillo", s: "corazón · con inserto", gen: "HeartBox", madre: "HeartBox", ins: true, obj: {w: 70, d: 64, h: 28, shape: "cubo"}},
+  {id: "cor-petalos", n: "Para pétalos", s: "corazón · imán", gen: "HeartBox", madre: "HeartBox", close: "iman", obj: {w: 150, d: 136, h: 45, shape: "cubo"}},
+  {id: "dc-anillos", n: "Para dos anillos", s: "doble corazón · con inserto", gen: "DobleCorazon", madre: "DobleCorazon", ins: true, obj: {w: 130, d: 82, h: 32, shape: "cubo"}},
+  {id: "dc-bombones", n: "Bombonera doble", s: "doble corazón · fricción", gen: "DobleCorazon", madre: "DobleCorazon", close: "friccion", obj: {w: 150, d: 95, h: 38, shape: "cubo"}},
+  {id: "dc-fotos", n: "Para fotos", s: "doble corazón · imán", gen: "DobleCorazon", madre: "DobleCorazon", close: "iman", obj: {w: 160, d: 100, h: 28, shape: "cubo"}},
+  {id: "art-c-anillo", n: "Para anillo", s: "línea V1 · grabado", gen: "ArtesanoBox", madre: "ArtesanoBox", aforma: "cuadrada", gp: {forma: "cuadrada"}, art: {linea: "v1", trat: "grabado", logo: true}, obj: {w: 60, d: 60, h: 28, shape: "cubo"}},
+  {id: "art-c-reloj", n: "Para reloj", s: "línea Opción 2 · corte", gen: "ArtesanoBox", madre: "ArtesanoBox", aforma: "cuadrada", gp: {forma: "cuadrada"}, art: {linea: "v2", trat: "corte", logo: true}, obj: {w: 95, d: 95, h: 42, shape: "cubo"}},
+  {id: "art-c-collar", n: "Para collar", s: "línea V1 · hueco", gen: "ArtesanoBox", madre: "ArtesanoBox", aforma: "cuadrada", gp: {forma: "cuadrada"}, art: {linea: "v1", trat: "hueco", logo: true}, obj: {w: 115, d: 115, h: 35, shape: "cubo"}},
+  {id: "art-r-chocolates", n: "Para chocolates", s: "línea V1 · grabado", gen: "ArtesanoBox", madre: "ArtesanoBox", aforma: "rombo", gp: {forma: "rombo"}, art: {linea: "v1", trat: "grabado", logo: true}, obj: {w: 110, d: 96, h: 35, shape: "cubo"}},
+  {id: "art-r-perfume", n: "Para perfume", s: "línea Opción 2 · corte", gen: "ArtesanoBox", madre: "ArtesanoBox", aforma: "rombo", gp: {forma: "rombo"}, art: {linea: "v2", trat: "corte", logo: true}, obj: {w: 78, d: 68, h: 58, shape: "cubo"}},
+  {id: "art-r-vela", n: "Para vela", s: "sin línea · sin logo", gen: "ArtesanoBox", madre: "ArtesanoBox", aforma: "rombo", gp: {forma: "rombo"}, art: {linea: "sin", trat: "corte", logo: false}, obj: {w: 88, d: 78, h: 48, shape: "cilindro"}},
+  {id: "art-h-dulces", n: "Para dulces", s: "línea V1 · grabado", gen: "ArtesanoBox", madre: "ArtesanoBox", aforma: "hexagono", gp: {forma: "hexagono"}, art: {linea: "v1", trat: "grabado", logo: true}, obj: {w: 105, d: 92, h: 40, shape: "cubo"}},
+  {id: "art-h-broches", n: "Para broches", s: "línea Opción 2 · hueco", gen: "ArtesanoBox", madre: "ArtesanoBox", aforma: "hexagono", gp: {forma: "hexagono"}, art: {linea: "v2", trat: "hueco", logo: true}, obj: {w: 85, d: 74, h: 32, shape: "cubo"}},
+  {id: "art-h-te", n: "Para té", s: "línea V1 · corte", gen: "ArtesanoBox", madre: "ArtesanoBox", aforma: "hexagono", gp: {forma: "hexagono"}, art: {linea: "v1", trat: "corte", logo: true}, obj: {w: 125, d: 108, h: 45, shape: "cubo"}},
+  {id: "art-p-pulsera", n: "Para pulsera", s: "línea V1 · grabado", gen: "ArtesanoBox", madre: "ArtesanoBox", aforma: "pentagono", gp: {forma: "pentagono"}, art: {linea: "v1", trat: "grabado", logo: true}, obj: {w: 95, d: 84, h: 34, shape: "cubo"}},
+  {id: "art-p-aretes", n: "Para aretes", s: "línea Opción 2 · corte", gen: "ArtesanoBox", madre: "ArtesanoBox", aforma: "pentagono", gp: {forma: "pentagono"}, art: {linea: "v2", trat: "corte", logo: true}, obj: {w: 80, d: 70, h: 28, shape: "cubo"}},
+  {id: "art-p-dulces", n: "Para dulces", s: "línea V1 · hueco", gen: "ArtesanoBox", madre: "ArtesanoBox", aforma: "pentagono", gp: {forma: "pentagono"}, art: {linea: "v1", trat: "hueco", logo: true}, obj: {w: 118, d: 102, h: 40, shape: "cubo"}},
+  {id: "art-t-anillo", n: "Para anillo", s: "línea V1 · grabado", gen: "ArtesanoBox", madre: "ArtesanoBox", aforma: "triangulo", gp: {forma: "triangulo"}, art: {linea: "v1", trat: "grabado", logo: true}, obj: {w: 68, d: 60, h: 26, shape: "cubo"}},
+  {id: "art-t-dulces", n: "Para dulces", s: "línea Opción 2 · corte", gen: "ArtesanoBox", madre: "ArtesanoBox", aforma: "triangulo", gp: {forma: "triangulo"}, art: {linea: "v2", trat: "corte", logo: true}, obj: {w: 112, d: 96, h: 38, shape: "cubo"}},
+  {id: "art-t-broche", n: "Para broche", s: "línea V1 · hueco", gen: "ArtesanoBox", madre: "ArtesanoBox", aforma: "triangulo", gp: {forma: "triangulo"}, art: {linea: "v1", trat: "hueco", logo: true}, obj: {w: 86, d: 74, h: 30, shape: "cubo"}},
+  {id: "let-m", n: "Inicial M", s: "letra · con tapa", gen: "ClosedBox", madre: "letra", lforma: {letra: "M", tapa: true, grab: "sin"}, obj: {w: 110, d: 110, h: 45, shape: "cubo"}},
+  {id: "let-a", n: "Inicial A", s: "letra · grabado en tapa", gen: "ClosedBox", madre: "letra", lforma: {letra: "A", tapa: true, grab: "tapa"}, obj: {w: 110, d: 110, h: 45, shape: "cubo"}},
+  {id: "let-r", n: "Inicial R", s: "letra · sin tapa", gen: "ClosedBox", madre: "letra", lforma: {letra: "R", tapa: false, grab: "sin"}, obj: {w: 110, d: 110, h: 45, shape: "cubo"}}
 ];
+/* (2.44) LA CLAVE DE GRUPO de un ejemplo y EL GRUPO EN CURSO:
+   el del ejemplo puesto si hay uno; si no, el de la madre puesta
+   (la Artesano se distingue por su forma; la Letra, por su
+   rgForma) — la sección EJEMPLOS enseña solo ese grupo */
+function rgExKey(ex){ return ex.madre + (ex.aforma ? ":" + ex.aforma : ""); }
+function rgExGroupKey(){
+  if(rgExSel){ var cur = null; RG_EX.forEach(function(e){ if(e.id === rgExSel) cur = e; }); if(cur) return rgExKey(cur); }
+  if(typeof rgForma !== "undefined" && rgForma.src === "letra") return "letra";
+  var sel = (typeof bxGenSel !== "undefined") ? bxGenSel.R : "";
+  if(sel === "ArtesanoBox"){ var f = (typeof bxGenParamVals === "function") ? String(bxGenParamVals("R", "ArtesanoBox").forma || "cuadrada") : "cuadrada"; return "ArtesanoBox:" + f; }
+  return sel || "ClosedBox";
+}
+function rgExGroupName(){
+  var k = rgExGroupKey();
+  if(k === "letra") return "LETRA";
+  if(k.indexOf("ArtesanoBox:") === 0){ var fk = k.slice(12); var nm = (typeof ART_FORMAS !== "undefined" && ART_FORMAS[fk]) ? ART_FORMAS[fk].nom : fk; return (nm + " Artesano").toUpperCase(); }
+  return String((typeof bxGenName === "function" ? bxGenName(k, "R") : k) || k).toUpperCase();
+}
 function rgExApply(id){
   var ex = null; RG_EX.forEach(function(e){ if(e.id === id) ex = e; }); if(!ex) return;
   rgExSel = id;
@@ -22100,6 +22072,12 @@ function rgExApply(id){
   rgDiv = {x: 1, y: 1};
   bxGenSel.R = ex.gen;
   if(ex.gp){ bxGenParams.R = bxGenParams.R || {}; var curGp = bxGenParams.R[ex.gen] || {}; Object.keys(ex.gp).forEach(function(k){ curGp[k] = ex.gp[k]; }); bxGenParams.R[ex.gen] = curGp; }
+  /* (2.44) LA LÍNEA ARTESANO Y LA LETRA del ejemplo: la serie
+     declara su línea/tratamiento/logo en rgArt y la madre Letra
+     pone su rgForma — parte de la configuración entera que la
+     tesela aplica, declarada en sus apartados al mismo toque */
+  if(ex.art){ try{ rgArt.linea = ex.art.linea; rgArt.trat = ex.art.trat; rgArt.logo = !!ex.art.logo; rgArt.esq = null; rgArtSyncUI(); }catch(eRgExA){} }
+  if(ex.lforma){ rgForma.src = "letra"; rgForma.letra = ex.lforma.letra || "A"; rgForma.tapa = ex.lforma.tapa !== false; rgForma.grab = ex.lforma.grab || "sin"; rgForma.grabTipo = "diseno"; }
   rgObj = {mode: "objeto", w: ex.obj.w, d: ex.obj.d, h: ex.obj.h, clr: 2, secs: [], shape: ex.obj.shape || "cubo", op: 100, postura: "parado"};
   /* la cualidad del ejemplo, puesta sobre su madre y su objeto */
   if(ex.div){
@@ -22129,6 +22107,7 @@ function rgExApply(id){
   var frE = cjEl("rgFormaFuenteRow"), ftrE = cjEl("rgFormaFuenteTxtRow");
   if(lrE) lrE.style.display = "none"; if(irE) irE.style.display = "none"; if(grE) grE.style.display = "none";
   if(frE) frE.style.display = "none"; if(ftrE) ftrE.style.display = "none";
+  if(ex.lforma){ cjSegSet("rgFormaSrcSeg", "data-rgforma", "letra"); try{ rgFormaSyncUI(); }catch(eRgExL){} } /* (2.44) la letra puesta enseña su alfabeto y su fuente */
   bxRenderGenGrid("R"); bxRenderGenParams("R");
   cjSegSet("rgCloseSeg", "data-rgclose", rgClose.tipo);
   cjSegSet("rgEsqSeg", "data-rgesq", rgEsq.treat);
@@ -22232,11 +22211,19 @@ function bxRenderGenGridR253(host, list, baseP){
       rgForma.src = "letra"; rgFormaSyncUI(); bxRenderGenGrid("R"); bxRefresh("R");
     });
   }
-  /* EJEMPLOS · EL ESCAPARATE (2.0 · EJEMPLOS): cada tesela ES
-     la demostración de una cualidad — su madre, su objeto y su
-     decisión puestos de un toque por rgExApply */
-  sec("EJEMPLOS");
-  RG_EX.forEach(function(ex){
+  /* EJEMPLOS · POR MADRE (2.0 · EJEMPLOS; 2.44 · agrupados):
+     cada tesela ES la demostración de una cualidad — su madre,
+     su objeto y su decisión puestos de un toque por rgExApply.
+     (2.44) La sección enseña SOLO los ejemplos de la madre
+     puesta, rotulados con su nombre: viven junto a su madre en
+     la rejilla, sin escaparate global ni scroll nuevo. Si la
+     construcción puesta no tuviera grupo (una derivada abierta
+     desde un proyecto guardado), cae al escaparate completo de
+     antes: la sección nunca queda vacía. */
+  sec("EJEMPLOS · " + rgExGroupName());
+  var exGrp = RG_EX.filter(function(ex){ return rgExKey(ex) === rgExGroupKey(); });
+  if(!exGrp.length) exGrp = RG_EX;
+  exGrp.forEach(function(ex){
     tile(ex.gen, ex.n, ex.s, rgExSel === ex.id, function(){ rgExApply(ex.id); });
   });
   var bt = cjEl("bxGenBaseTxtR");
@@ -26893,58 +26880,4 @@ function cinePlaylist(){
   var list = cinePlaylistRaw();
   var dis = (typeof cineDisabledKeys !== "undefined" && cineDisabledKeys) ? cineDisabledKeys : [];
   if(dis.length){
-    var kept = list.filter(function(sh, i){ return dis.indexOf(cineShotKey(sh, i)) < 0; });
-    if(kept.length >= 2) list = kept;
-  }
-  /* 2.46 · AUTO-AJUSTE A LA MÚSICA (Wicho, 2026-12-15 17:52):
-     el guion se acomoda solo a los golpes de la pista — como esta
-     lista es la que corre en el previo Y la que graba la
-     exportación, el ajuste es el mismo en los dos lados.
-     (3.19) Primero manda la banda de la 3.13 y encima, SOLO si el
-     interruptor del panel de música está encendido (viene
-     encendido), el auto-ajuste pega los cortes a los golpes.
-     (3.214) Al final de todo, SOLO con un Entorno 3D activo, el
-     cuerpo se reescribe como giro rotativo puro (cineEnvSpinList):
-     como esta lista es la que corre en el previo Y la que graba
-     la exportación, el modo rotativo es el mismo en los dos
-     lados, con la música amarrada como siempre. */
-  return cineEnvSpinList(cineAutofitList(cineBandFitList(list)));
-}
-/* (3.214) EL CINE EN ENTORNO 3D ES SOLO ROTATIVO (Wicho,
-   2026-12-19 12:39–12:40): con un escenario de Entorno 3D activo,
-   el cuerpo del guion se convierte en UN giro horizontal
-   continuo de 360° — cada toma conserva su duración (las bandas
-   de la ley no se tocan: esto corre DESPUÉS del ajuste de banda
-   y del auto-ajuste a la música) y su tramo del giro es
-   proporcional a ella; rx fijo, zoom fijo, sin desplazamiento
-   lateral ni mira al diseño: ningún movimiento de cámara que no
-   sea el giro. La apertura y el cierre con logo se conservan
-   como poses quietas empalmadas al giro (arrancan y cierran en
-   el mismo ángulo en que el cuerpo empieza y da la vuelta
-   completa). Las banderas de efecto de cada toma (fold de la
-   apertura de la caja armada, gdExpl/boxExpl de las explosiones,
-   lote, rack) VIAJAN en la copia: esos efectos corren por el
-   avance de la toma, no por la cámara, y se conservan girando.
-   Lo que el giro puro no admite queda declarado en la NOTA de
-   entornos: los detalles/macros y la toma centrada en el diseño
-   no acercan en este modo, y el tick neutraliza las transiciones
-   con movimiento de cámara (cine.envSpin). Fuera del entorno,
-   esta función devuelve la lista intacta. */
-function cineEnvSpinList(list){
-  cine.envSpin = false;
-  if(!list || list.length < 2) return list;
-  if(typeof pvEnvOn !== "function" || !pvEnvOn()) return list;
-  var RX = 0.06, Z = 1.0; /* la pose quieta del giro: la de la apertura de la casa */
-  var i0 = (list[0] && list[0].intro) ? 1 : 0;
-  var i1 = list.length - 1; if(list[i1] && list[i1].outroLogo) i1--;
-  if(i1 < i0) return list;
-  var tot = 0, k;
-  for(k = i0; k <= i1; k++) tot += (list[k] && list[k].dur) || cine.dur;
-  if(tot <= 0) return list;
-  var start = (i0 === 1 && list[0].a && list[0].a.ry != null) ? list[0].a.ry : ((list[i0].a && list[i0].a.ry) || 0);
-  var acc = 0;
-  var out = list.map(function(sh, i){
-    if(!sh || !sh.a || !sh.b) return sh;
-    var c = {}; for(var key in sh) c[key] = sh[key];
-    if(i < i0){ c.a = {ry:start, rx:RX, z:Z, x:0, tx:0, ty:0}; c.b = {ry:start, rx:RX, z:Z, x:0, tx:0, ty:0}; return c; } /* la apertura: quieta en el ángulo donde el giro arranca */
-    if(i > i1){ c.a = {ry:start + Math.PI*2, rx:RX, z:Z, x:0, tx:0, ty:0}; c.b = {ry:start + Math.PI*2, rx:RX, z:Z, x:0, 
+    var kept = list.filter(function
