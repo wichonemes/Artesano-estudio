@@ -1,462 +1,4 @@
-(sh, i){ return dis.indexOf(cineShotKey(sh, i)) < 0; });
-    if(kept.length >= 2) list = kept;
-  }
-  /* 2.46 · AUTO-AJUSTE A LA MÚSICA (Wicho, 2026-12-15 17:52):
-     el guion se acomoda solo a los golpes de la pista — como esta
-     lista es la que corre en el previo Y la que graba la
-     exportación, el ajuste es el mismo en los dos lados.
-     (3.19) Primero manda la banda de la 3.13 y encima, SOLO si el
-     interruptor del panel de música está encendido (viene
-     encendido), el auto-ajuste pega los cortes a los golpes.
-     (3.214) Al final de todo, SOLO con un Entorno 3D activo, el
-     cuerpo se reescribe como giro rotativo puro (cineEnvSpinList):
-     como esta lista es la que corre en el previo Y la que graba
-     la exportación, el modo rotativo es el mismo en los dos
-     lados, con la música amarrada como siempre. */
-  return cineEnvSpinList(cineAutofitList(cineBandFitList(list)));
-}
-/* (3.214) EL CINE EN ENTORNO 3D ES SOLO ROTATIVO (Wicho,
-   2026-12-19 12:39–12:40): con un escenario de Entorno 3D activo,
-   el cuerpo del guion se convierte en UN giro horizontal
-   continuo de 360° — cada toma conserva su duración (las bandas
-   de la ley no se tocan: esto corre DESPUÉS del ajuste de banda
-   y del auto-ajuste a la música) y su tramo del giro es
-   proporcional a ella; rx fijo, zoom fijo, sin desplazamiento
-   lateral ni mira al diseño: ningún movimiento de cámara que no
-   sea el giro. La apertura y el cierre con logo se conservan
-   como poses quietas empalmadas al giro (arrancan y cierran en
-   el mismo ángulo en que el cuerpo empieza y da la vuelta
-   completa). Las banderas de efecto de cada toma (fold de la
-   apertura de la caja armada, gdExpl/boxExpl de las explosiones,
-   lote, rack) VIAJAN en la copia: esos efectos corren por el
-   avance de la toma, no por la cámara, y se conservan girando.
-   Lo que el giro puro no admite queda declarado en la NOTA de
-   entornos: los detalles/macros y la toma centrada en el diseño
-   no acercan en este modo, y el tick neutraliza las transiciones
-   con movimiento de cámara (cine.envSpin). Fuera del entorno,
-   esta función devuelve la lista intacta. */
-function cineEnvSpinList(list){
-  cine.envSpin = false;
-  if(!list || list.length < 2) return list;
-  if(typeof pvEnvOn !== "function" || !pvEnvOn()) return list;
-  var RX = 0.06, Z = 1.0; /* la pose quieta del giro: la de la apertura de la casa */
-  var i0 = (list[0] && list[0].intro) ? 1 : 0;
-  var i1 = list.length - 1; if(list[i1] && list[i1].outroLogo) i1--;
-  if(i1 < i0) return list;
-  var tot = 0, k;
-  for(k = i0; k <= i1; k++) tot += (list[k] && list[k].dur) || cine.dur;
-  if(tot <= 0) return list;
-  var start = (i0 === 1 && list[0].a && list[0].a.ry != null) ? list[0].a.ry : ((list[i0].a && list[i0].a.ry) || 0);
-  var acc = 0;
-  var out = list.map(function(sh, i){
-    if(!sh || !sh.a || !sh.b) return sh;
-    var c = {}; for(var key in sh) c[key] = sh[key];
-    if(i < i0){ c.a = {ry:start, rx:RX, z:Z, x:0, tx:0, ty:0}; c.b = {ry:start, rx:RX, z:Z, x:0, tx:0, ty:0}; return c; } /* la apertura: quieta en el ángulo donde el giro arranca */
-    if(i > i1){ c.a = {ry:start + Math.PI*2, rx:RX, z:Z, x:0, tx:0, ty:0}; c.b = {ry:start + Math.PI*2, rx:RX, z:Z, x:0, tx:0, ty:0}; return c; } /* el cierre: quieto donde el giro completó la vuelta */
-    var span = Math.PI * 2 * (((sh.dur) || cine.dur) / tot);
-    c.a = {ry:start + acc, rx:RX, z:Z, x:0, tx:0, ty:0};
-    acc += span;
-    c.b = {ry:start + acc, rx:RX, z:Z, x:0, tx:0, ty:0};
-    return c;
-  });
-  cine.envSpin = true;
-  cine.blend = null; /* ninguna mezcla guardada de otro modo entra al giro */
-  return out;
-}
-/* 3.13 · LA BANDA DE LA LEY (Wicho, 2026-12-16): Rápido 15–20 s ·
-   Medio 20–25 s · Lento 25–30 s. Las recetas ponen el producto
-   típico dentro de su banda, pero el total real depende de
-   cuántas tomas trae el producto (sus diseños puestos, la
-   EXPLOSIÓN de las cajas, la toma CENTRADA EN EL DISEÑO): si el
-   guion armado cae fuera de la banda de su estilo, el CUERPO se
-   reparte proporcionalmente hasta el borde de la banda — la
-   apertura y el cierre con logo conservan su permanencia, cada
-   toma conserva su parte del total y ninguna baja de 1.4 s, así
-   las tomas obligadas siempre se alcanzan a ver. El Video Soul
-   no pasa por aquí (su duración es propia, 20–25 s) y el editor
-   Personalizado tampoco: sus escenas duran lo que Wicho puso. */
-var CINE_BANDS = {avance:[15000, 20000], redes:[20000, 25000], detalle:[25000, 30000]};
-function cineBandFitList(list){
-  try{
-    if(!list || list.length < 3 || typeof cine === "undefined" || !cine) return list;
-    var band = CINE_BANDS[cine.styleId]; if(!band) return list;
-    if(typeof cineCustom !== "undefined" && cineCustom && cineCustom.on) return list;
-    var total = 0;
-    list.forEach(function(sh){ total += (sh && sh.dur) || cine.dur; });
-    if(total >= band[0] && total <= band[1]) return list;
-    var target = total < band[0] ? band[0] : band[1];
-    var out = list.map(function(sh){ var c = {}; for(var k in sh) c[k] = sh[k]; return c; });
-    var i0 = (out[0] && out[0].intro) ? 1 : 0;
-    var i1 = out.length - 1; if(out[i1] && out[i1].outroLogo) i1--;
-    if(i1 < i0) return list;
-    var body = out.slice(i0, i1 + 1), sum = 0;
-    body.forEach(function(sh){ sum += sh.dur || cine.dur; });
-    var bodyMs = target - (total - sum);
-    if(bodyMs <= 0 || sum <= 0) return list;
-    var f = bodyMs / sum;
-    body.forEach(function(sh){ sh.dur = Math.max(1400, Math.round((sh.dur || cine.dur) * f)); });
-    var s2 = 0; body.forEach(function(sh){ s2 += sh.dur; });
-    var last = body[body.length - 1], nd = last.dur + (bodyMs - s2);
-    if(nd >= 1400) last.dur = nd; /* el residuo del redondeo cae en la última toma del cuerpo: el total es el de la banda */
-    return out;
-  }catch(eBF){ return list; }
-}
-/* Transición que aplica al ENTRAR a la toma k: la piecita de la
-   tira entre la toma k-1 y la k (cine.gaps[k-1]); si ese corte no
-   se ha personalizado, la de «entre tomas» del estilo. */
-function cineGapTr(k){
-  if(k <= 0) return cine.trEntre;
-  var shK = cine.shots && cine.shots[k];
-  if(shK && shK.trBefore) return shK.trBefore; /* la toma trae su corte puesto (el match cut del guion) */
-  var g = (cine.gaps || [])[k - 1];
-  return g || cine.trEntre;
-}
-function cineCurrent(){
-  var home = productGroup.userData.home || {x:0};
-  return {ry:productGroup.rotation.y, rx:productGroup.rotation.x, z:state.userZoom||1, x:productGroup.position.x - home.x};
-}
-function cineShotPoses(shot, cur){
-  var a = {ry:shot.a.ry, rx:shot.a.rx, z:shot.a.z, x:shot.a.x||0, tx:shot.a.tx||0, ty:shot.a.ty||0};
-  a.ry += Math.PI*2*Math.round((cur.ry - a.ry)/(Math.PI*2));
-  var b = {ry:a.ry + (shot.b.ry - shot.a.ry), rx:shot.b.rx, z:shot.b.z, x:shot.b.x||0, tx:shot.b.tx||0, ty:shot.b.ty||0};
-  return {a:a, b:b};
-}
-function cineStatUpdate(){
-  var sh = cine.shots[cine.shot];
-  document.getElementById("cineStat").textContent = "Toma " + (cine.shot+1) + " de " + cine.shots.length +
-    " · " + (sh ? sh.n : "") + (cine.random ? " · orden aleatorio" : "") + (cine.paused ? " · en pausa" : "");
-}
-function syncCinePlayBtn(){
-  document.getElementById("btnCinePlay").textContent = cine.on && !cine.paused ? "❚❚ Pausa" : "▶ Play";
-}
-function startCine(){
-  /* EL CINE ARRANCA CON SU MÚSICA (1.30): la pista ELEGIDA en el
-     selector — si la música estaba apagada, se enciende; si la
-     pista de archivo quedó pausada, se reanuda. Nada de que el
-     modo cine suene otra cosa que la que Wicho puso. */
-  if(typeof music !== "undefined" && music){
-    if(!music.on) musicSet(true);
-    /* (3.19) ARRANQUE DESDE EL INICIO (Wicho, 2026-12-16 23:16):
-       la pista elegida entra DESDE EL SEGUNDO 0 con la primera
-       toma — ya no retoma donde iba sonando. La grabación hace lo
-       mismo: beginExportInner llama a startCine y el render
-       offline (renderMusicOffline) compone la pista desde cero. */
-    if(typeof cineMusicRestart === "function") cineMusicRestart();
-  }
-  /* Una demo de toma/estilo que siga viva se cancela aquí: su
-     temporizador (~3 s) restauraba el cine a mitad de camino y, si
-     la demo nació con el cine apagado, lo DETENÍA — al grabar con
-     una demo pendiente, el video salía con apenas ~3 segundos de
-     presentación y sin su apertura. */
-  if(typeof cineDemoState !== "undefined" && cineDemoState){ clearTimeout(cineDemoState.timer); cineDemoState = null; }
-  setCineGhost(0); setCineFlash(0); setCineLogo(0);
-  /* El cine NUNCA se queda sin arrancar: si armar el guion falla
-     con algún estado raro del producto, entra una lista mínima de
-     respaldo (apertura con logo, giro lento y cierre) en vez de
-     morirse en silencio — esa era la falla de «pico el ojito y no
-     se reproduce nada». */
-  try{ cine.shots = cinePlaylist(); }catch(err){ cine.shots = null; }
-  if(!cine.shots || !cine.shots.length){
-    var frS = 0; try{ frS = designFrontRy(); }catch(e){ }
-    cine.shots = [cineIntroShot(frS),
-      {n:"Presentación · giro lento", _key:"giro", dur:15000, a:{ry:frS - 2.45, rx:0.07, z:0.85, x:0}, b:{ry:frS + 2.45, rx:0.07, z:0.85, x:0}},
-      cineOutroShot(frS)];
-  }
-  /* (3.19) El corrimiento de la pista (cine.musicOffsetMs) quedó
-     en 0 PARA SIEMPRE: la pista arranca desde el segundo 0 y es el
-     GUION el que se acomoda a sus golpes (cineAutofitList), no al
-     revés — antes el previo podía entrar a mitad de la pista. */
-  cine.shot = 0;
-  cine.curTr = cine.trEntre;
-  cineApplyShotFx(cine.shots[0]); /* catálogo y escena: la primera toma ya trae lo suyo puesto */
-  var poses = cineShotPoses(cine.shots[0], cineCurrent());
-  cine.pa = poses.a; cine.pb = poses.b;
-  cine.t0 = performance.now(); cine.startTs = cine.t0; cine.freshStart = true;
-  cine.on = true; cine.paused = false; cine.outro = null;
-  cineSfxPlay("impacto", 0.75); /* la presentación abre con su impacto suave */
-  cineSfxPlay("firma", 0.4); /* 2.45: y con la firma sonora de la casa, el golpe de tambor suave */
-  state.spin = false;
-  document.getElementById("btnSpin").classList.remove("on");
-  var b = document.getElementById("btnCine");
-  b.classList.add("on"); b.lastChild.textContent = " Detener";
-  syncCinePlayBtn();
-  cineStatUpdate();
-  syncLogoOverlay();
-}
-function stopCine(){
-  viewOffX = 0; viewOffY = 0; /* al detener, la mira vuelve al centro de la pieza */
-  /* 1.78: lo que las tomas movieron vuelve a su sitio — la
-     explosión del Generador a su valor, los efectos de escena
-     del Personalizado a los del apartado y las luces a applyFx */
-  if(cine._gdSave !== undefined){ try{ gdExplode = cine._gdSave; }catch(eGdS){} cine._gdSave = undefined; }
-  cine._boxHold = false; cine._loteStep = undefined;
-  if(cineFxSave){ state.fx.vignette = cineFxSave.vignette; state.fx.grain = cineFxSave.grain; state.fx.letterbox = cineFxSave.letterbox; cineFxSave = null; try{ applyFxOverlay(); }catch(eFxS){} }
-  try{ applyFx(); }catch(eFxS2){}
-  setCineGhost(0); setCineLogo(0);
-  if(!cine.on){ setCineFade(0); setCineBlur(0); setCineFlash(0); syncLogoOverlay(); return; }
-  cine.on = false; cine.paused = false;
-  if(typeof applyBoxExplode === "function"){ try{ applyBoxExplode(); }catch(eBx){} } /* si el cine «Desarmado» dejó la caja explotada, regresa al valor de su deslizador */
-  if(cine.catFrom != null){ /* si corrió el CATÁLOGO, la caja vuelve a las decisiones que estaban elegidas */
-    var catBack = cine.catFrom; cine.catFrom = null;
-    if(box3dActive() && catBack && catBack.body){ var cs1 = box3dState(); cs1.body = catBack.body; cs1.closure = catBack.closure; cs1.skin = catBack.skin; box3dStyleSync(cs1); try{ buildProduct(); syncBox3dUI(); }catch(eCatB){} }
-  }
-  var b = document.getElementById("btnCine");
-  b.classList.remove("on"); b.lastChild.textContent = " Modo cinemático";
-  syncCinePlayBtn();
-  syncLogoOverlay();
-  document.getElementById("cineStat").textContent = "Modo cinemático detenido. Elige las tomas y toca Modo cinemático.";
-  if(cine.trSalida!=="ninguna" && !expState){ cine.outro = {t0:performance.now()}; }
-  else { setCineFade(0); setCineBlur(0); setCineFlash(0); frameProduct(); }
-}
-function cineNextShot(ts){
-  cineCaptureGhost(); /* la escena que sale queda de fantasma sobre la que entra */
-  cine.shot = (cine.shot+1) % cine.shots.length;
-  if(cine.shot===0 && !cineDemoState){
-    if(cine.random) cine.shots = cinePlaylist();
-    if(typeof cineMusicRestart === "function") cineMusicRestart(); /* (3.19) al dar la vuelta el video, la pista también vuelve al segundo 0 con la primera toma */
-    /* al dar la vuelta, la ENTRADA del estilo se repite: el video
-       vuelve a abrir como al principio */
-    cine.freshStart = true; cine.startTs = ts || performance.now();
-  }
-  /* Efectos de presentación (solo con la música encendida): SOLO
-     la última toma — la del logo — entra con su sting y la firma.
-     Los demás cortes de cámara van LIMPIOS, sin efecto alguno:
-     el whoosh de transición salió en la 2.58 (Wicho, 2026-12-15
-     20:53: se oía como un chiflido en cada cambio de toma). */
-  if(cine.shots && cine.shots.length > 1){
-    if(cine.shot === cine.shots.length - 1){ cineSfxPlay("logo", 0.85); cineSfxPlay("firma", 0.45); } /* 2.45: la firma también cierra el Cine, con el logo */
-  }
-  cine.curTr = cineGapTr(cine.shot);
-  cineApplyShotFx(cine.shots[cine.shot]); /* catálogo y escena: al entrar la toma, se pone lo suyo */
-  var poses = cineShotPoses(cine.shots[cine.shot], cineCurrent());
-  cine.pa = poses.a; cine.pb = poses.b;
-  if(cine.curTr === "match"){
-    /* MATCH CUT: la toma nueva ARRANCA en el encuadre exacto que
-       llevaba la anterior — el corte empata el movimiento y la
-       mirada no nota el cambio de toma, solo que «sigue» */
-    var hm = productGroup.userData.home || {x:0};
-    cine.pa = {ry:productGroup.rotation.y, rx:productGroup.rotation.x,
-      z:state.userZoom || poses.a.z, x:productGroup.position.x - hm.x,
-      tx:poses.a.tx, ty:poses.a.ty};
-  } else if(cine.curTr === "invisible"){
-    /* CORTE INVISIBLE: la pose viva se guarda y el tick la mezcla
-       con la trayectoria de la toma nueva durante la ventana: la
-       pieza nunca se detiene ni salta — el material o el entorno
-       pueden cambiar a mitad del giro sin que se note el corte */
-    var hi = productGroup.userData.home || {x:0};
-    cine.blend = {ry:productGroup.rotation.y, rx:productGroup.rotation.x,
-      z:state.userZoom || poses.a.z, x:productGroup.position.x - hi.x};
-  }
-  cine.t0 = ts || performance.now();
-  cineStatUpdate();
-}
-document.getElementById("btnCine").addEventListener("click", function(){ cine.on ? stopCine() : startCine(); });
-document.getElementById("btnCineZonas").addEventListener("click", function(){
-  cineZonasOn = !cineZonasOn;
-  this.classList.toggle("on", cineZonasOn);
-  cineStyleSave();
-  if(cine.on){ cine.shots = cinePlaylist(); cine.shot = 0; var ps = cineShotPoses(cine.shots[0], cineCurrent()); cine.pa = ps.a; cine.pb = ps.b; cine.t0 = performance.now(); cineStatUpdate(); }
-  toast(cineZonasOn ? "El cine enfoca cada diseño en su cuadrante del área, de cerca a lejos" : "El cine usa tu lista de tomas elegidas");
-});
-document.getElementById("btnCineRandom").addEventListener("click", function(){
-  cine.random = !cine.random;
-  this.classList.toggle("on", cine.random);
-  cineStyleSave();
-  if(cine.on){ cine.shots = cinePlaylist(); cine.shot = 0; var ps = cineShotPoses(cine.shots[0], cineCurrent()); cine.pa = ps.a; cine.pb = ps.b; cine.t0 = performance.now(); cineStatUpdate(); }
-  toast(cine.random ? "Tomas en orden aleatorio" : "Tomas en orden de lista");
-});
-document.getElementById("rngTrans").addEventListener("input", function(){
-  cine.transDur = this.value/100;
-  document.getElementById("valTrans").textContent = cine.transDur.toFixed(1) + " s";
-  cineStyleSave();
-});
-document.getElementById("btnFxTr").addEventListener("click", function(){ openTrSheet("fx"); });
-/* OJO: aquí NO se llama syncFxTrBtn() — el catálogo TR_ENTRE se
-   define más abajo en el script y llamarla en este punto tronaba
-   la carga («Cannot read properties of undefined»). La etiqueta
-   se sincroniza desde syncStyleUI, que corre ya con todo listo */
-document.querySelectorAll("#cineSpeedSeg button").forEach(function(b){
-  b.addEventListener("click", function(){
-    cine.dur = +b.dataset.cspeed;
-    document.querySelectorAll("#cineSpeedSeg button").forEach(function(x){ x.classList.toggle("sel", x===b); });
-    cineStyleSave();
-  });
-});
-document.getElementById("btnCinePlay").addEventListener("click", function(){
-  if(!cine.on){ startCine(); return; }
-  if(cine.paused){ cine.t0 += performance.now() - cine.pauseTs; cine.paused = false; }
-  else { cine.paused = true; cine.pauseTs = performance.now(); }
-  /* (3.26) LA PAUSA TAMBIÉN AMARRA: video en pausa = pista en
-     pausa; al reanudar, la pista sigue desde donde el video va
-     (la corrección de deriva del tick la deja en su sitio). */
-  if(typeof music !== "undefined" && music && music.fileEl){
-    try{
-      if(cine.paused) music.fileEl.pause();
-      else if(music.on){ var pp = music.fileEl.play(); if(pp && pp.catch) pp.catch(function(){}); }
-    }catch(eMP){}
-  }
-  syncCinePlayBtn(); cineStatUpdate();
-});
-document.getElementById("btnCineNext").addEventListener("click", function(){
-  if(!cine.on){ startCine(); return; }
-  cine.paused = false; syncCinePlayBtn();
-  cineNextShot(performance.now());
-});
-document.getElementById("btnCineGrab").addEventListener("click", function(){
-  var cur = cineCurrent();
-  var pose = {ry:cur.ry, rx:cur.rx, z:cur.z, x:cur.x};
-  cine.custom.push({n:"Toma propia " + (cine.custom.length+1), a:pose, b:pose});
-  if(cine.on){ cine.shots = cinePlaylist(); cineStatUpdate(); }
-  toast("Toma guardada: queda al final de la lista de tomas");
-});
-/* ================= ESTILOS DE VIDEO =================
-   Pantalla única del Cine en 3 pisos: (1) ESTILO, tarjetas cuya
-   receta completa — tomas, transiciones de entrada/corte/salida,
-   luces, ritmo y música sugerida — vive DENTRO de cada estilo y
-   es editable: todo lo que el usuario toca (tira de tomas, luces,
-   ritmo, música) se guarda en el estilo activo vía cineStyleSave()
-   y también viaja en el proyecto (serializeProject). Los FX
-   (viñeta, grano, barras) quedan fuera de los estilos, como estén.
-   (2) LÍNEA DE TOMAS, tira de película con las tomas en orden,
-   piecitas de transición por corte y tapas de entrada/salida.
-   (3) AMBIENTE, el cuadrito con luces, FX y música en mini. */
-var TR_ENTRADA = [{v:"rack",n:"Desenfoque a enfoque"},{v:"fundido",n:"Fundido desde negro"},{v:"destello",n:"Destello de luz"},{v:"ninguna",n:"Sin transición"}];
-var TR_ENTRE = [{v:"match",n:"Match cut · empata el encuadre"},{v:"invisible",n:"Corte invisible"},{v:"disolvencia",n:"Disolvencia cruzada"},{v:"cruzado",n:"Fundido cruzado corto"},{v:"desenfoque",n:"Desenfoque cruzado"},{v:"aclara",n:"Desenfoque que aclara"},{v:"barrido",n:"Barrido lateral"},{v:"whip",n:"Barrido rápido · whip"},{v:"iris",n:"Iris circular"},{v:"giro",n:"Giro suave"},{v:"fundido",n:"Fundido a negro"},{v:"destello",n:"Destello de luz"},{v:"deslizamiento",n:"Deslizar"},{v:"zoom",n:"Zoom"},{v:"zoomMatch",n:"Zoom que empata"},{v:"ninguna",n:"Corte directo"}];
-var TR_SALIDA = [{v:"fundido",n:"Fundido a negro"},{v:"rack",n:"Desenfoque (fuera de foco)"},{v:"destello",n:"Destello de luz"},{v:"ninguna",n:"Sin transición"}];
-var TR_SHORT = {match:"Match", invisible:"Invisible", disolvencia:"Disolv.", cruzado:"Cruzado", desenfoque:"Desenf.", aclara:"Aclara", barrido:"Barrido", whip:"Whip", iris:"Iris", giro:"Giro", fundido:"Fundido", destello:"Destello", deslizamiento:"Deslizar", zoom:"Zoom", zoomMatch:"Zoom", rack:"Desenf.", ninguna:"Sin trans."};
-function trName(list, v){ for(var i = 0; i < list.length; i++) if(list[i].v === v) return list[i].n; return v; }
-function cloneStyle(o){ return JSON.parse(JSON.stringify(o)); }
-/* Los estilos se ordenan por DURACIÓN, como pidió Wicho: los
-   cuatro principales son LENTO, MEDIO, RÁPIDO y PERSONALIZADO
-   (su receta propia: al elegirlo adopta lo que traes puesto y
-   ahí se queda lo que edites). Abajo quedan los especiales de
-   siempre, en tarjetas más chicas. Los campos
-   extras/maxDet/giroDur/cierreHeroe son la receta de duración
-   que cineZoneShots respeta al armar el guion por zonas.
-   3.13 — LA LEY DE DURACIONES (Wicho, 2026-12-16): Rápido
-   15–20 s · Medio 20–25 s · Lento 25–30 s, o lo que dure
-   mostrar las partes y acabados del producto. Las recetas de
-   abajo ponen el producto típico (un diseño puesto) dentro de
-   su banda y cineBandFitList garantiza la banda en cualquier
-   producto, acomodando también las tomas obligadas: la
-   EXPLOSIÓN de todas las cajas y la toma CENTRADA EN EL DISEÑO
-   cuando hay logo/imágenes en un área de impresión. El Video
-   Soul conserva su duración propia (20–25 s) y no se toca. */
-/* 1.78 — GUION DE VIDEO APROBADO (Wicho, 2026-12-14): SOLO 3
-   estilos. El estilo manda ÚNICAMENTE ritmo y duración; la toma
-   es propia de cada producto (cineProductCenter) y la escena
-   (luces, fondo, ambiente) vive en su propio estado (cineScene),
-   nunca en la receta. Eliminados por vicio: Héroe, Giro 360,
-   Loop para redes, Comparativo de acabados, Antes/después y el
-   viejo «Personalizado» (el Personalizado ahora es un EDITOR de
-   escenas, no un estilo: ver cineCustom más abajo). */
-var CINE_STYLE_FACTORY = [
-  {id:"detalle", n:"Lento · Detalle completo", desc:"El video completo: abre con el logo de Artesano sobre negro, enfoca cada estampado de cerca a lejos, entra al plano general por match cut, pasa por la toma propia del producto y cierra desenfocando a negro con el logo. Para presentar en persona o mandar a un jefe.", dur:2400, zonas:true, random:false, orden:"detalle", extras:true, maxDet:0, giroDur:5200, cierreHeroe:true, main:true,
-   introDur:3400, outroDur:3000, centerF:0.82, fixedF:0.35, /* 3.13: Lento recalibrado a su banda de la ley (25–30 s): la secuencia completa sigue entera — detalles, recorrido, giro, toma propia, explosión y diseño en las cajas — con cada toma en su medida de banda, no a 7.5 s por toma */
-   sel:["macro","zoomin","acercamiento","macroRack","frontal","orbita34","orbita360"],
-   trEntrada:"rack", trEntre:"disolvencia", trSalida:"fundido", transDur:1.0, gaps:[], disabled:[]},
-  {id:"redes", n:"Medio · Para redes", desc:"El mismo orden, en versión de bolsillo: ritmo ágil, para WhatsApp e Instagram (≈20–25 s).", dur:2800, zonas:true, random:false, orden:"detalle", extras:false, maxDet:2, giroDur:4800, cierreHeroe:true, main:true,
-   introDur:2600, outroDur:2300, centerF:0.62, fixedF:0.28, /* 3.13: Medio recalibrado a su banda de la ley (20–25 s): sin recorrido ni tres cuartos (extras:false), la toma propia y las fijas (explosión, apertura) en su medida de banda — antes los productos sin zonas caían a 13–19 s y las cajas se iban a 34 s */
-   sel:["macro","zoomin","frontal","orbita34","orbita360"],
-   trEntrada:"rack", trEntre:"disolvencia", trSalida:"fundido", transDur:0.6, gaps:[], disabled:[]},
-  {id:"avance", n:"Rápido · Avance", desc:"El avance rápido para el cliente: el detalle del diseño principal, un giro corto y el logo (≈15–20 s).", dur:2400, zonas:true, random:false, orden:"detalle", extras:false, maxDet:1, giroDur:4200, cierreHeroe:false, main:true,
-   introDur:2200, outroDur:1900, centerF:0.66, fixedF:0.30, /* 3.13: Rápido recalibrado a su banda de la ley (15–20 s): logo breve, sin recorrido ni héroe de cierre, giro corto y la toma propia íntegra pero ágil — antes el total caía a 7–14 s en la mayoría de los productos */
-   sel:["macro","orbita360"],
-   trEntrada:"destello", trEntre:"disolvencia", trSalida:"fundido", transDur:0.45, gaps:[], disabled:[]},
-  /* (3.01) VIDEO SOUL — el modo de TALLER ZAGALU (Wicho, 2026-12-16):
-     la intro y el fin son los de la casa (logo de Artesano con su
-     enfoque al abrir; alejamiento, desenfoque a negro y logo al
-     cerrar — el marco común de cinePlaylistRaw y el cierre héroe);
-     el CENTRO es el lenguaje de Zagalu: la pieza sola como
-     protagonista, ROTACIÓN LENTA alrededor con ZOOMS suaves y
-     progresivos y MACROS del detalle (el diseño, la textura, el
-     grabado/relieve según el producto), luz suave, sin manos, sin
-     texto, sin interfaz — un paso/detalle por toma, sin relleno.
-     DURACIÓN: la banda de Medio de la casa, 20–25 s — la medida
-     del formato de Zagalu (su reel del ajolote dura 21 s): intro
-     de la casa + órbita lenta (giroDur) + 3–4 macros (maxDet:4 a
-     dur 2600) + cierre de la casa. Su guion vive en cineZoneShots
-     (orden:"soul"); sin zonas con diseño, su lista manual (sel)
-     corre entre el mismo marco. Convive con la toma propia de
-     cada producto como un modo más del selector de estilo. */
-  {id:"soul", n:"Video Soul", desc:"El modo de Taller Zagalu: intro y cierre de la casa y, al centro, la pieza sola en rotación lenta con zooms suaves y macros del detalle — sin manos, sin texto (≈20–25 s).", dur:2600, zonas:true, random:false, orden:"soul", extras:false, maxDet:4, giroDur:7000, cierreHeroe:true, main:true,
-   introDur:2400, outroDur:2200, centerF:0, fixedF:0.52,
-   sel:["orbita34","macro","rasante","frontal"],
-   trEntrada:"rack", trEntre:"disolvencia", trSalida:"fundido", transDur:0.8, gaps:[], disabled:[]}
-];
-/* Estilos retirados en la 1.78: un proyecto viejo que los traiga
-   guardados NO los resucita (filtro en la restauración). */
-var CINE_REMOVED_STYLE_IDS = {heroe:1, giro360:1, loop:1, comparativo:1, antesdespues:1, personal:1};
-/* La transición de piezas/materiales de cada estilo (la del
-   Carrusel y la Exhibición): Lento e invisible para que nada se
-   note, Avance con match cut, Loop con whip… */
-var CINE_FXTR = {detalle:"invisible", redes:"deslizamiento", avance:"match", soul:"invisible"};
-CINE_STYLE_FACTORY.forEach(function(st){ if(!st.fxTr) st.fxTr = CINE_FXTR[st.id] || "deslizamiento"; });
-/* Iconos y etiquetas cortas de las TRANSICIONES (1.74): la hoja
-   de transiciones pinta cuadritos; la etiqueta es el nombre sin
-   su coletilla tras el «·» */
-var TR_ICONS = {
-  rack:"<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m21 21-4.3-4.3\"/><path d=\"M8 11h6M11 8v6\"/>",
-  fundido:"<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\" fill=\"currentColor\" stroke=\"none\"/>",
-  destello:"<path d=\"M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1\"/><circle cx=\"12\" cy=\"12\" r=\"2.6\"/>",
-  ninguna:"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M5.5 5.5l13 13\"/>",
-  match:"<rect x=\"3\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/><rect x=\"9\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/>",
-  invisible:"<path d=\"M2 12s3.5-6 10-6c2 0 3.7.6 5.2 1.5M22 12s-3.5 6-10 6c-2 0-3.7-.6-5.2-1.5\"/><path d=\"m4 4 16 16\"/>",
-  disolvencia:"<rect x=\"3\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/><rect x=\"9\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" fill=\"currentColor\" fill-opacity=\".3\"/>",
-  cruzado:"<path d=\"M4 5l16 14M20 5 4 19\"/>",
-  desenfoque:"<circle cx=\"8\" cy=\"12\" r=\"4.5\"/><circle cx=\"16\" cy=\"12\" r=\"4.5\"/>",
-  aclara:"<circle cx=\"12\" cy=\"12\" r=\"5\"/><path d=\"M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5\"/>",
-  barrido:"<path d=\"M3 12h15\"/><path d=\"m13 5 7 7-7 7\"/>",
-  whip:"<path d=\"M2 8h13M2 12h17M2 16h13\"/><path d=\"m17 5 5 7-5 7\"/>",
-  iris:"<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/>",
-  giro:"<path d=\"M20 12a8 8 0 1 1-2.3-5.6\"/><path d=\"M20 3v4h-4\"/>",
-  deslizamiento:"<rect x=\"2.5\" y=\"6\" width=\"13\" height=\"12\" rx=\"2\"/><path d=\"M19 9v9a1.5 1.5 0 0 1-1.5 1.5H9\"/>",
-  zoom:"<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m21 21-4.3-4.3M11 8v6M8 11h6\"/>",
-  zoomMatch:"<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m21 21-4.3-4.3\"/><circle cx=\"11\" cy=\"11\" r=\"2.5\"/>",
-  corte:"<circle cx=\"6\" cy=\"7\" r=\"2.6\"/><circle cx=\"6\" cy=\"17\" r=\"2.6\"/><path d=\"M8.3 9.2 20 19M8.3 14.8 20 5\"/>"
-};
-function trShort(n){ return (n || "").split("·")[0].trim(); }
-var cineStyles = cloneStyle(CINE_STYLE_FACTORY);
-var cineDisabledKeys = [];
-cine.styleId = "avance"; /* el estilo PREDETERMINADO al arrancar es «Rápido · Avance» (Wicho, 2026-12-12): abre activo en la galería y en la Previsualización; Lento, Medio y Personalizado siguen elegibles */
-function cineStyleById(id){ for(var i = 0; i < cineStyles.length; i++) if(cineStyles[i].id === id) return cineStyles[i]; return null; }
-function cineFactoryById(id){ for(var i = 0; i < CINE_STYLE_FACTORY.length; i++) if(CINE_STYLE_FACTORY[i].id === id) return CINE_STYLE_FACTORY[i]; return null; }
-function cineStyleEdited(st){ var f = cineFactoryById(st.id); return !!f && JSON.stringify(st) !== JSON.stringify(f); }
-/* Todo lo vivo (cine + luces + música) se vuelca en un estilo:
-   así, editar en cualquier apartado edita LA RECETA de ese
-   estilo. Lo usa el guardado normal (sobre el estilo activo) y la
-   adopción de «Personalizado» (sobre ese estilo, al elegirlo). */
-function writeLiveToStyle(st){
-  if(!st) return;
-  st.dur = cine.dur; st.zonas = !!cineZonasOn; st.random = !!cine.random; st.orden = cine.orden || "guion";
-  st.extras = cine.extras !== false; st.maxDet = cine.maxDet || 0; st.giroDur = cine.giroDur || 0; st.cierreHeroe = cine.cierreHeroe !== false;
-  if(cine.introDur != null) st.introDur = cine.introDur; /* 1.88: la receta de duración incluye logo de apertura/cierre y factores de la toma propia */
-  if(cine.outroDur != null) st.outroDur = cine.outroDur;
-  if(cine.centerF != null) st.centerF = cine.centerF;
-  if(cine.fixedF != null) st.fixedF = cine.fixedF;
-  st.sel = cine.sel.slice();
-  st.trEntrada = cine.trEntrada; st.trEntre = cine.trEntre; st.trSalida = cine.trSalida;
-  st.fxTr = cine.fxTr || "deslizamiento";
-  st.transDur = cine.transDur; st.gaps = (cine.gaps || []).slice();
-  st.disabled = cineDisabledKeys.slice();
-  if(typeof music !== "undefined" && music) st.music = music.track;
-  /* 1.78: las LUCES ya no se guardan en el estilo — viven en la
-     ESCENA (cineScene), que es una decisión aparte del ritmo. */
-}
-function cineStyleSave(){
-  writeLiveToStyle(cineStyleById(cine.styleId));
-  renderStyleCards();
-}
-function syncStyleUI(){
-  var st = cineStyleById(cine.styleId); if(!st) return;
-  document.querySelectorAll("#cineSpeedSeg button").forEach(function(x){ x.classList.toggle("sel", +x.dataset.cspeed === cine.dur); });
-  var bz = document.getElementById("btnCineZonas"); if(bz) bz.classList.toggle("on", !!cineZonasOn);
-  var br = document.getElementById("btnCineRandom"); if(br) br.classList.toggle("on", !!cine.random);
-  var rt = document.getElementById("rngTrans"); if(rt){ rt.value = Math.round(cine.transDur*100); document.getElementById("valTrans").textContent = cine.transDur.toFixed(1) + " s"; }
-  syncFxTrBtn();
-  var sa = document.getElementById("accSumAmb"); if(sa) sa.textContent = st.n;
-  var sl = document.getElementById("accSumLuz"); if(sl) sl.textContent = st.n;
-  var ln = document.getElementById("luzStyleNote"); if(ln) ln.style.display = "none"; /* la nota que explicaba que las luces son del estilo ya no se pinta (fuera textos explicativos, Wicho 2026-12-12); las luces SÍ se siguen guardando en el estilo activo */
+uera textos explicativos, Wicho 2026-12-12); las luces SÍ se siguen guardando en el estilo activo */
   renderStyleCards();
 }
 function applyCineStyle(id, silent){
@@ -2652,7 +2194,7 @@ function gSingleMode(x, y){
      mueve a ÉL dentro de la esfera; fuera de él, gira la pieza */
   if(activeTab==="diseno" && typeof esfEditActive === "function" && esfEditActive() && esfOverlayMeshRef && pointerHitsMesh(esfOverlayMeshRef, x, y)) return "design";
   if(activeTab==="diseno" && typeof winDragHit === "function" && winDragHit(x, y)) return "windrag"; /* (2.0 · VENTANA) con el apartado Ventana abierto, arrastrar sobre una cara con ventana mueve LA VENTANA en su cara — va antes del diseño del Generador: la ventana manda mientras su apartado está abierto; cerrado el apartado, el gesto es el de siempre */
-  if(activeTab==="diseno" && state.product==="llavero3d" && typeof llvDragHit === "function" && llvDragHit(x, y)) return "llvdrag"; /* (2.41 · LLAVERO) un arrastre que nace sobre la oreja o sobre las letras las MUEVE a ellas (el patrón de la Ventana); sobre la base, gira como siempre */
+  if(activeTab==="diseno" && (state.product==="llavero3d" || state.product==="llaveros" || state.product==="clicker") && typeof llvDragHit === "function" && llvDragHit(x, y)) return "llvdrag"; /* (2.41 · LLAVERO) un arrastre que nace sobre la oreja o sobre las letras las MUEVE a ellas (el patrón de la Ventana); sobre la base, gira como siempre · (2.47) también en la madre Llaveros: su oreja y su nombre se mueven igual */
   if(activeTab==="diseno" && typeof gdDragHit === "function" && gdDragHit(x, y)) return "gddesign"; /* (1.93) el diseño del GENERADOR: arrastrar sobre él lo mueve en su zona, como en los demás productos — va ANTES del diseño de la placa, que en este producto es la plantilla plana, no el logo de la caja */
   if(activeTab==="diseno" && designMesh && !pieceIsDesign() && pointerHitsDesign({clientX:x, clientY:y})) return "design";
   return "rotate";
@@ -7122,6 +6664,8 @@ function projInit(){
    panel (backToTiles). Nada de vistas separadas que corten el
    recorrido. */
 var TILE_ICONS = {
+  /* (2.47) «NOMBRE» de la madre Llaveros: las dos aes del generador de nombres, en el trazo de línea de las llaves viejas de este mapa */
+  'llvn-aa':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 9.5 5l5.5 13M6.2 13.5h6.6M15.5 18.2c2.8 0 4.5-1.3 4.5-3.4 0-2-1.6-3-4.4-2.6.3-1.9 1.6-3 3.4-3 1.5 0 2.6.8 3 2.2"/></svg>',
   shirt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0Z"/></svg>',
   palette:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.4" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="7.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.6" cy="10" r="1.2" fill="currentColor" stroke="none"/><path d="M12 21a2.6 2.6 0 0 1 0-5.2h2.2A4.8 4.8 0 0 0 19 11c0-3.9-3.1-7-7-7"/></svg>',
   center:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>',
@@ -7528,7 +7072,15 @@ var PRODUCT_PANELS = {
      ninguna de sus salidas: su puerta del logo, su base y sus
      piezas viven en SUS apartados («Logo» y «Base» en Diseño,
      «Piezas» en Acabado) y su Restablecer es el de cada paso. */
-  llavero3d:    ["Logo", "Base", "Piezas", "Restablecer"]
+  llavero3d:    ["Logo", "Base", "Piezas", "Restablecer"],
+  /* (2.47) LLAVEROS (la madre de nombres): la MISMA maquinaria
+     del Llavero 3D con su apartado propio de generador («Nombre»:
+     el nombre, las tipografías y los controles de letra) y los
+     apartados compartidos «Base» y «Piezas» */
+  llaveros:     ["Nombre", "Base", "Piezas", "Restablecer"],
+  /* (2.48) CLICKER: la misma maquinaria del Llavero con su
+     puerta de diseño («Logo»), su «Clicker», su base y sus piezas */
+  clicker:      ["Logo", "Clicker", "Base", "Piezas", "Restablecer"]
 };
 /* Secciones especiales: su visibilidad es una CONDICIÓN con
    nombre, no una lista — el intérprete la resuelve en PANEL_COND */
@@ -11982,7 +11534,7 @@ function pCompute(qty, labor, margen){
   if(!INV) invLoad();
   pLabor = labor;
   var parts = [];
-  if(state.product === "llavero3d"){ var plv = (typeof llvPartidas === "function") ? llvPartidas() : null; if(plv) plv.forEach(function(pp){ parts.push(pp); }); } /* (2.38) el Llavero 3D cotiza por pieza real (base y relieve) con el motor de Piezas 3D: ver llvPartidas */
+  if(state.product === "llavero3d" || state.product === "llaveros" || state.product === "clicker"){ var plv = (typeof llvPartidas === "function") ? llvPartidas() : null; if(plv) plv.forEach(function(pp){ parts.push(pp); }); } /* (2.48) el Clicker cotiza por la misma maquinaria llv */ /* (2.38) el Llavero 3D cotiza por pieza real (base y relieve) con el motor de Piezas 3D: ver llvPartidas · (2.47) la madre Llaveros cotiza por la MISMA maquinaria, con la argolla como insumo incluida */
   else if(state.product === "print3d"){ var p3 = partida3D(); if(p3) parts.push(p3); var pcj = partidaCaja3D(); if(pcj) pcj.forEach(function(pp){ parts.push(pp); }); }
   else {
     var bl = partidaBlanco(); if(bl) parts.push(bl);
@@ -17098,7 +16650,7 @@ function twOrdenArchivos(pkgPre){
      su pausa declarada en la descripción. Salen de la MISMA
      geometría que la escena y la cotización miden (llvStlFiles). */
   try{
-    if(state.product === "llavero3d" && typeof llvStlFiles === "function"){
+    if((state.product === "llavero3d" || state.product === "llaveros" || state.product === "clicker") && typeof llvStlFiles === "function"){ /* (2.48) el Clicker lista sus STL por la misma fuente */
       llvStlFiles().forEach(function(f){ files.push(f); });
     }
   }catch(e){}
@@ -27322,21 +26874,37 @@ function llvFactory(){
     groups: null,                  /* los grupos de color del trazo, ya en mm: [{rgb, shapes:[{outer, holes}], area}] */
     baseGroup: -1,                 /* el grupo de la base (el de mayor área): su color nace en la base */
     block: "",                     /* la línea de bloqueo cuando no hay pieza posible */
-    base: "silueta",               /* silueta | redonda | rectangular */
+    base: "silueta",               /* (2.47) el juego cerrado de CUATRO: silueta (placa sólida con margen) | propia (el diseño ya es la base) | redonda | rectangular */
     widthMm: 50, baseThk: 3, reliefH: 1.2, holeD: 4.5, gap: 0.2,
     mode: "incrustacion",          /* incrustacion | capa */
     filBase: {type: "pla-mate", varName: "Rojo", c: "#c22f22"},
     filRel:  {type: "pla-mate", varName: "Crema", c: "#f0e6cf"},
     reliefFils: {},                /* (2.41) el filamento declarado de CADA color del relieve (gi → {type, varName, c}): un trazo de varios colores lado a lado declara cada color con su filamento, como el SNACK declara los suyos */
     modeNote: "",                  /* (2.41) la línea que declara un modo imposible (cambio por capa con dos colores lado a lado) */
+    baseNote: "",                  /* (2.45) la línea que declara el color de contraste de la base cuando su color de nacimiento se perdería contra un color del relieve */
     tabC: null,                    /* (2.41) el centro de la oreja en mm cuando Wicho la movió; null = su lugar de nacimiento (arriba) */
     reliefOff: {x: 0, y: 0},       /* (2.41) el desplazamiento del bloque de letras en mm sobre la cara frontal */
+    isName: false,                 /* (2.46) la pieza nació de la puerta «Nombre»: el nombre ES el trazo */
+    nameText: "",                  /* (2.46) el nombre vigente, tal como se escribió */
+    nameOpen: false,               /* (2.46) el panel del nombre desplegado en la puerta */
+    nameOuters: 0,                 /* (2.46) cuántas piezas sueltas deja el contorno unido del nombre (1 = una sola pieza) */
+    madre: "logo",                 /* (2.47) QUÉ MADRE sirve este estado compartido: "logo" (el Llavero 3D) o "nombre" (la madre Llaveros del apartado compartido) — la maquinaria es la misma, cambia la puerta de entrada y las bases que se enseñan */
+    nameFont: "chewy",             /* (2.47) la tipografía elegida en la madre Llaveros (llave de LLVN_FONTS) */
+    nameSpace: 0,                  /* (2.47) espaciado EXTRA entre letras, en mm de la pieza (negativo = más pegadas) */
+    nameBold: 0,                   /* (2.47) «letra más gordita»: el trazo se engorda estos mm (por décimas) al componer */
+    nameMissing: "",               /* (2.47) los caracteres del nombre que la tipografía elegida NO trae: se declaran en una línea, jamás se quitan en silencio */
+    nameStrokeU: 0,                /* (2.47) el grosor de trazo estimado de la tipografía, en unidades del trazo compuesto (para la declaración contra la boquilla 0,4) */
+    bordeW: 2,                     /* (2.47) el ancho del Borde conector de la madre Llaveros, en mm */
     dragMsg: "",                   /* (2.41) la línea que declara un regreso de la oreja o de las letras a su último lugar válido */
     geo: null                      /* la geometría vigente en mm: {base:[geo], tab:geo|null, relief:[geo], lay:{...}} */
   };
 }
 var llv = llvFactory();
 var llvLoadSeq = 0; /* (2.41) token de carga: solo la última puerta que se abrió (prediseño · SNACK · archivo) manda en el trazo */
+/* (2.47) ¿la maquinaria del llavero está en pantalla? — en el
+   Llavero 3D (madre de logos) o en Llaveros (madre de nombres):
+   las dos comparten escena, Piezas, cotización y Taller */
+function llvOn(){ return state.product === "llavero3d" || state.product === "llaveros" || state.product === "clicker"; } /* (2.48) el Clicker corre sobre la misma maquinaria: es la tercera madre de «Llaveros 3D» */
 function llvE(id){ return document.getElementById(id); }
 function llvFmt(v){ return String(Math.round(v * 10) / 10).replace(".", ","); }
 function llvFilDef(which){
@@ -27366,8 +26934,9 @@ function llvEnter(){
   llvSyncUI();
 }
 function llvResetDiseno(){
-  var keepBase = llv.filBase, keepRel = llv.filRel, keepMode = llv.mode;
+  var keepBase = llv.filBase, keepRel = llv.filRel, keepMode = llv.mode, keepMadre = llv.madre;
   llv = llvFactory();
+  llv.madre = keepMadre; /* (2.48) el Restablecer no cambia de madre: el Clicker sigue siendo Clicker */
   llv.filBase = keepBase; llv.filRel = keepRel; llv.mode = keepMode; /* el Restablecer de Diseño no toca lo declarado en Acabado */
   if(typeof ensureParamLibs === "function") ensureParamLibs();
   llvLoadDefault(); /* (2.41) su prediseño es su isotipo: restablecer lo vuelve a poner */
@@ -27380,7 +26949,9 @@ function llvResetDiseno(){
    50 · 3 · 1.2 · Ø 4.5) y su prediseño es el isotipo del kit
    sobre base Círculo, como al entrar al producto (llvEnter). */
 function llvResetProducto(){
+  var keepMadreP = llv.madre;
   llv = llvFactory();
+  llv.madre = keepMadreP; /* (2.48) ídem: la fábrica es la de SU madre */
   if(typeof ensureParamLibs === "function") ensureParamLibs();
   llvLoadDefault();
   llvSyncUI();
@@ -27389,7 +26960,7 @@ function llvResetAcabado(){
   llv.mode = "incrustacion";
   llvAutoColors();
   llvSyncUI();
-  if(state.product === "llavero3d") buildProduct();
+  if(llvOn()) buildProduct();
 }
 
 /* ---------- el trazo: muestreo de nodos a polígonos ---------- */
@@ -27538,6 +27109,123 @@ function llvPolyBbox(pts){
   pts.forEach(function(p){ if(p[0] < x0) x0 = p[0]; if(p[1] < y0) y0 = p[1]; if(p[0] > x1) x1 = p[0]; if(p[1] > y1) y1 = p[1]; });
   return [x0, y0, x1, y1];
 }
+/* (2.47) LA PLACA DE LA SILUETA: una sola pieza SÓLIDA cuyo
+   contorno es la silueta entera del diseño con un margen
+   uniforme alrededor — unión Clipper de TODOS los contornos
+   exteriores del diseño, dilatada por el margen, como el
+   respaldo de un sticker. Si dos piezas quedan tan lejos que
+   el margen no las une, un PUENTE de material las cose (el
+   recurso de las letras paramétricas de la casa) para que la
+   placa nazca SIEMPRE en una pieza. Los huecos del diseño NO
+   calan la placa: es un respaldo sólido y el relieve va encima;
+   por eso del resultado solo mandan los contornos exteriores
+   (profundidad par por contención). Sin el motor de contornos
+   (Clipper aún cargando) no hay placa: devuelve null y el
+   acomodo lo declara y se rehace al llegar — nunca se finge
+   el margen que no se pudo calcular. */
+/* (2.47) el CONTORNO de la silueta entera con su margen, como
+   lista de lazos exteriores ya cosidos en UNA pieza (la unión +
+   dilatación + puentes de llvPlateShapes, compartida): la placa
+   de la Silueta lo rellena y el Borde conector de la madre
+   Llaveros lo usa como su borde exterior */
+function llvOutlineLoops(shapes, margin){
+  if(!shapes || !shapes.length || typeof clpUnionPts !== "function" || typeof clpOffsetPts !== "function") return null;
+  var outers = [];
+  shapes.forEach(function(sh){ if(sh.outer && sh.outer.length > 2) outers.push(sh.outer); });
+  if(!outers.length) return null;
+  var uni = clpUnionPts(outers, null, 1000);
+  if(!uni || !uni.length) return null;
+  var off = clpOffsetPts(uni, margin, 1000);
+  if(!off || !off.length) return null;
+  function outersOnly(list){
+    var res = [];
+    list.forEach(function(L){
+      if(L.length < 3 || Math.abs(llvPolyArea(L)) < 1) return;
+      var depth = 0;
+      list.forEach(function(Q){ if(Q !== L && llvPtInPoly(L[0][0], L[0][1], Q)) depth++; });
+      if(depth % 2 === 0) res.push(L);
+    });
+    return res;
+  }
+  var tops = outersOnly(off);
+  if(!tops.length) return null;
+  var guard = 0;
+  while(tops.length > 1 && guard++ < 8){
+    var bd2 = 1e18, pa = null, pb = null;
+    for(var i = 0; i < tops.length; i++) for(var j = i + 1; j < tops.length; j++){
+      tops[i].forEach(function(p){ tops[j].forEach(function(q){
+        var d = (p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]);
+        if(d < bd2){ bd2 = d; pa = p; pb = q; }
+      });});
+    }
+    if(!pa || !pb) break;
+    var cap = null;
+    try{ cap = clpOffsetPts([pa, pb], Math.max(1.1, margin * 0.7), 1000, true); }catch(e){ cap = null; }
+    if(!cap || !cap.length) break;
+    var merged = clpUnionPts(tops.concat(cap), null, 1000);
+    if(!merged || !merged.length) break;
+    var nt = outersOnly(merged);
+    if(!nt.length) break;
+    var reduced = nt.length < tops.length;
+    tops = nt;
+    if(!reduced) break; /* el puente no unió: se declara con la placa en piezas antes que fingir la unión */
+  }
+  return tops;
+}
+function llvPlateShapes(shapes, margin){
+  var tops = llvOutlineLoops(shapes, margin);
+  if(!tops || !tops.length) return null;
+  return tops.map(function(L){ return {outer: L, holes: []}; });
+}
+/* los lazos planos (contornos y huecos mezclados) a formas
+   {outer, holes} por contención — la misma clasificación que
+   lee el trazo del logo y el nombre compuesto */
+function llvShapesFromLoops(loops){
+  loops = (loops || []).filter(function(L){ return L.length > 2 && Math.abs(llvPolyArea(L)) > 0.5; });
+  if(!loops.length) return null;
+  var depths = loops.map(function(L){
+    var d = 0;
+    loops.forEach(function(Q){ if(Q !== L && llvPtInPoly(L[0][0], L[0][1], Q)) d++; });
+    return d;
+  });
+  var shapes = [];
+  loops.forEach(function(L, i){
+    if(depths[i] % 2) return;
+    var sh = {outer: L, holes: [], area: Math.abs(llvPolyArea(L))};
+    loops.forEach(function(Q, j){
+      if(depths[j] === depths[i] + 1 && llvPtInPoly(Q[0][0], Q[0][1], L)){ sh.holes.push(Q); sh.area -= Math.abs(llvPolyArea(Q)); }
+    });
+    shapes.push(sh);
+  });
+  return shapes.length ? shapes : null;
+}
+/* (2.47) EL BORDE CONECTOR de la madre Llaveros: un borde que
+   sigue la silueta entera del nombre y une las letras SIN placa
+   completa — la banda entre el contorno dilatado por su ancho
+   y el contorno encogido 1 mm BAJO las letras (ese milímetro
+   interior es el asiento real donde las letras se apoyan y se
+   pegan al borde: sin él, letra y borde solo se tocarían en una
+   línea). La oreja nace integrada a la banda, como en la placa.
+   Sin el motor de contornos no hay borde: devuelve null y el
+   acomodo cae a la placa declarándolo — nunca se finge. */
+function llvBandShapes(shapes, w){
+  if(typeof clpUnionPts !== "function" || typeof clpOffsetPts !== "function" || typeof clpOpPts !== "function" || typeof ClipperLib === "undefined") return null;
+  var outers = [];
+  shapes.forEach(function(sh){ if(sh.outer && sh.outer.length > 2) outers.push(sh.outer); });
+  if(!outers.length) return null;
+  var outer = llvOutlineLoops(shapes, w);
+  if(!outer || !outer.length) return null;
+  var uni = clpUnionPts(outers, null, 1000);
+  if(!uni || !uni.length) return null;
+  var inner = clpOffsetPts(uni, -1.0, 1000);
+  var loops = outer;
+  if(inner && inner.length){
+    var diff = null;
+    try{ diff = clpOpPts(outer, inner, ClipperLib.ClipType.ctDifference, 1000); }catch(e){ diff = null; }
+    if(diff && diff.length) loops = diff;
+  }
+  return llvShapesFromLoops(loops);
+}
 /* ---------- el acomodo: del trazo a la pieza en mm ----------
    UNA sola fuente para escena, cotización y STL: las formas de la
    base y del relieve en mm (y hacia arriba, centrado en el origen),
@@ -27555,7 +27243,11 @@ function llvLayout(){
   var artW = Math.max(1, bb[2] - bb[0]), artH = Math.max(1, bb[3] - bb[1]);
   var cx = (bb[0] + bb[2]) / 2, cy = (bb[1] + bb[3]) / 2;
   var M = 6; /* el margen de la marca dentro de las bases con forma */
-  var targetW = llv.base === "silueta" ? llv.widthMm : Math.max(12, llv.widthMm - 2 * M);
+  var SILM = 2.5; /* (2.47) el margen uniforme de la PLACA de la Silueta: el respaldo envuelve el diseño entero con ese borde, como el contorno de un sticker */
+  var targetW = llv.base === "silueta" ? Math.max(12, llv.widthMm - 2 * SILM) /* la placa ENTERA (diseño + margen) mide el ancho declarado */
+    : llv.base === "borde" ? Math.max(12, llv.widthMm - 2 * (llv.bordeW || 2)) /* (2.47) el nombre + su borde conector a cada lado miden el ancho declarado */
+    : llv.base === "propia" ? llv.widthMm /* el diseño ES la base: su trazo manda el ancho, como la Silueta hasta la 2.46 */
+    : Math.max(12, llv.widthMm - 2 * M);
   var k = targetW / artW;
   function tx(pts){ return pts.map(function(p){ return [(p[0] - cx) * k, (cy - p[1]) * k]; }); }
   function txShape(sh){ return {outer: tx(sh.outer), holes: sh.holes.map(tx)}; }
@@ -27563,17 +27255,90 @@ function llvLayout(){
   var bi = 0;
   llv.groups.forEach(function(g, i){ if(g.area > llv.groups[bi].area) bi = i; });
   llv.baseGroup = bi;
+  /* (2.47) ¿el diseño YA trae su base? — el grupo mayor lo
+     contiene TODO (cada otro grupo vive dentro de una de sus
+     formas) o es el único grupo y de una sola pieza: entonces
+     la «Base propia» le queda natural y la línea de la Silueta
+     lo sugiere. La prueba es por contención de centroides en el
+     espacio del trazo, la misma que clasifica los huecos. */
+  var propiaReady = (function(){
+    var bgS = llv.groups[bi].shapes;
+    if(llv.groups.length === 1) return bgS.length === 1;
+    var ok = true;
+    llv.groups.forEach(function(g, gi){
+      if(gi === bi || !ok) return;
+      g.shapes.forEach(function(sh){
+        if(!ok) return;
+        var cxo = 0, cyo = 0;
+        sh.outer.forEach(function(p){ cxo += p[0]; cyo += p[1]; });
+        cxo /= sh.outer.length; cyo /= sh.outer.length;
+        var inside = false;
+        bgS.forEach(function(bs){ if(llvPtInPoly(cxo, cyo, bs.outer)) inside = true; });
+        if(!inside) ok = false;
+      });
+    });
+    return ok;
+  })();
   var wMm = artW * k, hMm = artH * k;
   var baseShapes = [], reliefGroups = [], baseW = wMm, baseH = hMm;
   function grpShapes(gi){ return llv.groups[gi].shapes.map(txShape); }
-  if(llv.base === "silueta"){
-    /* (2.41 · CADA COLOR SU PIEZA, como el SNACK declara los suyos)
-       la base ES el grupo de mayor área (la mancha del SNACK; las
-       piezas de un color del isotipo) y CADA otro grupo de color es
-       su propio relieve con su color: nada de fundir los colores
-       del trazo en un solo tono reinterpretado */
+  if(llv.base === "propia"){
+    /* (2.47 · BASE PROPIA) el diseño YA trae su base definida (el
+       SNACK: su forma roja es la base y las letras caen encima):
+       el grupo sólido mayor ES la base, CADA otro grupo de color
+       es su propio relieve con su color y la app solo pone la
+       oreja y el agujero — no crea placa alguna. Es la ruta que
+       la Silueta usaba hasta la 2.46, conservada tal cual. */
     baseShapes = grpShapes(bi);
     llv.groups.forEach(function(g, gi){ if(gi !== bi) reliefGroups.push({gi: gi, rgb: g.rgb, shapes: grpShapes(gi)}); });
+  } else if(llv.base === "silueta"){
+    /* (2.47 · SILUETA = LA PLACA SÓLIDA CON MARGEN) la base es
+       UNA placa cuyo contorno es la silueta entera del diseño
+       dilatada por el margen (llvPlateShapes), como el respaldo
+       de Stickers: TODOS los colores del diseño — también el que
+       antes hacía de base — van en relieve sobre el frente y los
+       huecos entre teselas dejan ver la placa. Cada color su
+       pieza, como el SNACK declara los suyos: nada de fundir los
+       colores del trazo en un solo tono reinterpretado */
+    var allSil = llv.groups.map(function(g, gi){ return {gi: gi, rgb: g.rgb, shapes: grpShapes(gi)}; });
+    reliefGroups = allSil;
+    var flatSil = [];
+    allSil.forEach(function(g){ g.shapes.forEach(function(sh){ flatSil.push(sh); }); });
+    var plate = llvPlateShapes(flatSil, SILM);
+    if(plate && plate.length) baseShapes = plate;
+    else {
+      /* sin el motor de contornos a la mano (Clipper cargando),
+         la placa nace por piezas y la pieza se rehace sola en
+         cuanto llega: el margen no se finge mientras tanto */
+      baseShapes = flatSil.map(function(sh){ return {outer: sh.outer, holes: []}; });
+      if(typeof ClipperLib === "undefined" && !llv._plateWait){
+        llv._plateWait = true;
+        setTimeout(function(){ llv._plateWait = false; if(llvOn() && (llv.base === "silueta" || llv.base === "borde")) llvRebuild(); }, 800);
+      }
+    }
+  } else if(llv.base === "borde"){
+    /* (2.47 · BORDE CONECTOR, solo de la madre Llaveros) la base
+       es la BANDA que sigue la silueta del nombre con su ancho
+       (llvBandShapes): une las letras sin placa completa y las
+       letras van en relieve sobre su asiento, como en la
+       Silueta. Si el motor de contornos aún no llega, la base
+       nace como la placa de la Silueta y se rehace al llegar —
+       declarado en #llvDims, nunca fingido */
+    var allBd = llv.groups.map(function(g, gi){ return {gi: gi, rgb: g.rgb, shapes: grpShapes(gi)}; });
+    reliefGroups = allBd;
+    var flatBd = [];
+    allBd.forEach(function(g){ g.shapes.forEach(function(sh){ flatBd.push(sh); }); });
+    var band = llvBandShapes(flatBd, llv.bordeW || 2);
+    if(band && band.length){ baseShapes = band; llv._bordeFallback = false; }
+    else {
+      var plateBd = llvPlateShapes(flatBd, SILM);
+      baseShapes = (plateBd && plateBd.length) ? plateBd : flatBd.map(function(sh){ return {outer: sh.outer, holes: []}; });
+      llv._bordeFallback = true;
+      if(typeof ClipperLib === "undefined" && !llv._plateWait){
+        llv._plateWait = true;
+        setTimeout(function(){ llv._plateWait = false; if(llvOn() && llv.base === "borde") llvRebuild(); }, 800);
+      }
+    }
   } else {
     if(llv.base === "redonda"){
       baseW = baseH = llv.widthMm;
@@ -27632,30 +27397,53 @@ function llvLayout(){
      alrededor (2.6 mm); en la silueta nace una OREJA del mismo
      trazo en la parte alta y el agujero vive en su centro */
   var holeR = llv.holeD / 2, wall = 2.6, hole = null, tab = null, outline = null, tabDef = null;
-  if(llv.base === "silueta"){
+  if(llv.base === "silueta" || llv.base === "propia" || llv.base === "borde"){ /* (2.47) la oreja integrada es de las bases del trazo: la placa de la Silueta, la forma de la Base propia y la banda del Borde conector */
     var tb = [1e18, 1e18, -1e18, -1e18];
     baseShapes.forEach(function(sh){ var b = llvPolyBbox(sh.outer);
       if(b[0] < tb[0]) tb[0] = b[0]; if(b[1] < tb[1]) tb[1] = b[1];
       if(b[2] > tb[2]) tb[2] = b[2]; if(b[3] > tb[3]) tb[3] = b[3]; });
     var tabR = holeR + wall;
-    var tcx = (tb[0] + tb[2]) / 2, tcy = tb[3] + tabR - Math.min(3.2, tabR * 0.55);
+    /* el contorno que la oreja recorre al arrastrarla: el borde
+       exterior mayor de la base, en mm */
+    var bigSh = null, bigA = -1;
+    baseShapes.forEach(function(sh){ var ar = Math.abs(llvPolyArea(sh.outer)); if(ar > bigA){ bigA = ar; bigSh = sh; } });
+    if(bigSh) outline = bigSh.outer;
+    var tcx = (tb[0] + tb[2]) / 2;
+    /* (2.47) la oreja se sienta sobre el borde REAL de la base a
+       su x, no sobre la caja envolvente: en una silueta con valle
+       arriba (la flor: dos puntas y el hueco entre ellas) la caja
+       dejaba el disco flotando sobre el valle, sin tocar la placa
+       — el «aro flotando» de la captura de Wicho. Se busca el
+       cruce más alto del contorno en esa x y la mordida se mide
+       desde ahí; sin cruce (la x cae fuera del contorno mayor)
+       manda la caja, como antes. */
+    var topY = tb[3];
+    if(outline){
+      var topAt = null;
+      for(var oi = 0; oi < outline.length; oi++){
+        var oa = outline[oi], ob = outline[(oi + 1) % outline.length];
+        if(Math.abs(ob[0] - oa[0]) < 1e-9){ if(Math.abs(tcx - oa[0]) < 0.6) topAt = Math.max(topAt == null ? -1e18 : topAt, Math.max(oa[1], ob[1])); continue; }
+        var lo = Math.min(oa[0], ob[0]), hi = Math.max(oa[0], ob[0]);
+        if(tcx < lo || tcx > hi) continue;
+        var oy = oa[1] + (ob[1] - oa[1]) * (tcx - oa[0]) / (ob[0] - oa[0]);
+        if(topAt == null || oy > topAt) topAt = oy;
+      }
+      if(topAt != null) topY = topAt;
+    }
+    var tcy = topY + tabR - Math.min(3.2, tabR * 0.55);
     tabDef = {x: tcx, y: tcy};
     /* (2.41) la oreja MOVIDA manda: su centro declarado (llv.tabC)
        sustituye al de nacimiento; el agujero la sigue */
     if(llv.tabC){ tcx = llv.tabC.x; tcy = llv.tabC.y; }
     tab = {cx: tcx, cy: tcy, r: tabR};
     hole = {x: tcx, y: tcy, r: holeR};
-    baseH = Math.max(baseH, tcy + tabR - (-hMm / 2));
-    /* el contorno que la oreja recorre al arrastrarla: el borde
-       exterior mayor de la silueta, en mm */
-    var bigSh = null, bigA = -1;
-    baseShapes.forEach(function(sh){ var ar = Math.abs(llvPolyArea(sh.outer)); if(ar > bigA){ bigA = ar; bigSh = sh; } });
-    if(bigSh) outline = bigSh.outer;
+    if(llv.base === "silueta" || llv.base === "borde"){ baseW = tb[2] - tb[0]; baseH = tb[3] - tb[1]; } /* (2.47) la placa — y la banda del borde — mandan su medida: diseño + margen/borde */
+    baseH = Math.max(baseH, tcy + tabR - ((llv.base === "silueta" || llv.base === "borde") ? tb[1] : -hMm / 2));
   } else {
     hole = {x: 0, y: baseH / 2 - holeR - wall, r: holeR};
   }
   return {baseShapes: baseShapes, reliefShapes: reliefShapes, reliefGroups: reliefGroups, hole: hole, tab: tab,
-    outline: outline, tabDef: tabDef,
+    outline: outline, tabDef: tabDef, propiaReady: propiaReady, silMargin: SILM,
     baseW: baseW, baseH: baseH, artW: wMm, artH: hMm, k: k};
 }
 function llvCirclePts(cx, cy, r, n){
@@ -27717,11 +27505,25 @@ function llvExtrude(shapes, depth, extraHole){
   var threeShapes = shapes.map(function(sh){ return llvShapeOf(sh, extraHole); });
   return new THREE.ExtrudeGeometry(threeShapes, {depth: depth, bevelEnabled: false, curveSegments: 4});
 }
+function llvSquarePts(cx, cy, side){
+  var h = side / 2;
+  return [[cx - h, cy - h], [cx + h, cy - h], [cx + h, cy + h], [cx - h, cy + h]];
+}
 function llvComputeGeo(){
   var lay = llvLayout();
   if(!lay) { llv.geo = null; return null; }
   var T = llv.baseThk, R = llv.reliefH;
   var holePts = llvCirclePts(lay.hole.x, lay.hole.y, lay.hole.r, 44);
+  /* (2.48 · CLICKER) el hueco inferior del switch MX: un cuadrado
+     real de 14 × 14 mm al centro de la caja, que atraviesa la base
+     — el switch (declarado como insumo en la receta) se aloja ahí
+     y su vástago sale hacia el diseño de encima. Vive en las
+     formas de la base que leen escena, gramos y STL: paridad. */
+  var clkShapes = lay.baseShapes;
+  if(llv.madre === "clicker"){
+    var sqHole = llvSquarePts(0, 0, 14);
+    clkShapes = lay.baseShapes.map(function(sh){ return {outer: sh.outer, holes: sh.holes.concat([sqHole])}; });
+  }
   var baseGeos = [], reliefGeos = [], dilated = null, tabGeo = null;
   /* (2.41) con DOS o más colores lado a lado la pieza SOLO sale
      por incrustación (cada color su pieza): el cambio por capa
@@ -27738,14 +27540,14 @@ function llvComputeGeo(){
   if(incrust){
     dilated = llvDilate(lay.reliefShapes, llv.gap);
     var frameShapes = dilated || lay.reliefShapes;
-    var slab = llvExtrude(lay.baseShapes, T - REB, llv.base === "silueta" ? null : holePts);
+    var slab = llvExtrude(clkShapes, T - REB, (llv.base === "silueta" || llv.base === "propia") ? null : holePts); /* (2.47) en las bases del trazo el agujero vive en la oreja, no en la placa */
     if(slab) baseGeos.push(slab);
-    var frame = llvExtrude(lay.baseShapes.map(function(sh){
+    var frame = llvExtrude(clkShapes.map(function(sh){
       return {outer: sh.outer, holes: sh.holes.concat(frameShapes.map(function(fs){ return fs.outer; }))};
-    }), REB, llv.base === "silueta" ? null : holePts);
+    }), REB, (llv.base === "silueta" || llv.base === "propia") ? null : holePts);
     if(frame){ frame.translate(0, 0, T - REB); baseGeos.push(frame); }
   } else {
-    var full = llvExtrude(lay.baseShapes, T, llv.base === "silueta" ? null : holePts);
+    var full = llvExtrude(clkShapes, T, (llv.base === "silueta" || llv.base === "propia") ? null : holePts);
     if(full) baseGeos.push(full);
   }
   if(lay.tab){
@@ -27825,7 +27627,7 @@ function llvBuildMesh(){
 }
 function llvRebuild(){
   llvComputeGeo();
-  if(state.product === "llavero3d") buildProduct();
+  if(llvOn()) buildProduct();
   llvSyncUI();
   if(typeof qRender === "function") qRender();
 }
@@ -27867,6 +27669,57 @@ function llvAutoColors(){
     lay.reliefGroups.forEach(function(rg){ if(firstG === null && rg.gi >= 0) firstG = rg; });
     if(firstG && llv.reliefFils[firstG.gi]) llv.filRel = llv.reliefFils[firstG.gi];
   }
+  /* (2.45 · LA FLOR MANDA — corrección de Wicho, 2026-12-22 19:04:
+     el Llavero debe enseñar el logo COMO EN STICKERS, íntegro y
+     fiel al kit. El nacimiento anterior tomaba el color de la base
+     del grupo mayor del trazo — en el isotipo, el VERDE — y ese
+     mismo verde es un grupo del relieve: sus teselas quedaban del
+     color de la base y se perdían contra ella (la flor se leía
+     fragmentada, con las piezas verdes como surcos). En las bases
+     con forma (Círculo · Cuadrado) la marca va PUESTA sobre la
+     base y la base NO se traga ningún color del relieve: si el
+     color de nacimiento de la base cae cerca de CUALQUIER color
+     declarado del relieve, la base nace en el color del catálogo
+     MÁS lejano a todos los del relieve, y la línea lo declara
+     (llv.baseNote → #llvDims). En Base propia la base ES un grupo
+     del trazo (la mancha del SNACK) y su color sigue siendo el
+     suyo; en Silueta la base es la PLACA de la 2.47 — un soporte,
+     no un color del diseño — y la guarda manda sobre ella igual.
+     El relieve no se toca: cada tesela del kit, con su forma real,
+     sentada en relieve sobre la cara frontal, como ya construía
+     llvComputeGeo — lo que cambiaba era solo el color de la base. */
+  llv.baseNote = "";
+  if(llv.base !== "propia" && lay.reliefGroups && lay.reliefGroups.length){ /* (2.47) la guarda manda donde la base es SOPORTE (Círculo · Cuadrado · la placa de la Silueta); en Base propia la base ES un color del diseño y su color sigue siendo el suyo */
+    var relCols45 = lay.reliefGroups.map(function(rg){
+      var f45 = (lay.reliefGroups.length > 1 && rg.gi >= 0 && llv.reliefFils[rg.gi]) ? llv.reliefFils[rg.gi] : llv.filRel;
+      return {rgb: llvParseFill(f45.c), name: f45.varName};
+    });
+    var baseRgb45 = llvParseFill(llv.filBase.c);
+    function dist45(a, b){ return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]); }
+    var clash45 = null;
+    relCols45.forEach(function(rc){ if(!clash45 && dist45(baseRgb45, rc.rgb) < 90) clash45 = rc; });
+    if(clash45){
+      /* el contraste nace de los NEUTROS del catálogo (la base es
+         la placa; la flor es el color): la distancia cruda elegía
+         el Rojo — lejos de ambos en la cuenta, pero un tercer color
+         en guerra con la marca. Entre los neutros manda el más
+         lejano a TODOS los colores del relieve: con el isotipo,
+         el Negro puro — el isotipo sobre negro de la casa */
+      var neutros45 = ["Blanco", "Crema", "Gris", "Grafito", "Negro Oxford", "Negro puro"];
+      var bestC45 = null, bestD45 = -1;
+      PLA_COLORS.forEach(function(c){
+        if(neutros45.indexOf(c.n) < 0) return;
+        var cr = llvParseFill(c.c), minD = 1e18;
+        relCols45.forEach(function(rc){ var d = dist45(cr, rc.rgb); if(d < minD) minD = d; });
+        if(minD > bestD45){ bestD45 = minD; bestC45 = c; }
+      });
+      if(bestC45){
+        var bornName45 = llv.filBase.varName;
+        llv.filBase = {type: "pla-mate", varName: bestC45.n, c: bestC45.c};
+        llv.baseNote = "La base nace en " + bestC45.n + ": en " + bornName45 + " se perdería contra el relieve " + clash45.name + " — la flor se lee completa";
+      }
+    }
+  }
 }
 function llvSetModel(model, svgUrl, name, route){
   if(!model || !model.paths || !model.paths.length){
@@ -27882,6 +27735,7 @@ function llvSetModel(model, svgUrl, name, route){
   }
   llv.model = model; llv.svgUrl = svgUrl; llv.name = name || "Logo";
   llv.route = route; llv.groups = groups; llv.block = "";
+  llv.isName = false; llv.nameOuters = 0; /* (2.46) un trazo de logo (vector o calco) apaga la puerta Nombre */
   llv.tabC = null; llv.reliefOff = {x: 0, y: 0}; llv.dragMsg = ""; /* (2.41) trazo nuevo = oreja y letras en su lugar de nacimiento */
   llvAutoColors();
   llvRebuild();
@@ -28054,7 +27908,7 @@ function llvOnFile(file){
 function llvLoadSnack(){
   var seq = ++llvLoadSeq;
   llv.block = "";
-  llv.base = "silueta"; /* (2.41) el ejemplo nace en SU forma: la silueta de la mancha (así entró en la 2.40), aunque el prediseño del isotipo use Redonda */
+  llv.base = "propia"; /* (2.47) el ejemplo nace en BASE PROPIA: su forma roja YA es la base y las letras caen encima (así se veía desde la 2.40, cuando esa ruta era la de la Silueta) — la app no le crea placa, solo le pone la oreja y el agujero */
   toast("Cargando el ejemplo SNACK…");
   function innerOf(txt){
     var a = txt.indexOf(">", txt.indexOf("<svg"));
@@ -28086,8 +27940,9 @@ function llvLoadSnack(){
    al cargarlo solo se le escribe a cada trazo el fill de su grupo
    — ningún «d» se toca — y el color final lo declara el filamento
    elegido, como en todo el Llavero. Nace como relieve sobre base
-   Redonda (sus 13 piezas son islas sueltas: como silueta no
-   formarían una sola placa). Respeta el aislamiento: es el
+   Redonda; en Silueta (2.47) sus 13 teselas van en relieve sobre
+   la placa sólida con margen, que es la que las une en una sola
+   pieza. Respeta el aislamiento: es el
    nacimiento al abrir el producto fresco o al Restablecer; un
    proyecto guardado se reabre con su estado, como siempre. */
 function llvLoadDefault(){
@@ -28103,9 +27958,308 @@ function llvLoadDefault(){
       if(gfill && !/fill=/.test(tag)) return tag.replace("<path", '<path fill="' + gfill + '"');
       return tag;
     });
-    llv.base = "redonda";
+    llv.base = (llv.madre === "clicker") ? "rectangular" : "redonda"; /* (2.48) el Clicker nace sobre su caja cuadrada; el logo, sobre el Círculo de siempre */
     llvSetVector("data:image/svg+xml;utf8," + encodeURIComponent(body), "Isotipo Artesano");
   }).catch(function(){ /* sin el archivo a la mano, el llavero queda en blanco como nació en la 2.38 */ });
+}
+
+/* ---------- (2.46) LA PUERTA «NOMBRE»: EL NOMBRE ES EL TRAZO ----
+   El nombre se compone glifo a glifo con la fuente GRUESA de la
+   casa (Chewy, del catálogo PARAM_FONTS, cargada con opentype por
+   paramFontLoadFor — la misma ruta de las letras paramétricas):
+   interletraje cerrado y cada letra ACERCADA a la anterior hasta
+   que su tinta se monta sobre ella; después Clipper funde todo
+   en los contornos finales (ctUnion NonZero de la tinta y
+   ctDifference de los huecos de la A, la O o la e). El
+   resultado entra como UN grupo de un color por la misma puerta
+   de siempre: en base «silueta» ese grupo va en relieve sobre la
+   PLACA cuyo contorno es la silueta del nombre con su margen
+   (2.47: el margen cose las letras que no se tocan) y en
+   Círculo/Cuadrado es el relieve sobre la placa con forma —
+   escena, gramos, partidas y STL
+   salen de llvLayout/llvComputeGeo como con cualquier logo, sin
+   una sola ruta paralela. Nada de texto dibujado: si la fuente no
+   carga o el nombre no se puede trazar, la línea de bloqueo lo
+   dice y no nace pieza. */
+var llvNameSeq = 0;
+/* (2.48) EL JUEGO CURADO DE TIPOGRAFÍAS DEL NOMBRE: fuentes
+   gruesas/conectables que imprimen bien con boquilla 0,4,
+   elegibles por tesela en la madre Nombres — redonda (Chewy) ·
+   limpia bold (Cut Sans) · bloque (Bebas Neue) · bloque pixel
+   (Minecrafter) · script unida (Pacifico) · a mano (Patrick
+   Hand). Pacifico no vive en PARAM_FONTS (es del juego del
+   llavero): se carga de su archivo, como las demás. */
+var LLVN_FONT_FILES = {chewy: "chewy.ttf", cutsans: "cut-sans.ttf", bebasneue: "bebasneue.ttf", minecrafter: "minecrafter.ttf", pacifico: "pacifico.ttf", patrickhand: "patrickhand.ttf"};
+var LLVN_FONT_NAMES = {chewy: "Chewy", cutsans: "Cut Sans", bebasneue: "Bebas Neue", minecrafter: "Minecrafter", pacifico: "Pacifico", patrickhand: "Patrick Hand"};
+var LLVN_FONT_STROKE = {chewy: 0.16, cutsans: 0.19, bebasneue: 0.17, minecrafter: 0.24, pacifico: 0.11, patrickhand: 0.15}; /* el grosor de trazo típico de cada una, como fracción del alto: manda en la declaración contra la boquilla 0,4 */
+var _llvnFontCache = {};
+function llvnLoadFont(id, cb){
+  if(_llvnFontCache[id]){ cb(_llvnFontCache[id]); return; }
+  var file = LLVN_FONT_FILES[id] || LLVN_FONT_FILES.chewy;
+  if(typeof paramFontById === "function" && paramFontById(id) && typeof paramFontLoadFor === "function"){
+    paramFontLoadFor(id).then(function(f){ if(f) _llvnFontCache[id] = f; cb(f || null); });
+    return;
+  }
+  fetch("assets/fonts/" + file).then(function(r){ if(!r.ok) throw new Error("font"); return r.arrayBuffer(); })
+    .then(function(buf){ var f = (typeof opentype !== "undefined") ? opentype.parse(buf) : null; if(f) _llvnFontCache[id] = f; cb(f); })
+    .catch(function(){ cb(null); });
+}
+function llvNameEnsureFont(cb){
+  if(typeof ensureParamLibs === "function") ensureParamLibs();
+  var tries = 0;
+  (function waitLibs(){
+    if(typeof opentype !== "undefined" && typeof ClipperLib !== "undefined"){
+      llvnLoadFont(llv.nameFont || "chewy", function(f){
+        if(f) cb(f);
+        else if((llv.nameFont || "chewy") !== "chewy") llvnLoadFont("chewy", function(f2){ cb(f2 || null); });
+        else cb(null);
+      });
+      return;
+    }
+    if(++tries > 60){ cb(null); return; }
+    setTimeout(waitLibs, 100);
+  })();
+}
+/* los caracteres del nombre que la tipografía elegida NO trae:
+   se nombran en una línea — jamás se quitan en silencio */
+function llvnMissingChars(text, font){
+  var miss = [];
+  Array.from(String(text || "")).forEach(function(ch){
+    if(ch === " ") return;
+    var g = null;
+    try{ g = font.charToGlyph(ch); }catch(e){ g = null; }
+    var empty = !g || !g.index;
+    if(!empty){
+      /* un glifo puede existir en el índice y venir VACÍO (sin un
+         solo contorno): es el caso de la Ñ en Minecrafter — la
+         letra no se traza, así que también se declara */
+      try{ empty = !llvNameFlatten(g.getPath(0, 0, 100).commands).length; }catch(e){ empty = true; }
+    }
+    if(empty){ if(miss.indexOf(ch) < 0) miss.push(ch); }
+  });
+  return miss;
+}
+/* las curvas del glifo a polígonos (la misma idea que llvSampleSub:
+   la Bézier se parte en pasos cortos y el contorno queda fino) */
+function llvNameFlatten(cmds){
+  var loops = [], cur = null, sx = 0, sy = 0, cx = 0, cy = 0;
+  function addPt(x, y){
+    if(!cur) return;
+    var l = cur[cur.length - 1];
+    if(l && Math.abs(l[0] - x) < 0.05 && Math.abs(l[1] - y) < 0.05) return;
+    cur.push([x, y]);
+  }
+  (cmds || []).forEach(function(c){
+    if(c.type === "M"){ if(cur && cur.length > 2) loops.push(cur); cur = [[c.x, c.y]]; cx = sx = c.x; cy = sy = c.y; }
+    else if(c.type === "L"){ addPt(c.x, c.y); cx = c.x; cy = c.y; }
+    else if(c.type === "C"){
+      var x0 = cx, y0 = cy;
+      for(var i = 1; i <= 12; i++){ var t = i / 12, u = 1 - t;
+        addPt(u*u*u*x0 + 3*u*u*t*c.x1 + 3*u*t*t*c.x2 + t*t*t*c.x, u*u*u*y0 + 3*u*u*t*c.y1 + 3*u*t*t*c.y2 + t*t*t*c.y); }
+      cx = c.x; cy = c.y;
+    }
+    else if(c.type === "Q"){
+      var qx = cx, qy = cy;
+      for(var j = 1; j <= 10; j++){ var tt = j / 10, uu = 1 - tt;
+        addPt(uu*uu*qx + 2*uu*tt*c.x1 + tt*tt*c.x, uu*uu*qy + 2*uu*tt*c.y1 + tt*tt*c.y); }
+      cx = c.x; cy = c.y;
+    }
+    else if(c.type === "Z"){ if(cur && cur.length > 2) loops.push(cur); cur = null; cx = sx; cy = sy; }
+  });
+  if(cur && cur.length > 2) loops.push(cur);
+  return loops;
+}
+function llvNameLoopsBbox(loops){
+  var b = [1e18, 1e18, -1e18, -1e18];
+  loops.forEach(function(L){ L.forEach(function(p){
+    if(p[0] < b[0]) b[0] = p[0]; if(p[1] < b[1]) b[1] = p[1];
+    if(p[0] > b[2]) b[2] = p[0]; if(p[1] > b[3]) b[3] = p[1];
+  });});
+  return b;
+}
+/* compone el nombre: devuelve {shapes, vb} con los contornos YA
+   unidos (contorno + huecos por contención, el formato de
+   llvGroupsFromModel) o null si no hay trazo posible */
+function llvNameBuild(text, font){
+  var FS = 100, upm = font.unitsPerEm || 1000, k = FS / upm;
+  var hasClp = (typeof clpUnionPts === "function" && typeof clpOpPts === "function" && typeof ClipperLib !== "undefined");
+  var chars = Array.from(text);
+  var x = 0, prev = null, acc = [], allHoles = [];
+  function shiftLoops(list, dx){ list.forEach(function(L){ for(var i = 0; i < L.length; i++) L[i] = [L[i][0] + dx, L[i][1]]; }); }
+  chars.forEach(function(ch){
+    if(ch === " "){ x += FS * 0.34; prev = null; return; } /* el espacio separa palabras: no se fuerza la unión a través de él */
+    var g = null;
+    try{ g = font.charToGlyph(ch); }catch(e){ g = null; }
+    if(!g || !g.index){ return; } /* la fuente no trae ese signo: no se finge su letra */
+    var loops = [];
+    try{ loops = llvNameFlatten(g.getPath(x, 0, FS).commands); }catch(e){ loops = []; }
+    var adv = (g.advanceWidth || 0) * k;
+    if(!loops.length){ x += adv * 0.94; prev = null; return; }
+    /* dentro de SU glifo, cada contorno se clasifica por
+       contención: par = tinta, impar = hueco (la o, la a, la e) */
+    var gOut = [], gHole = [];
+    loops.forEach(function(L){
+      var depth = 0;
+      loops.forEach(function(Q){ if(Q !== L && llvPtInPoly(L[0][0], L[0][1], Q)) depth++; });
+      if(depth % 2 === 0) gOut.push(L); else gHole.push(L);
+    });
+    if(prev && acc.length && (llv.nameSpace || 0) <= 0.3){
+      /* LA LETRA SE ACERCA HASTA QUE SU TINTA MUERDE LA DEL
+         NOMBRE YA COMPUESTO: se prueba la intersección real de
+         polígonos (no la caja: la C cabe en caja contra la I y su
+         tinta no la toca) y se avanza de 2 en 2 hasta que el
+         puente mide ≥20 unidades² (≈1 mm² a la altura de
+         nacimiento) o se agota el tope (30 % del alto) — si ni
+         así muerde, la letra queda suelta y la declaración de la
+         puerta lo dice. Sin Clipper, la caída es el monte por
+         caja de antes. */
+      var shifted = 0, cap = FS * 0.30;
+      if(hasClp){
+        while(shifted < cap){
+          var inter = null, ia = 0;
+          try{ inter = clpOpPts(gOut, acc, ClipperLib.ClipType.ctIntersection, 10); }catch(e){ inter = null; }
+          if(inter) inter.forEach(function(L){ ia += Math.abs(llvPolyArea(L)); });
+          if(ia >= 20) break;
+          shiftLoops(gOut, -2); shiftLoops(gHole, -2);
+          shifted += 2; x -= 2;
+        }
+      } else {
+        var bb = llvNameLoopsBbox(gOut), pb = llvNameLoopsBbox(acc);
+        var want = pb[2] - FS * 0.06;
+        var sh2 = Math.min(FS * 0.22, Math.max(0, bb[0] - want));
+        if(sh2 > 0){ shiftLoops(gOut, -sh2); shiftLoops(gHole, -sh2); x -= sh2; }
+      }
+    }
+    gHole.forEach(function(L){ allHoles.push(L); });
+    if(hasClp && acc.length){
+      var uni = null;
+      try{ uni = clpUnionPts(acc.concat(gOut), null, 10); }catch(e){ uni = null; }
+      acc = (uni && uni.length) ? uni : acc.concat(gOut);
+    } else acc = acc.concat(gOut);
+    var kern = 0;
+    try{ if(prev && prev.g) kern = font.getKerningValue(prev.g, g) * k; }catch(e){ kern = 0; }
+    x += (adv + kern) * 0.94 + (llv.nameSpace || 0) * 6.5; /* (2.48) el ESPACIADO del usuario, en mm de la pieza (≈6,5 unidades del trazo por mm a la medida de nacimiento): positivo separa, negativo pega más */
+    prev = {g: g};
+  });
+  if(!acc.length) return null;
+  /* LOS HUECOS SE RESTAN AL FINAL (ctDifference sobre el nombre
+     ya unido): la tinta se fundió con ctUnion NonZero — el
+     traslape entre letras queda SÓLIDO (con EvenOdd saldría
+     hueco: profundidad par) — y los huecos de la A, la O o la e
+     quedan huecos de verdad. Sin Clipper, la caída son los
+     contornos por glifo tal cual: sólidos encimados que el
+     laminador funde igual. */
+  var loops = acc;
+  if(hasClp && allHoles.length){
+    var pun = null;
+    try{ pun = clpOpPts(acc, allHoles, ClipperLib.ClipType.ctDifference, 10); }catch(e){ pun = null; }
+    if(pun && pun.length) loops = pun;
+    else loops = acc.concat(allHoles);
+  } else if(allHoles.length) loops = acc.concat(allHoles);
+  /* (2.48) «LETRA MÁS GORDITA»: el trazo se engorda los mm
+     declarados dilatando cada contorno con Clipper (los huecos
+     se encogen en la misma medida): es el control que logra que
+     un nombre fino quede en una sola pieza imprimible */
+  if(hasClp && (llv.nameBold || 0) > 0){
+    var bU = llv.nameBold * 6.5, nl = [];
+    loops.forEach(function(L){
+      var dep = 0;
+      loops.forEach(function(Q){ if(Q !== L && llvPtInPoly(L[0][0], L[0][1], Q)) dep++; });
+      var off = null;
+      try{ off = clpOffsetPts([L], dep % 2 === 0 ? bU : -bU, 10); }catch(e){ off = null; }
+      if(off && off.length) off.forEach(function(o){ nl.push(o); }); else nl.push(L);
+    });
+    if(nl.length) loops = nl;
+  }
+  loops = loops.filter(function(L){ return L.length > 2 && Math.abs(llvPolyArea(L)) > 4; }); /* motas fuera, como en el trazo del logo */
+  if(!loops.length) return null;
+  loops.forEach(function(L){
+    var depth = 0;
+    loops.forEach(function(Q){ if(Q !== L && llvPtInPoly(L[0][0], L[0][1], Q)) depth++; });
+    L._depth = depth;
+  });
+  var shapes = [];
+  loops.filter(function(L){ return L._depth % 2 === 0; }).forEach(function(L){
+    var sh = {outer: L, holes: [], area: Math.abs(llvPolyArea(L))};
+    loops.filter(function(Q){ return Q._depth === L._depth + 1 && llvPtInPoly(Q[0][0], Q[0][1], L); })
+      .forEach(function(Q){ sh.holes.push(Q); sh.area -= Math.abs(llvPolyArea(Q)); });
+    shapes.push(sh);
+  });
+  loops.forEach(function(L){ delete L._depth; });
+  if(!shapes.length) return null;
+  var vb = llvNameLoopsBbox(loops);
+  return {shapes: shapes, vb: [vb[0], vb[1], Math.max(1, vb[2] - vb[0]), Math.max(1, vb[3] - vb[1])]};
+}
+/* el nombre entra como trazo vigente: el mismo asentamiento que
+   llvSetModel (colores de nacimiento, oreja y letras en su lugar,
+   la guarda del cambio por capa), con su grupo ya construido */
+function llvSetNameModel(built, text){
+  var area = 0;
+  built.shapes.forEach(function(sh){ area += sh.area; });
+  var d = "";
+  built.shapes.forEach(function(sh){
+    [sh.outer].concat(sh.holes).forEach(function(L){
+      d += "M" + L.map(function(p){ return (Math.round(p[0] * 10) / 10) + " " + (Math.round(p[1] * 10) / 10); }).join("L") + "Z";
+    });
+  });
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + built.vb.join(" ") + '"><path fill="#c22f22" fill-rule="evenodd" d="' + d + '"/></svg>';
+  llv.model = {vb: built.vb, paths: [], nombre: true};
+  llv.svgUrl = "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  llv.name = "Nombre · " + text;
+  llv.route = "nombre";
+  llv.groups = [{rgb: [194, 47, 34], shapes: built.shapes, area: area}];
+  llv.block = "";
+  llv.isName = true; llv.nameText = text; llv.nameOuters = built.shapes.length;
+  /* (2.48) el nombre entra por el MISMO motor que el logo: las
+     CUATRO bases le aplican igual — también Base propia, cuando
+     el nombre unido ya es una pieza conectada (llvNameWarn lo
+     declara si queda en piezas sueltas) */
+  llv.tabC = null; llv.reliefOff = {x: 0, y: 0}; llv.dragMsg = "";
+  llvAutoColors();
+  llvRebuild();
+  if(llvMultiRelief() && llv.mode === "capa"){
+    llv.mode = "incrustacion";
+    llv.modeNote = "Dos colores lado a lado no salen por cambio de capa: cada color va en su pieza · Incrustación";
+    llvRebuild();
+  }
+  return true;
+}
+function llvApplyName(raw){
+  var text = String(raw || "").trim().replace(/\s+/g, " ").slice(0, 16);
+  if(!text) return;
+  llv.nameText = text;
+  var seq = ++llvNameSeq;
+  toast("Componiendo «" + text + "»…");
+  llvNameEnsureFont(function(font){
+    if(seq !== llvNameSeq) return; /* manda el último nombre escrito */
+    if(!font){ llv.block = "La fuente del nombre no cargó en este equipo: sin trazo no hay llavero"; llvSyncUI(); return; }
+    llv.nameMissing = llvnMissingChars(text, font).join(""); /* (2.48) el aviso de caracteres: se nombra el carácter y la fuente en su línea (#llvnMissRow), jamás se quita en silencio */
+    var built = null;
+    try{ built = llvNameBuild(text, font); }catch(e){ built = null; }
+    if(!built){ llv.block = "Ese nombre no se pudo trazar con la fuente gruesa: prueba con otras letras"; llvSyncUI(); return; }
+    llvSetNameModel(built, text);
+    toast("Llavero «" + text + "» listo");
+  });
+}
+/* (2.46) la declaración del nombre, en UNA línea junto a su
+   puerta: el trazo fino para la boquilla 0,4 a la medida puesta
+   — con su salida: subir el Ancho. (2.47: las piezas sueltas ya
+   no se declaran — la placa de la Silueta las une por detrás.) */
+function llvNameWarn(){
+  if(!llv.isName || !llv.geo || !llv.geo.lay) return "";
+  var lay = llv.geo.lay, msgs = [];
+  if(llv.base === "propia" && llv.nameOuters > 1)
+    msgs.push("En Base propia el nombre queda en " + llv.nameOuters + " piezas sueltas: con la base «Silueta» quedan unidas en una sola placa"); /* (2.48) la declaración de piezas sueltas que la 2.46 ya mandaba, ahora sobre la base que sí las deja sueltas */
+  /* (2.47) la declaración vieja de la silueta («queda en N piezas
+     sueltas») salió: con la placa sólida y su margen, las piezas
+     que no se tocan — puntos de i, acentos, la segunda palabra —
+     quedan unidas por la placa detrás, como en el sticker; la
+     pieza ES una sola. Lo que sigue declarando es el grosor. */
+  msgs = msgs.filter(function(m){ return m; });
+  var stroke = lay.artH * (LLVN_FONT_STROKE[llv.nameFont] || 0.16); /* el trazo típico de la tipografía elegida, como fracción del alto de la letra */
+  if(stroke < 1)
+    msgs.push("A esta medida el trazo queda en ≈ " + llvFmt(stroke) + " mm: fino para la boquilla 0,4 — sube el Ancho en «Base»");
+  return msgs.join(" · ");
 }
 
 /* ---------- (2.41) ARRASTRE DE LA OREJA Y DEL BLOQUE DE LETRAS ----
@@ -28135,11 +28289,11 @@ function llvRayPart(x, y){
 }
 function llvDragHit(x, y){
   llvDragT = null;
-  if(state.product !== "llavero3d" || !llvHasPiece() || !llvInnerGrp) return false;
+  if(!llvOn() || !llvHasPiece() || !llvInnerGrp) return false;
   var part = llvRayPart(x, y);
   if(!part) return false;
   var lay = llv.geo.lay;
-  if(part === "tab" && llv.base === "silueta" && lay.tab){
+  if(part === "tab" && (llv.base === "silueta" || llv.base === "propia") && lay.tab){ /* (2.47) la oreja se mueve sobre el contorno de su base: la placa de la Silueta o la forma de la Base propia */
     llvDragT = {kind: "tab", valid: true,
       raw: {x: lay.tab.cx, y: lay.tab.cy}, cur: {x: lay.tab.cx, y: lay.tab.cy}, last: {x: lay.tab.cx, y: lay.tab.cy}};
     return true;
@@ -28272,7 +28426,7 @@ function llvPartidas(){
   var dims = llvFmt(lay.baseW) + " × " + llvFmt(lay.baseH) + " mm · base " + llvFmt(llv.baseThk) + " mm · relieve " + llvFmt(llv.reliefH) + " mm · agujero Ø " + llvFmt(llv.holeD) + " mm reforzado";
   var baseFilN = llvFilDef("filBase").n + " " + llv.filBase.varName;
   var relFilN = llvFilDef("filRel").n + " " + llv.filRel.varName;
-  var ruta = llv.route === "vector" ? "vector directo (sin calco, nodos originales)" : "calco del logo";
+  var ruta = llv.route === "vector" ? "vector directo (sin calco, nodos originales)" : llv.route === "nombre" ? "nombre paramétrico (letras unidas, fuente gruesa)" : "calco del logo";
   var out = [];
   if(llv.geo.incrust){
     var detB = "Base del llavero · " + dims + " · con el REBAJE de la incrustación (" + llvFmt(llv.geo.rebaje) + " mm de hondo, holgura " + llvFmt(llv.gap) + " mm por lado" + (llv.geo.dilated ? ", dilatado con Clipper" : " — la dilatación no estuvo disponible: hueco a la medida del trazo") + ") y su agujero de argolla · ≈ " + c.base.g + " g · ≈ " + qHorasTxt(c.base.mins / 60) + " en la " + printer + " · logo «" + llv.name + "» por " + ruta + " · " + sliceTxt() + " · MERMA: el 15 % cubre el material Y el tiempo de máquina, como en Piezas 3D";
@@ -28298,6 +28452,18 @@ function llvPartidas(){
     pR.clienteTxt = "La marca va incrustada en un segundo color · " + relFilN;
     out.push(pR);
     }
+  } else if(!llvHasRelief()){
+    /* (2.46) SIN RELIEVE (un trazo de un solo color en Base
+       propia: el diseño ES la pieza): la pieza es UNA y de UN
+       color — su partida no declara cambio por capa ni un
+       relieve de 0 g. (2.47: la Silueta ya no pasa por aquí —
+       su diseño siempre va en relieve sobre la placa.) */
+    var detS = "Llavero en UNA pieza · " + dims + " · el trazo ES la pieza (" + (llv.base === "propia" ? "base propia" : "silueta") + ") · " + baseFilN + " ≈ " + c.base.g + " g · ≈ " + qHorasTxt(c.base.mins / 60) + " en la " + printer + " · «" + llv.name + "» por " + ruta + " · " + sliceTxt() + " · MERMA: el 15 % cubre el material Y el tiempo de máquina, como en Piezas 3D";
+    var pS = mkPartida("llavero3d", "Llavero 3D · una pieza · " + (llv.base === "propia" ? "base propia" : "silueta"), "3d", detS,
+      [pItem(filInvId(llv.filBase.type, llv.filBase.varName), c.base.g, "g")],
+      {id: mqId, min: c.base.mins}, 20, 15, true);
+    pS.clienteTxt = "Llavero impreso en 3D · " + (llv.isName ? "tu nombre en una sola pieza" : llv.base === "propia" ? "tu diseño ya es la base de la pieza" : "la silueta de tu logo") + " · " + baseFilN + " · " + llvFmt(lay.baseW) + " × " + llvFmt(lay.baseH) + " mm";
+    out.push(pS);
   } else {
     var capaN = Math.max(1, Math.round(llv.baseThk / (state.layerMM || 0.2)));
     var det = "Llavero en UNA pieza · " + dims + " · CAMBIO POR CAPA declarado: pausa y cambio de filamento a los " + llvFmt(llv.baseThk) + " mm (capa " + capaN + "), donde nace el relieve · base " + baseFilN + " ≈ " + c.base.g + " g · relieve " + relFilN + " ≈ " + c.rel.g + " g · ≈ " + qHorasTxt((c.base.mins + c.rel.mins) / 60) + " en la " + printer + " · logo «" + llv.name + "» por " + ruta + " · " + sliceTxt() + " · MERMA: el 15 % cubre el material Y el tiempo de máquina, como en Piezas 3D";
@@ -28307,6 +28473,33 @@ function llvPartidas(){
       {id: mqId, min: c.base.mins + c.rel.mins}, 20, 15, true);
     p.clienteTxt = "Llavero impreso en 3D con tu logo en relieve · dos colores (" + baseFilN + " y " + relFilN + ") · " + llvFmt(lay.baseW) + " × " + llvFmt(lay.baseH) + " mm";
     out.push(p);
+  }
+  /* (2.47) LA ARGOLLA COMO INSUMO (verificado contra la receta
+     vigente: NO se cobraba — las partidas solo llevaban el
+     filamento y el herraje físico no aparecía): la partida de la
+     pieza (la primera, la de la base) lleva 1 pza del insumo del
+     inventario «mat-argollas-llavero» — Argollas Metálicas
+     Niqueladas con Cadena y Eslabón, paquete de 100 pzas a $120
+     en el inventario sembrado de la casa: $1.20 por llavero,
+     cobrado por pItem/invUnit como todo insumo, sin precios
+     nuevos inventados. Se nombra en el detalle y al cliente. */
+  if(out.length && llv.madre === "clicker"){
+    /* (2.48 · CLICKER) el SWITCH MX como insumo declarado: NO hay
+       precio fuente en el inventario de la casa para el switch,
+       así que se declara PENDIENTE DE PRECIO en la receta — sin
+       monto inventado y sin tocar ningún precio existente; la
+       pieza trae su hueco inferior real de 14 × 14 mm. */
+    out.forEach(function(pp){ pp.titulo = pp.titulo.replace(/^Llavero 3D/, "Clicker"); });
+    var pSw = out[0];
+    pSw.detalle += " · SWITCH MX: la pieza aloja 1 switch MX (blanco de vástago azul, clicky) en su hueco inferior de 14 × 14 mm — declarado como INSUMO PENDIENTE DE PRECIO: no hay precio fuente en el inventario y no se cobra hasta declararlo";
+    if(pSw.clienteTxt) pSw.clienteTxt += " · con su hueco para switch MX (el switch se declara aparte en la receta)";
+  }
+  if(out.length){
+    var pArg = out[0];
+    pArg.items.push(pItem("mat-argollas-llavero", 1, "pza"));
+    if(typeof pRecalcPartida === "function") pRecalcPartida(pArg);
+    pArg.detalle += " · HERRAJE INCLUIDO: la argolla metálica con cadena va como insumo de esta partida (1 pza de «Argollas Metálicas Niqueladas con Cadena y Eslabón» del inventario)";
+    if(pArg.clienteTxt) pArg.clienteTxt += " · incluye su argolla con cadena";
   }
   return out;
 }
@@ -28339,12 +28532,12 @@ function llvStlText(geos, name){
 function llvStlFiles(){
   if(!llvHasPiece()) return [];
   var lay = llv.geo.lay, c = llvCalc();
-  var baseN = (typeof tdSlug === "function") ? tdSlug("llavero-3d-" + (llv.name || "logo")) : "llavero-3d";
+  var baseN = (typeof tdSlug === "function") ? tdSlug((llv.madre === "clicker" ? "clicker-" : "llavero-3d-") + (llv.name || "logo")) : "llavero-3d"; /* (2.48) el Clicker firma sus archivos con su nombre */
   var med = llvFmt(lay.baseW) + " × " + llvFmt(lay.baseH) + " × " + llvFmt(llv.baseThk + (llv.geo.incrust ? Math.max(0, llv.reliefH - llv.geo.rebaje) : llv.reliefH)) + " mm"; /* (2.41) en incrustación el relieve sobresale solo lo que no asienta en el rebaje */
   if(llv.geo.incrust){
     var files41 = [
       {n: baseN + "-base.stl", t: "stl", d: llvStlText(llv.geo.base.concat(llv.geo.tab ? [llv.geo.tab] : []), "llavero-base"),
-       desc: "Base del llavero · " + med + " · agujero de argolla Ø " + llvFmt(llv.holeD) + " mm reforzado, hueco real · con el REBAJE de la incrustación: " + llvFmt(llv.geo.rebaje) + " mm de hondo (holgura " + llvFmt(llv.gap) + " mm por lado), geometría real de este archivo · " + llvFilDef("filBase").n + " " + llv.filBase.varName + " · ≈ " + (c ? c.base.g : 0) + " g"}
+       desc: (llv.madre === "clicker" ? "Caja del clicker · " : "Base del llavero · ") + med + " · agujero de argolla Ø " + llvFmt(llv.holeD) + " mm reforzado, hueco real" + (llv.madre === "clicker" ? " · hueco inferior para switch MX de 14 × 14 mm, hueco real" : "") + " · con el REBAJE de la incrustación: " + llvFmt(llv.geo.rebaje) + " mm de hondo (holgura " + llvFmt(llv.gap) + " mm por lado), geometría real de este archivo · " + llvFilDef("filBase").n + " " + llv.filBase.varName + " · ≈ " + (c ? c.base.g : 0) + " g"}
     ];
     if(llv.geo.reliefGroups && llv.geo.reliefGroups.length > 1 && c){
       /* (2.41) un STL por color del relieve: cada pieza de color
@@ -28362,9 +28555,17 @@ function llvStlFiles(){
     }
     return files41;
   }
+  if(!llvHasRelief()){
+    /* (2.46) sin relieve (la Base propia de un trazo de un color):
+       una pieza, un color, sin pausa de cambio que declarar */
+    return [
+      {n: baseN + ".stl", t: "stl", d: llvStlText(llv.geo.base.concat(llv.geo.tab ? [llv.geo.tab] : []), "llavero"),
+       desc: "Llavero en UNA pieza · " + med + " · el trazo ES la pieza (" + (llv.base === "propia" ? "base propia" : "silueta") + (llv.isName ? " del nombre «" + llv.nameText + "», letras unidas" : "") + ") · agujero de argolla Ø " + llvFmt(llv.holeD) + " mm reforzado, hueco real · " + llvFilDef("filBase").n + " " + llv.filBase.varName + " · ≈ " + (c ? c.base.g : 0) + " g"}
+    ];
+  }
   return [
     {n: baseN + ".stl", t: "stl", d: llvStlText(llv.geo.base.concat(llv.geo.tab ? [llv.geo.tab] : []).concat(llv.geo.relief), "llavero"),
-     desc: "Llavero en UNA pieza · " + med + " · agujero de argolla Ø " + llvFmt(llv.holeD) + " mm reforzado, hueco real · CAMBIO POR CAPA: pausa y cambio de filamento a los " + llvFmt(llv.baseThk) + " mm (capa " + Math.max(1, Math.round(llv.baseThk / (state.layerMM || 0.2))) + "), donde nace el relieve · base " + llvFilDef("filBase").n + " " + llv.filBase.varName + " · relieve " + llvFilDef("filRel").n + " " + llv.filRel.varName}
+     desc: (llv.madre === "clicker" ? "Clicker en UNA pieza · " : "Llavero en UNA pieza · ") + med + " · agujero de argolla Ø " + llvFmt(llv.holeD) + " mm reforzado, hueco real" + (llv.madre === "clicker" ? " · hueco inferior para switch MX de 14 × 14 mm" : "") + " · CAMBIO POR CAPA: pausa y cambio de filamento a los " + llvFmt(llv.baseThk) + " mm (capa " + Math.max(1, Math.round(llv.baseThk / (state.layerMM || 0.2))) + "), donde nace el relieve · base " + llvFilDef("filBase").n + " " + llv.filBase.varName + " · relieve " + llvFilDef("filRel").n + " " + llv.filRel.varName}
   ];
 }
 /* ---------- la interfaz de sus apartados ---------- */
@@ -28407,7 +28608,7 @@ function llvSyncFilUI(){
       llv[which].varName = it.n; llv[which].c = it.c;
       llvFilSig = "";
       llvSyncUI();
-      if(state.product === "llavero3d") buildProduct();
+      if(llvOn()) buildProduct();
       if(typeof qRender === "function") qRender();
     });
     if(txt){
@@ -28450,7 +28651,7 @@ function llvSyncRelExtra(){
         if(rg.gi >= 0) llv.reliefFils[rg.gi] = fil;
         llvFilSig = ""; llvRelExtraSig = "";
         llvSyncUI();
-        if(state.product === "llavero3d") buildProduct();
+        if(llvOn()) buildProduct();
         if(typeof qRender === "function") qRender();
       });
       segIn.appendChild(b);
@@ -28469,7 +28670,7 @@ function llvSyncRelExtra(){
       if(rg.gi >= 0) llv.reliefFils[rg.gi] = fil;
       llvFilSig = ""; llvRelExtraSig = "";
       llvSyncUI();
-      if(state.product === "llavero3d") buildProduct();
+      if(llvOn()) buildProduct();
       if(typeof qRender === "function") qRender();
     });
     var gc = c && c.relGroups ? c.relGroups.filter(function(x){ return x.gi === rg.gi; })[0] : null;
@@ -28485,9 +28686,10 @@ function llvSyncUI(){
   var rt = llvE("llvRoute");
   if(rt) rt.textContent = llv.route === "vector" ? "Entró como VECTOR DIRECTO · sin calco, con sus nodos originales"
     : llv.route === "calco" ? "Entró por CALCO · el trazo manda; ajústalo en «Editar nodos»"
+    : llv.route === "nombre" ? "Entró como NOMBRE PARAMÉTRICO · letras gruesas unidas en una sola pieza; cambia el texto y la pieza se rehace"
     : "Vector directo si el archivo trae trazo (SVG · PDF vectorial) · calco si viene en imagen";
   var nr = llvE("llvNodesRow");
-  if(nr) nr.style.display = llv.model ? "" : "none";
+  if(nr) nr.style.display = (llv.model && !llv.isName) ? "" : "none"; /* (2.46) el nombre no se edita por nodos: se reescribe */
   var ni = llvE("llvNodesInfo");
   if(ni && llv.model){
     var nc = 0;
@@ -28511,7 +28713,11 @@ function llvSyncUI(){
   if(dm){
     if(llvHasPiece()){
       var lay = llv.geo.lay;
-      dm.textContent = "Pieza de " + llvFmt(lay.baseW) + " × " + llvFmt(lay.baseH) + " mm · la marca mide " + llvFmt(lay.artW) + " × " + llvFmt(lay.artH) + " mm desde su trazo · agujero Ø " + llvFmt(llv.holeD) + " mm reforzado";
+      dm.textContent = "Pieza de " + llvFmt(lay.baseW) + " × " + llvFmt(lay.baseH) + " mm · la marca mide " + llvFmt(lay.artW) + " × " + llvFmt(lay.artH) + " mm desde su trazo · agujero Ø " + llvFmt(llv.holeD) + " mm reforzado"
+        + (llv.base === "silueta" ? " · placa sólida con margen de " + llvFmt(lay.silMargin || 2.5) + " mm y el diseño en relieve sobre el frente" : "") /* (2.47) la Silueta se declara como lo que es: respaldo + diseño encima */
+        + (llv.base === "propia" ? " · sin placa creada: el diseño ya es la base, solo lleva su oreja" : "")
+        + (llv.baseNote && llv.base !== "propia" ? " · " + llv.baseNote : "") /* (2.45) la línea que declara el contraste de la base · (2.47) manda también sobre la placa */
+        + (lay.propiaReady && llv.base !== "propia" ? " · Este diseño ya trae su base: ¿lo dejo en Base propia?" : ""); /* (2.48) la sugerencia de Base propia, en una línea y sin cambiar nada en silencio: el diseño ya es una pieza conectada */
     } else dm.textContent = "Sube el logo: la pieza nace de su trazo";
   }
   document.querySelectorAll("#llvModeSeg button").forEach(function(b){
@@ -28527,6 +28733,29 @@ function llvSyncUI(){
   var sig = llv.filBase.type + "|" + llv.filBase.varName + "|" + llv.filRel.type + "|" + llv.filRel.varName + "|" + (llvHasPiece() ? "1" : "0");
   if(sig !== llvFilSig){ llvFilSig = sig; llvSyncFilUI(); }
   llvSyncRelExtra(); /* (2.41) los bloques de filamento por color del relieve, cuando el trazo trae varios lado a lado */
+  /* (2.46) EL PANEL DEL NOMBRE: su tesela se enciende con la
+     puerta abierta o con el nombre puesto; el campo enseña el
+     nombre vigente (sin pisar lo que se está escribiendo), las
+     teselas de nacimiento siguen a la base puesta y la línea de
+     declaración dice lo que la silueta o el grosor no pueden */
+  var np = llvE("llvNamePanel");
+  if(np) np.style.display = (llv.nameOpen || llv.isName) ? "" : "none";
+  var bn46 = llvE("btnLlvNombre");
+  if(bn46) bn46.classList.toggle("sel", !!llv.isName);
+  var ni46 = llvE("llvNameInput");
+  if(ni46 && document.activeElement !== ni46) ni46.value = llv.nameText || "";
+  document.querySelectorAll("#llvNameBaseSeg .cjmodel").forEach(function(b){
+    b.classList.toggle("sel", b.getAttribute("data-llvnamebase") === llv.base);
+  });
+  var nw = llvE("llvNameWarnRow"), nwt = llvE("llvNameWarnTxt");
+  if(nw && nwt){ var w46 = llvNameWarn(); nw.style.display = w46 ? "" : "none"; nwt.textContent = w46; }
+  var nt46 = llvE("llvNameTxt");
+  if(nt46) nt46.textContent = llv.isName
+    ? "«" + llv.nameText + "» · " + (llv.nameOuters === 1 ? "una sola pieza unida" : llv.nameOuters + " piezas en su contorno") + " · su color se declara en el paso 3 · Piezas, como el logo"
+    : "Letras gruesas unidas en una sola pieza · el ancho manda abajo, en «Base»";
+  if(typeof llvnSyncUI === "function") llvnSyncUI(); /* (2.48) la madre Nombres sincroniza sus teselas y líneas con la misma pasada */
+  var ct48 = llvE("llvClkTxt");
+  if(ct48 && llv.madre === "clicker") ct48.textContent = "Clicker" + (llv.model ? " · diseño encima: «" + (llv.name || "logo") + "»" : ": sube tu diseño en «Logo»") + " · caja con hueco inferior de 14 × 14 mm para su switch MX · el switch va declarado como insumo en la receta";
 }
 /* ---------- cableado de sus controles ---------- */
 (function llvWire(){
@@ -28538,6 +28767,36 @@ function llvSyncUI(){
   });
   var bs = llvE("btnLlvSnack");
   if(bs) bs.addEventListener("click", llvLoadSnack); /* (2.40) la tesela del ejemplo precargado SNACK */
+  /* (2.46) LA TESELA «NOMBRE»: abre su panel y pone el cursor en
+     el campo; escribir regenera la pieza (con su pausa corta,
+     para no recomponer a media palabra) y «Crear» la asienta */
+  var bnm = llvE("btnLlvNombre");
+  if(bnm) bnm.addEventListener("click", function(){
+    llv.nameOpen = !llv.nameOpen || llv.isName;
+    llvSyncUI();
+    var inp = llvE("llvNameInput");
+    if(inp) inp.focus();
+  });
+  var nInp = llvE("llvNameInput"), nTimer = null;
+  if(nInp){
+    nInp.addEventListener("input", function(){
+      if(nTimer) clearTimeout(nTimer);
+      nTimer = setTimeout(function(){ llvApplyName(nInp.value); }, 450);
+    });
+    nInp.addEventListener("change", function(){
+      if(nTimer) clearTimeout(nTimer);
+      llvApplyName(nInp.value);
+    });
+  }
+  var bgo = llvE("btnLlvNameGo");
+  if(bgo) bgo.addEventListener("click", function(){ if(nInp) llvApplyName(nInp.value); });
+  document.querySelectorAll("#llvNameBaseSeg .cjmodel").forEach(function(b){
+    b.addEventListener("click", function(){
+      llv.base = b.getAttribute("data-llvnamebase") || "silueta";
+      llv.tabC = null; llv.reliefOff = {x: 0, y: 0}; llv.dragMsg = ""; /* base nueva = oreja y letras en su lugar de nacimiento, como en el seg de Base */
+      llvRebuild();
+    });
+  });
   document.querySelectorAll("#llvBaseSeg .cjmodel").forEach(function(b){
     b.addEventListener("click", function(){
       llv.base = b.getAttribute("data-llvbase") || "silueta";
@@ -28590,17 +28849,176 @@ function llvSyncUI(){
   var bq = llvE("btnLlvQuitar");
   if(bq) bq.addEventListener("click", function(){
     llv.model = null; llv.groups = null; llv.svgUrl = ""; llv.name = ""; llv.route = ""; llv.block = ""; llv.geo = null;
+    llv.isName = false; llv.nameOuters = 0; /* (2.46) quitar el trazo también apaga la puerta Nombre */
     llvSyncUI();
-    if(state.product === "llavero3d") buildProduct();
+    if(llvOn()) buildProduct();
     if(typeof qRender === "function") qRender();
   });
   llvSyncUI();
 })();
+/* ════════════════════════════════════════════════════════════════
+   (2.48) LA MADRE «NOMBRES» Y LA MADRE «CLICKERS» DEL APARTADO
+   «LLAVEROS 3D» (MAPA CERRADO POR WICHO, 2026-12-22 20:24).
+   La 2.47 dejó la madre de nombres declarada en el marcado
+   (#llvnSec, sus teselas de tipografía y sus controles) pero sin
+   su módulo: llvnEnter/llvnReset* se llamaban y no existían. Aquí
+   viven, SOBRE EL MISMO MOTOR llv del logo: el nombre entra como
+   UN TRAZO MÁS (llvApplyName → llvSetNameModel → llvLayout) y
+   comparte bases, Piezas, cotización y paso 5 — sin ruta paralela.
+   El Clicker entra igual: madre «clicker» del mismo estado, con
+   su caja, su hueco de switch y su insumo declarado.
+   ════════════════════════════════════════════════════════════════ */
+function llvnEnter(){
+  llv = llvFactory();
+  llv.madre = "nombre";
+  llv.base = "silueta"; /* su nacimiento: la placa con margen detrás de las letras unidas */
+  if(typeof ensureParamLibs === "function") ensureParamLibs();
+  llvSyncUI();
+  llvApplyName("WICHO"); /* el nombre de nacimiento del apartado, como el isotipo lo es del logo */
+}
+function llvnResetDiseno(){
+  var keepB = llv.filBase, keepR = llv.filRel, keepM = llv.mode;
+  var keepT = llv.nameText || "WICHO", keepF = llv.nameFont, keepS = llv.nameSpace, keepBo = llv.nameBold, keepBw = llv.bordeW, keepBase = llv.base;
+  llv = llvFactory();
+  llv.madre = "nombre";
+  llv.filBase = keepB; llv.filRel = keepR; llv.mode = keepM; /* lo declarado en Acabado se conserva, como en el logo */
+  llv.nameFont = keepF; llv.nameSpace = keepS; llv.nameBold = keepBo; llv.bordeW = keepBw; llv.base = keepBase;
+  if(typeof ensureParamLibs === "function") ensureParamLibs();
+  llvSyncUI();
+  llvApplyName(keepT);
+}
+function llvnResetProducto(){
+  llv = llvFactory();
+  llv.madre = "nombre";
+  llv.base = "silueta";
+  if(typeof ensureParamLibs === "function") ensureParamLibs();
+  llvSyncUI();
+  llvApplyName("WICHO");
+}
+function llvClickerEnter(){
+  llv = llvFactory();
+  llv.madre = "clicker";
+  if(typeof ensureParamLibs === "function") ensureParamLibs();
+  llvLoadDefault(); /* nace con el isotipo encima de su caja; la puerta «Logo» lo cambia */
+  llvSyncUI();
+}
+function llvnSyncUI(){
+  var on = (state.product === "llaveros");
+  document.querySelectorAll("#llvnFontSeg .cjmodel").forEach(function(b){
+    b.classList.toggle("sel", b.getAttribute("data-llvnfont") === llv.nameFont);
+  });
+  var inp = llvE("llvnInput");
+  if(inp && document.activeElement !== inp) inp.value = llv.nameText || "";
+  var sp = llvE("llvnSpace"), spv = llvE("llvnSpaceV");
+  if(sp && document.activeElement !== sp) sp.value = String(llv.nameSpace || 0);
+  if(spv) spv.textContent = llvFmt(llv.nameSpace || 0) + " mm";
+  var bo = llvE("llvnBold"), bov = llvE("llvnBoldV");
+  if(bo && document.activeElement !== bo) bo.value = String(llv.nameBold || 0);
+  if(bov) bov.textContent = "+" + llvFmt(llv.nameBold || 0) + " mm";
+  /* las filas de aviso (.warnrow) se enseñan con la clase .show
+     de la casa, no con el estilo en línea: sin la clase, la regla
+     CSS las mantiene en display:none aunque el estilo se limpie */
+  function warnShow(el, show){ if(!el) return; el.classList.toggle("show", !!show); el.style.display = show ? "" : "none"; }
+  var mr = llvE("llvnMissRow"), mt = llvE("llvnMissTxt");
+  if(mr && mt){
+    var miss = llv.nameMissing ? Array.from(llv.nameMissing) : [];
+    warnShow(mr, on && miss.length);
+    if(miss.length) mt.textContent = "La tipografía «" + (LLVN_FONT_NAMES[llv.nameFont] || llv.nameFont) + "» no trae " + miss.map(function(c){ return "«" + c + "»"; }).join(", ") + ": ese carácter no se trazó — prueba otra tipografía";
+  }
+  var wr = llvE("llvnWarnRow"), wt = llvE("llvnWarnTxt");
+  if(wr && wt){
+    var w = (on && llv.isName) ? llvNameWarn() : "";
+    warnShow(wr, !!w);
+    wt.textContent = w;
+  }
+  var br = llvE("llvnBlockRow"), bt = llvE("llvnBlockTxt");
+  if(br && bt){ warnShow(br, on && llv.block); bt.textContent = llv.block || ""; }
+  var tx = llvE("llvnTxt");
+  if(tx){
+    tx.textContent = llv.isName
+      ? "«" + llv.nameText + "» · " + (llv.nameOuters === 1 ? "una sola pieza unida" : llv.nameOuters + " piezas en su contorno") + " · entra por el mismo motor del logo: sus bases, Piezas y paso 5 son los del Llavero"
+      : "Escribe el nombre: las letras nacen unidas en una sola pieza, con sus huecos";
+  }
+  /* las bases del nombre: la fila del logo se esconde y la suya manda */
+  var rowLogo = llvE("llvBaseSegRow"), rowNom = llvE("llvnBaseSegRow");
+  if(rowLogo) rowLogo.style.display = on ? "none" : "";
+  if(rowNom) rowNom.style.display = on ? "" : "none";
+  document.querySelectorAll("#llvnBaseSeg .cjmodel").forEach(function(b){
+    b.classList.toggle("sel", b.getAttribute("data-llvnbase") === llv.base);
+  });
+  var bOpt = llvE("llvnBordeOptRow"), bTg = llvE("llvnBordeToggle"), bRow = llvE("llvnBordeRow");
+  if(bOpt) bOpt.style.display = on ? "" : "none";
+  if(bTg) bTg.classList.toggle("sel", llv.base === "borde");
+  if(bRow) bRow.style.display = (on && llv.base === "borde") ? "" : "none";
+  var bw = llvE("llvnBordeW"), bwv = llvE("llvnBordeWV");
+  if(bw && document.activeElement !== bw) bw.value = String(llv.bordeW || 2);
+  if(bwv) bwv.textContent = llvFmt(llv.bordeW || 2) + " mm";
+  if(tx && llv.isName && llv.base === "borde")
+    tx.textContent += " · con borde conector de " + llvFmt(llv.bordeW || 2) + " mm uniendo las letras, sin placa completa";
+}
+(function llvnWire(){
+  var inp = llvE("llvnInput"), timer = null;
+  function apply(v){ llvApplyName(v); }
+  if(inp){
+    inp.addEventListener("input", function(){ if(timer) clearTimeout(timer); timer = setTimeout(function(){ apply(inp.value); }, 450); });
+    inp.addEventListener("change", function(){ if(timer) clearTimeout(timer); apply(inp.value); });
+  }
+  var go = llvE("btnLlvNGo");
+  if(go) go.addEventListener("click", function(){ if(inp) apply(inp.value); });
+  document.querySelectorAll("#llvnFontSeg .cjmodel").forEach(function(b){
+    b.addEventListener("click", function(){
+      llv.nameFont = b.getAttribute("data-llvnfont") || "chewy";
+      llvnSyncUI();
+      if(llv.nameText) llvApplyName(llv.nameText); /* cambiar de tipografía regenera el nombre como trazo real */
+    });
+  });
+  var spT = null, boT = null;
+  var sp = llvE("llvnSpace");
+  if(sp) sp.addEventListener("input", function(){
+    llv.nameSpace = parseFloat(sp.value) || 0;
+    var v = llvE("llvnSpaceV"); if(v) v.textContent = llvFmt(llv.nameSpace) + " mm";
+    if(spT) clearTimeout(spT);
+    spT = setTimeout(function(){ if(llv.nameText) llvApplyName(llv.nameText); }, 500);
+  });
+  var bo = llvE("llvnBold");
+  if(bo) bo.addEventListener("input", function(){
+    llv.nameBold = parseFloat(bo.value) || 0;
+    var v = llvE("llvnBoldV"); if(v) v.textContent = "+" + llvFmt(llv.nameBold) + " mm";
+    if(boT) clearTimeout(boT);
+    boT = setTimeout(function(){ if(llv.nameText) llvApplyName(llv.nameText); }, 500);
+  });
+  document.querySelectorAll("#llvnBaseSeg .cjmodel").forEach(function(b){
+    b.addEventListener("click", function(){
+      llv.base = b.getAttribute("data-llvnbase") || "silueta";
+      llv.tabC = null; llv.reliefOff = {x: 0, y: 0}; llv.dragMsg = "";
+      llvRebuild();
+      llvnSyncUI();
+    });
+  });
+  var tg = llvE("llvnBordeToggle");
+  if(tg) tg.addEventListener("click", function(){
+    llv.base = (llv.base === "borde") ? "silueta" : "borde";
+    llv.tabC = null; llv.reliefOff = {x: 0, y: 0}; llv.dragMsg = "";
+    llvRebuild();
+    llvnSyncUI();
+  });
+  var bw = llvE("llvnBordeW");
+  if(bw) bw.addEventListener("input", function(){
+    llv.bordeW = parseFloat(bw.value) || 2;
+    var v = llvE("llvnBordeWV"); if(v) v.textContent = llvFmt(llv.bordeW) + " mm";
+    if(llv.base === "borde") llvRebuild();
+  });
+})();
+window.__llvn = {enter: llvnEnter, sync: llvnSyncUI, fonts: LLVN_FONT_NAMES, missing: llvnMissingChars};
+window.__llvClicker = {enter: llvClickerEnter};
+
 /* la firma del trabajo del paso 5 y la sonda de la casa */
 window.__llvSig = function(){
   try{
-    if(state.product !== "llavero3d") return "";
-    return "llv|" + (llv.svgUrl ? llv.svgUrl.length : 0) + "|" + llv.base + "|" + llv.mode + "|" + llv.widthMm + "|" + llv.baseThk + "|" + llv.reliefH + "|" + llv.holeD
+    if(!llvOn()) return "";
+    return "llv|" + llv.madre + "|" + (llv.svgUrl ? llv.svgUrl.length : 0) + "|" + llv.base + "|" + llv.mode + "|" + llv.widthMm + "|" + llv.baseThk + "|" + llv.reliefH + "|" + llv.holeD /* (2.48) la madre (logo · nombre · clicker) también firma el paso 5 */
+      + "|N:" + (llv.isName ? llv.nameText : "") /* (2.46) el nombre puesto viaja en la firma del paso 5 */
+      + "|F:" + (llv.madre === "nombre" ? llv.nameFont + ":" + llv.nameSpace + ":" + llv.nameBold + ":" + llv.bordeW : "") /* (2.47) en la madre Llaveros, su tipografía y sus controles de letra también firman el paso 5 */
       + "|" + (llv.tabC ? llv.tabC.x.toFixed(1) + "," + llv.tabC.y.toFixed(1) : "def") + "|" + llv.reliefOff.x.toFixed(1) + "," + llv.reliefOff.y.toFixed(1)
       + "|" + llv.filBase.type + ":" + llv.filBase.varName + "|" + llv.filRel.type + ":" + llv.filRel.varName
       + "|" + Object.keys(llv.reliefFils || {}).sort().map(function(k){ return k + ":" + llv.reliefFils[k].varName; }).join(",");
@@ -28609,6 +29027,7 @@ window.__llvSig = function(){
 window.__llv = {state: function(){ return llv; }, setVector: llvSetVector, traceImage: llvTraceImage,
   layout: llvLayout, calc: llvCalc, partidas: llvPartidas, files: llvStlFiles, rebuild: llvRebuild, enter: llvEnter,
   snack: llvLoadSnack, defecto: llvLoadDefault,
+  nombre: llvApplyName, nombreWarn: llvNameWarn, /* (2.46) la puerta Nombre, conducible por la sonda */
   dragHit: llvDragHit, dragDelta: llvDragDelta, dragSettle: llvDragSettle};
 
 
@@ -30129,7 +30548,7 @@ setInterval(function(){
         if(!isUpload || isCG || mmFromBoard) return;
         if(typeof projRestoring !== "undefined" && projRestoring) return;
         if(!state.designImg || state.designIsDefault) return;
-        if(state.product === "print3d" || state.product === "llavero3d") return;
+        if(state.product === "print3d" || state.product === "llavero3d" || state.product === "llaveros" || state.product === "clicker") return;
         if(state.embalajes || state.esferasProd) return;
         var imgLike = state.designRaster || /\.svg$/i.test(name || "") || /^data:image\/svg/i.test(srcUrl || "");
         if(!imgLike) return;
