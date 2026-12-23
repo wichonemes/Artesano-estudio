@@ -1,794 +1,4 @@
-city = v; }
-/* Logo grande de la apertura/cierre del guion: v va de 0 (apagado)
-   a 1 (iluminado del todo). El mismo valor lo pinta el grabador en
-   el video, y mientras el logo grande manda, la marca chica de la
-   esquina se retira para no duplicar el logo en pantalla. */
-var cineLogoEl = document.getElementById("cineLogos"); /* 1.78: el fundido/enfoque mueve el CONTENEDOR (admite el logo de colaboración) */
-var cineLogoVal = 0;
-function setCineLogo(v){
-  cineLogoVal = v;
-  if(cineLogoEl){
-    cineLogoEl.style.opacity = v;
-    cineLogoEl.style.filter = "brightness(" + (0.35 + 0.65*v).toFixed(2) + ")";
-    cineLogoEl.style.transform = "translate(-50%,-50%) scale(" + (0.97 + 0.03*v).toFixed(3) + ")";
-  }
-  var lo = document.getElementById("logoOverlay");
-  if(lo) lo.style.opacity = v > 0.02 ? String(Math.max(0, 1 - v*1.6)) : "";
-}
-function setCineGhost(v){
-  cineGhostVal = v;
-  if(cineGhostEl){ cineGhostEl.style.opacity = v; if(v <= 0) cineGhostEl.style.clipPath = ""; }
-}
-/* Disolvencia con fantasma: al cambiar de toma se congela el último
-   cuadro de la escena que sale y queda flotando sobre la que entra,
-   desvaneciéndose — la escena anterior se va mientras la nueva ya
-   está entrando, como pidió Wicho. */
-function cineCaptureGhost(){
-  /* el fantasma se congela si la transición del SIGUIENTE corte lo usa */
-  var nextTr = cineGapTr(cine.shot + 1);
-  if(["disolvencia","cruzado","barrido","whip","iris"].indexOf(nextTr) < 0 || !cineGhostEl) return;
-  try{
-    renderer.render(scene, camera);
-    cineGhostEl.src = renderer.domElement.toDataURL("image/jpeg", 0.72);
-    cineGhostEl.style.opacity = 0.92;
-    cineGhostVal = 0.92;
-  }catch(e){}
-}
-function setCineBlur(v){
-  cineBlurVal = v;
-  renderer.domElement.style.filter = v > 0.15 ? "blur(" + v.toFixed(1) + "px)" : "";
-}
-function designFrontRy(){
-  if(isGarment()) return GZ()[state.shirtZone].view;
-  if(state.product==="bolsa") return state.bagSide==="atras" ? Math.PI : 0;
-  if(state.product==="taza" && state.mugZone==="asa") return -1.85;
-  if(state.product==="taza") return Math.PI/2; /* el frente de la taza es −X: la imagen se centra opuesta al asa */
-  return 0;
-}
-function cineShotDefs(){
-  var fr = designFrontRy();
-  function P(ry, rx, z, x){ return {ry:ry, rx:rx, z:z, x:x||0}; }
-  return {
-    /* Tomas de nivel PUBLICITARIO, no movimientos simples: cada una
-       combina viaje, altura, zoom y desplazamiento lateral para que
-       la luz acaricie el acabado (metalizados y glitter lucen al
-       moverse) y el encuadre viva en tres cuartos. Nada de tomas
-       planas sin movimiento ni ángulos que deformen la pieza.
-       AMPLITUDES MEDIDAS (queja de Wicho: unas tomas se veían
-       acartonadas — cámara congelada — y otras giraban y hacían
-       zoom in/out rápido como juguete): ningún giro pasa de ~85°
-       por toma, los barridos de inclinación son cortos y TODA toma
-       respira con una deriva mínima: ninguna pose inicial es igual
-       a la final. Las tomas GENERALES empujan poco (~1.5×); las de
-       DETALLE al estampado (dolly-in, macro, rack, aterrizaje) sí
-       se acercan «lo más cerca» — hasta ~3× — porque su mira es el
-       diseño: el estampado llena el cuadro y da el efecto de
-       intriga que pidió Wicho. */
-    dron:        {n:"Dron · de abajo hacia arriba", a:P(fr-0.28,-0.32,1.10,-0.10), b:P(fr+0.28,0.38,1.05,0.10)},
-    aterrizaje:  {n:"Dron que aterriza en el detalle", a:P(fr+0.30,0.55,1.02), b:P(fr,0.04,2.30)},
-    revelado:    {n:"Revelado · sube desde abajo", a:P(fr-0.20,-0.40,1.12), b:P(fr+0.14,0.10,1.03)},
-    borde:       {n:"Revelado desde detrás del borde", a:P(fr+1.80,0.10,1.22), b:P(fr+0.32,0.05,1.05)},
-    orbita34:    {n:"Órbita 3/4 pausada", a:P(fr-0.42,0.09,1.02), b:P(fr+0.55,0.10,1.10)},
-    heroeBajo:   {n:"Órbita baja · héroe", a:P(fr-0.74,-0.32,1.05), b:P(fr+0.74,-0.27,1.10)},
-    zoomin:      {n:"Dolly-in lento al estampado", a:P(fr-0.07,0.04,1.12), b:P(fr+0.02,0.03,2.55)},
-    zoomout:     {n:"Zoom out lento", a:P(fr-0.04,0.05,1.44), b:P(fr+0.06,0.05,0.98)},
-    traveling:   {n:"Travelling lateral con parallax", a:P(fr+0.30,0.05,1.06,-0.55), b:P(fr-0.18,0.05,1.06,0.55)},
-    rasante:     {n:"Barrido rasante · textura y acabado", a:P(fr-0.52,0.02,1.95,-0.30), b:P(fr+0.36,0.02,1.95,0.30)},
-    picado:      {n:"Picado · desde arriba", a:P(fr+0.32,0.18,1.08), b:P(fr+0.32,0.55,1.12)},
-    contrapicado:{n:"Contrapicado · héroe desde abajo", a:P(fr-0.28,-0.10,1.06), b:P(fr-0.20,-0.32,1.16)},
-    acercamiento:{n:"Acercamiento lento", a:P(fr+0.10,0.05,1.00), b:P(fr+0.14,0.05,2.05)},
-    macro:       {n:"Macro al estampado", a:P(fr-0.03,0.04,1.85,-0.06), b:P(fr+0.03,0.04,3.05,0.06)},
-    macroRack:   {n:"Macro con rack focus", a:P(fr-0.05,0.04,1.95), b:P(fr+0.05,0.04,2.85), rack:true},
-    vertigo:     {n:"Giro con zoom · suave", a:P(fr-0.58,0.06,1.04), b:P(fr+0.58,0.06,1.26)},
-    contorno:    {n:"Paneo que sigue el contorno", a:P(fr-0.72,0.05,1.85), b:P(fr+0.72,0.05,1.85)},
-    rack:        {n:"Enfoque con desenfoque", a:P(fr-0.06,0.02,2.10), b:P(fr+0.06,0.03,2.45), rack:true},
-    frontal:     {n:"Frontal con empuje suave", a:P(fr-0.04,0.03,1.00), b:P(fr+0.04,0.03,1.16)},
-    general:     {n:"Plano general · producto completo", a:P(fr-0.30,0.06,0.82), b:P(fr+0.30,0.06,0.82)},
-    apertura:    {n:"Apertura y cierre · la caja armada", a:P(fr-0.55,0.55,1.12), b:P(fr+0.55,0.45,1.02), fold:true}, /* DESDE ARRIBA (1.30): la misma toma del guion por zonas — 3/4 alto para ver la caja abrirse */
-    lateral:     {n:"Lateral con deriva suave", a:P(fr+Math.PI/2-0.16,0.05,1.02), b:P(fr+Math.PI/2+0.16,0.05,1.02)},
-    cenital:     {n:"Vista cenital", a:P(fr+0.25,0.48,1.04), b:P(fr+0.25,0.88,1.08)},
-    orbita360:   {n:"Órbita pausada 180°", a:P(fr-0.15,0.08,1.02), b:P(fr-0.15+Math.PI,0.08,1.02)}
-  };
-}
-var CINE_ORDER = ["dron","aterrizaje","revelado","borde","orbita34","heroeBajo","zoomin","zoomout","traveling","rasante","picado","contrapicado","acercamiento","macro","macroRack","vertigo","contorno","rack","frontal","general","lateral","cenital","orbita360","apertura"];
-/* ===== Cine según las zonas con diseño: el GUION =====
-   La secuencia sigue el guion de presentación de producto que
-   pidió Wicho, adaptable a cada producto según sus zonas con
-   diseño: (1) apertura en negro con el logo de Artesano Digital
-   al centro iluminándose poco a poco y revelado del producto,
-   (2) giro lento del producto completo, (3) detalle del estampado
-   del frente, (4) disolvencia al de atrás, (5) recorrido por los
-   demás estampados en orden natural (mangas/costados, gorro,
-   bajos) y (6) cierre en héroe con fundido a negro y el logo.
-   Zona sin diseño se salta; con un solo estampado el guion se
-   acorta solo, sin rellenar con tomas repetidas. Sin diseños, el
-   cine usa la lista manual de siempre, también envuelta en la
-   apertura y el cierre con logo. El mismo playlist corre en vivo
-   y en el video grabado. */
-var cineZonasOn = true;
-function cineZonePose(zone){
-  if(isGarment()){
-    var Z = GZ()[zone]; if(!Z) return {ry:0, rx:0.03, z:1.5};
-    var rx = 0.04;
-    if(zone.indexOf("bajo") === 0) rx = 0.30;
-    if(zone === "canguro") rx = 0.24; /* (3.08) la bolsa va baja en el frente: la toma se inclina un poco hacia ella, como con los bajos */
-    if(zone === "frente") rx = 0.14; /* (3.27) «Todo el frente» cruza pecho y bolsa: la toma se inclina a medias, entre el pecho y la canguro */
-    if(zone === "gorro") rx = 0.36;
-    if(zone.indexOf("manga") === 0) rx = 0.02;
-    return {ry:Z.view, rx:rx, z:1.52};
-  }
-  if(state.product === "taza"){
-    if(zone === "asa") return {ry:-1.85, rx:0.05, z:1.50};
-    if(zone === "base") return {ry:Math.PI / 2, rx:-0.55, z:1.45};
-    return {ry:Math.PI / 2, rx:0.03, z:1.45};
-  }
-  if(state.product === "termo"){
-    if(zone === "tapa") return {ry:0.45, rx:0.64, z:1.38};
-    return {ry:0, rx:0.03, z:1.45};
-  }
-  if(state.product === "bolsa") return {ry: zone === "atras" ? Math.PI : 0, rx:0.03, z:1.45};
-  return {ry:0, rx:0.15, z:1.50};
-}
-/* Punto del ESTAMPADO de una zona, en el espacio del grupo ya
-   centrado y girado a la vista de su toma: la mira de las tomas de
-   detalle apunta AHÍ y no al centro de la pieza. Solo así el
-   acercamiento puede ser «lo más cerca» sin perder el diseño del
-   cuadro — el efecto de intriga que pidió Wicho: el estampado llena
-   la pantalla, no se alcanza a ver qué es, y la intriga se resuelve
-   cuando la cámara abre al plano general. En prendas el punto sale
-   del campo medido de la propia malla (centro de la zona sobre su
-   superficie); en los demás productos, de su geometría conocida. */
-function cineZoneAnchor(zone, ry){
-  try{
-    var C = productGroup.userData.center || new THREE.Vector3();
-    var p = null;
-    if(isGarment()){
-      var fld = GF() ? GF()[zone] : null, Z = GZ()[zone];
-      if(!fld || !Z) return null;
-      if(fld.sleeve){
-        var sv = fld.sleeve;
-        p = sv.A.clone().addScaledVector(sv.axis, sv.t0).addScaledVector(sv.n, sv.fnC(sv.t0, 0) + 0.03);
-      } else {
-        p = fld.o.clone().addScaledVector(fld.u, Z.cu).addScaledVector(fld.v, Z.cv).addScaledVector(fld.n, fld.fn(Z.cu, Z.cv) + 0.03);
-      }
-    }
-    else if(state.product === "taza"){
-      if(zone === "asa") p = new THREE.Vector3(1.30, 0.05, 0);
-      else if(zone === "base") p = new THREE.Vector3(0, -0.86, 0);
-      else p = new THREE.Vector3(-0.84, 0.10, 0);
-    }
-    else if(state.product === "termo"){
-      if(zone === "tapa") p = new THREE.Vector3(0, 1.02, 0);
-      else p = new THREE.Vector3(0, 0.02, 0.52);
-    }
-    else if(state.product === "bolsa"){ var AB = AREAS.bolsa; p = new THREE.Vector3(0, AB.cy || 0, zone === "atras" ? -AB.z : AB.z); }
-    else if(state.product === "placa"){ p = new THREE.Vector3(0, 0, 0.10); }
-    if(!p) return null;
-    p.sub(C).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry || 0);
-    return {tx:p.x, ty:p.y};
-  }catch(e){ return null; }
-}
-/* ===== CUADRANTES del área de impresión =====
-   El área de cada zona se divide en una rejilla de 3 × 3 (arriba /
-   centro / abajo × izquierda / centro / derecha) y cada DISEÑO
-   puesto se ubica en su sector según dónde quedó DENTRO del área
-   — no en el centro de la zona, que era lo de antes: un estampado
-   chico en una esquina salía del cuadro al acercar la cámara. Con
-   el sector ubicado, la toma de detalle apunta su mira al centro
-   real del diseño y el plano sale bien encuadrado siempre. */
-function cineSectorName(nx, ny){
-  var col = nx < 1/3 ? "izquierda" : nx > 2/3 ? "derecha" : "centro";
-  var row = ny > 2/3 ? "arriba" : ny < 1/3 ? "abajo" : "centro";
-  if(row === "centro" && col === "centro") return "al centro";
-  if(col === "centro") return row + " al centro";
-  if(row === "centro") return "al centro a la " + col;
-  return row + " a la " + col;
-}
-/* Foco de UN diseño concreto de una zona: su punto sobre la pieza
-   (misma convención que cineZoneAnchor: relativo al centro real
-   de la pieza y girado a la vista de la zona) y su posición
-   normalizada (nx, ny) dentro del área de impresión, de donde
-   sale su cuadrante. La posición sale de la capa misma (snap):
-   en prendas, sus coordenadas dentro de la zona; en la taza y el
-   termo, su desplazamiento dentro del cilindro envolvente; en la
-   bolsa y la placa, su posición sobre la cara. */
-function cineDesignFocus(zone, snap){
-  try{
-    var C = productGroup.userData.center || new THREE.Vector3();
-    var ry = cineZonePose(zone).ry;
-    var Y = new THREE.Vector3(0, 1, 0);
-    var p = null, nx = 0.5, ny = 0.5;
-    var sx = snap && snap.x != null ? snap.x : null;
-    var sy = snap && snap.y != null ? snap.y : null;
-    function clamp01(v){ return Math.max(0, Math.min(1, v)); }
-    if(isGarment()){
-      var Z = GZ()[zone], fld = GF() ? GF()[zone] : null;
-      if(!Z) return null;
-      if(fld && fld.sleeve){
-        /* manga envolvente: a lo largo del brazo manda el hombro
-           (arriba) contra la bocamanga/puño (abajo); alrededor del
-           tubo, el ángulo desde el frente visible */
-        var sv = fld.sleeve;
-        var along = (sx != null ? sx : Z.cu) - Z.cu;
-        var t = sv.t0 + along;
-        var ang = THREE.MathUtils.clamp(sy || 0, -1.25, 1.25);
-        var rad = sv.fnC(t, ang) + 0.03;
-        p = sv.A.clone().addScaledVector(sv.axis, t)
-          .addScaledVector(sv.n, Math.cos(ang) * rad)
-          .addScaledVector(sv.v, Math.sin(ang) * rad);
-        nx = 0.5 + ang / 2.5;
-        ny = 0.5 - THREE.MathUtils.clamp(along / Math.max(0.2, Z.w), -0.5, 0.5);
-      } else if(fld){
-        var u = sx != null ? sx : Z.cu, v = sy != null ? sy : Z.cv;
-        p = fld.o.clone().addScaledVector(fld.u, u).addScaledVector(fld.v, v).addScaledVector(fld.n, fld.fn(u, v) + 0.03);
-        nx = (u - (Z.cu - Z.w / 2)) / Math.max(0.05, Z.w);
-        ny = (v - (Z.cv - Z.h / 2)) / Math.max(0.05, Z.h);
-      }
-    }
-    else if(state.product === "taza" && zone === "asa"){
-      var dyA = snap ? (snap.asaDy || 0) : 0;
-      p = new THREE.Vector3(1.30, 0.10 + dyA, 0);
-      nx = 0.5; ny = 0.5 + dyA / 0.32;
-    }
-    else if(state.product === "taza" && zone === "base"){
-      var bx = snap ? (snap.bx || 0) : 0, by = snap ? (snap.by || 0) : 0;
-      p = new THREE.Vector3(bx * 0.5, -0.86, -by * 0.5);
-      nx = 0.5 + bx; ny = 0.5 + by;
-    }
-    else if(state.product === "taza" || state.product === "termo"){
-      if(zone === "tapa"){ p = new THREE.Vector3(0, 1.02, 0); }
-      else {
-        /* cilindro envolvente: el diseño se mueve DENTRO del área
-           con los desplazamientos de su textura (cx alrededor,
-           cy en vertical); su centro real sale de esos dos datos */
-        var cc = CURVED[state.product]; if(!cc) return null;
-        var cx = snap ? (snap.cx != null ? snap.cx : (snap.x || 0)) : 0;
-        var cy = snap ? (snap.cy != null ? snap.cy : (snap.y || 0)) : 0;
-        var sc = snap && snap.scale ? snap.scale : 1;
-        var rAvg = (cc.rt + cc.rb) / 2;
-        var ang2 = THREE.MathUtils.clamp(-cx * cc.h * sc / rAvg, -1.15, 1.15);
-        var base = state.product === "taza" ? new THREE.Vector3(-rAvg, cc.y, 0) : new THREE.Vector3(0, cc.y, rAvg);
-        p = base.applyAxisAngle(Y, ang2);
-        p.y = THREE.MathUtils.clamp(cc.y - cy * sc * cc.h, cc.y - cc.h * 0.55, cc.y + cc.h * 0.55);
-        nx = 0.5 + ang2 / 2.3;
-        ny = 0.5 + (p.y - cc.y) / cc.h;
-      }
-    }
-    else if(state.product === "bolsa"){
-      var A = AREAS.bolsa;
-      var px = sx || 0, py = sy != null ? sy : A.cy;
-      p = new THREE.Vector3(px, py, zone === "atras" ? -A.z : A.z);
-      nx = 0.5 + px / A.w; ny = 0.5 + (py - A.cy) / A.h;
-    }
-    else if(state.product === "placa"){
-      var pw = pieceWorldSize();
-      var qx = sx || 0, qy = sy || 0;
-      p = new THREE.Vector3(qx, qy, 0.10);
-      nx = 0.5 + qx / Math.max(0.2, pw.w); ny = 0.5 + qy / Math.max(0.2, pw.h);
-    }
-    if(!p) return null;
-    p.sub(C).applyAxisAngle(Y, ry || 0);
-    return {tx:p.x, ty:p.y, nx:clamp01(nx), ny:clamp01(ny)};
-  }catch(e){ return null; }
-}
-/* Las capas (diseños) puestos en una zona, en su orden de pila:
-   cada una recibe su propia toma de detalle con su cuadrante */
-function cineZoneEntries(zone){
-  try{
-    if(isGarment()) return zoneLayerList(zone);
-    if(state.product === "taza") return mugLayerList(zone);
-    if(state.product === "termo" && zone !== "cuerpo") return []; /* la tapa no lleva diseño: su toma va al centro de la zona */
-    var all = appliedEntries();
-    if(state.product === "bolsa"){
-      return all.filter(function(e){ return (zone === "atras") === !!(e.snap && e.snap.bagSide === "atras"); }).map(function(e){ return e.snap; });
-    }
-    return all.map(function(e){ return e.snap; });
-  }catch(e){ return []; }
-}
-function cineZonesPresent(){
-  var entries = [];
-  try{ entries = appliedEntries(); }catch(e){}
-  var zones = [];
-  function add(z, n){ for(var i = 0; i < zones.length; i++) if(zones[i].z === z) return; zones.push({z:z, n:n}); }
-  if(isGarment()){
-    var seen = {};
-    entries.forEach(function(e){ seen[e.zone] = e.zoneName; });
-    ["pecho","canguro","frente","mangaIzq","mangaDer","bajoFrente","espalda","bajoEspalda","gorro"].forEach(function(z){ if(seen[z]) add(z, seen[z]); });
-    Object.keys(seen).forEach(function(z){ add(z, seen[z]); });
-  } else if(state.product === "taza"){
-    var seen2 = {};
-    entries.forEach(function(e){ seen2[e.zone] = e.zoneName; });
-    ["cuerpo","asa","base"].forEach(function(z){ if(seen2[z]) add(z, seen2[z]); });
-  } else if(state.product === "termo"){
-    if(entries.length) add("cuerpo", "Cuerpo");
-    add("tapa", "Tapa");
-  } else if(state.product === "bolsa"){
-    var f = false, b = false;
-    entries.forEach(function(e){ if(e.snap && e.snap.bagSide === "atras") b = true; else f = true; });
-    if(f) add("adelante", "Frente");
-    if(b) add("atras", "Atrás");
-  } else if(state.product === "placa"){
-    if(entries.length || state.designImg) add("cara", "Cara de la placa");
-  }
-  return zones;
-}
-/* Tomas fijas del guion: la APERTURA (negro + logo que se ilumina
-   y revelado) y el CIERRE (fundido a negro + logo). Duran menos
-   que el ritmo general de tomas: traen su propio dur, que sale del
-   ESTILO activo (1.88): en Lento la permanencia completa del logo
-   (4200/3600); en Medio y Rápido, recortada. El cierre usa la
-   MISMA cifra en vivo y en la exportación (cineOutroMs es el
-   REC_OUTRO_MS de antes, ahora por estilo), para que la duración
-   de la hoja sea la del archivo. */
-function cineIntroMs(){ return (typeof cine !== "undefined" && cine && cine.introDur) || 4200; }
-function cineOutroMs(){ return (typeof cine !== "undefined" && cine && cine.outroDur) || 3600; }
-/* Escala de las tomas fijas largas (apertura de la caja armada,
-   explosión del Generador, pase del lote, catálogo): íntegras en
-   Lento (fixedF 1) y solo más ágiles en Medio y Rápido. */
-function cineFixedMs(base){ var ff = (typeof cine !== "undefined" && cine && cine.fixedF != null) ? cine.fixedF : 1; return Math.round(base * ff); }
-function cineIntroShot(ry){
-  var p = {ry:ry, rx:0.06, z:1, x:0};
-  return {n:"Apertura · logo Artesano Estudio", _key:"intro", intro:true, dur:cineIntroMs(), a:p, b:{ry:ry, rx:0.06, z:1, x:0}};
-}
-function cineOutroShot(ry){
-  var p = {ry:ry, rx:0.05, z:1, x:0};
-  return {n:"Cierre · logo", _key:"outro", outroLogo:true, dur:cineOutroMs(), a:p, b:{ry:ry, rx:0.05, z:1, x:0}};
-}
-/* ¿Lo puesto es una CAJA o una BOLSA? (la caja/bolsa armada sobre
-   la placa, el Generador incluido, o el producto Bolsa): sus tomas
-   van DESDE ARRIBA — replanteo 1.30, Wicho 2026-12-13 20:04: las
-   tomas casi frontales (rx 0.07–0.16) la dejaban muy abajo en el
-   cuadro y sin lucir; la vista vistosa de una caja es el 3/4 alto,
-   que enseña tapa, frente y un lateral con el producto centrado. */
-function cineEsCajaOBolsa(){
-  try{
-    if(state.product === "bolsa") return true;
-    if(state.product === "placa" && typeof cjCajaEnPlaca === "function" && cjCajaEnPlaca()) return true;
-  }catch(e){}
-  return false;
-}
-/* EL GENERADOR EN EL CINE (1.30): su diseño no vive en las capas
-   de la placa, así que el guion por zonas no lo veía y su cine
-   caía a la lista manual. Su guion sale de SU logo: la toma de
-   DETALLE enfoca el CUADRANTE elegido de la cara elegida (la mira
-   se desplaza hacia ese cuadrante), y el resto sigue el formato
-   de las cajas — apertura armada y giro en 3/4 alto, héroe y
-   cierre con logo que cinePlaylistRaw pone alrededor. */
-function cineGeneradorShots(){
-  try{
-    if(state.product !== "placa" || state.embFamily !== "generador") return null;
-    if(typeof gdLogo === "undefined" || !gdLogo.src) return null;
-    if(!(typeof cjCajaEnPlaca === "function" && cjCajaEnPlaca())) return null;
-    function P(ry, rx, z, x, tx, ty){ return {ry:ry, rx:rx, z:z, x:x || 0, tx:tx || 0, ty:ty || 0}; }
-    var fr = 0; try{ fr = designFrontRy(); }catch(eFr){ }
-    var q = gdLogoQuad();
-    var ryF = gdLogo.face === "izq" ? -Math.PI / 2 : gdLogo.face === "der" ? Math.PI / 2 : 0;
-    var tx = q.fx * 0.55, ty = q.fy * 0.42; /* la mira cae en el cuadrante del diseño, no en el centro de la cara */
-    var shots = [];
-    shots.push({n:"Detalle · " + gdFaceName(gdLogo.face) + " · " + gdLogoPosName(), _key:"gd:detalle",
-      a:P(ryF - 0.10, 0.55, 2.60, 0, tx, ty), b:P(ryF + 0.06, 0.50, 1.85, 0, tx, ty)});
-    shots.push({n:"Apertura y cierre · la caja armada", _key:"apertura", fold:true, dur:cineFixedMs(9000), a:P(fr - 0.55, 0.55, 1.12), b:P(fr + 0.55, 0.45, 1.02)}); /* 1.88: dur escalada por fixedF */
-    shots.push({n:"Plano general · giro desde arriba", _key:"giro", trBefore:"match", dur:cine.giroDur || 15000, a:P(fr - 2.45, 0.45, 0.85), b:P(fr + 2.45, 0.45, 0.85)});
-    /* 1.78 · el centro del Generador: la caja se abre por capas
-       — inserto y pieza dentro — y se vuelve a armar; gdExplode
-       lo persigue gdExplodeAnim y lo mueve cineShotFxTick. */
-    shots.push({n:"Explosión · inserto y pieza por capas", _key:"gd:explosion", gdExpl:true, dur:cineFixedMs(8000), a:P(fr - 0.40, 0.52, 1.14), b:P(fr + 0.40, 0.46, 1.06)}); /* 1.88: la toma propia se conserva íntegra, escalada por fixedF */
-    if(cine.cierreHeroe !== false) shots.push({n:"Cierre · héroe desde arriba", _key:"heroe", a:P(fr + 0.42, 0.48, 1.22), b:P(fr - 0.28, 0.40, 0.98)});
-    shots.push(cineOutroShot(fr - 0.30));
-    return shots;
-  }catch(e){ return null; }
-}
-/* ================= LA TOMA PROPIA DE CADA PRODUCTO (1.78) =================
-   El centro del guion aprobado: el INICIO y el FINAL son comunes
-   (los pone cinePlaylistRaw: logo → enfoque a la zona del diseño;
-   alejamiento → desenfoque a negro → logo) y el CENTRO enseña lo
-   que cada producto vende: la caja SE ABRE y muestra su interior
-   y sus capas, la taza ENVUELVE su diseño en un giro completo, la
-   placa lee su grabado con luz rasante y enseña su canto… El
-   estilo solo escala las DURACIONES (factor por cine.dur): el
-   centro nunca se apaga. Blíster: aparcado, sin centro propio. */
-function cineProductCenter(fr, esCaja){
-  var out = [];
-  function P(ry, rx, z, x, tx, ty){ return {ry:ry, rx:rx, z:z, x:x || 0, tx:tx || 0, ty:ty || 0}; }
-  var f = (cine.centerF != null) ? cine.centerF : Math.max(0.45, (cine.dur || 5000) / 9000); /* 1.88: el factor sale del estilo (centerF); sin él, la fórmula de siempre */
-  function D(ms){ return Math.round(Math.max(1100, ms * f)); } /* 1.88: el piso baja de 1600 a 1100 para que Medio y Rápido puedan apretar la toma propia sin deformarla */
-  try{
-    var pk = productKey();
-    var pr = state.product;
-    if(pr === "taza"){
-      out.push({n:"Giro completo · el diseño envuelve y el asa pasa", _key:"centro", dur:D(9800), a:P(fr - Math.PI, 0.08, 1.10), b:P(fr + Math.PI, 0.06, 1.04)});
-    } else if(pr === "termo"){
-      out.push({n:"Giro completo · el diseño envuelve", _key:"centro", dur:D(9000), a:P(fr - Math.PI, 0.07, 1.14), b:P(fr + Math.PI, 0.07, 1.10)});
-      var tp = cineZonePose("tapa");
-      out.push({n:"La tapa · cierre y sello", _key:"centro2", dur:D(4200), a:P(tp.ry - 0.25, tp.rx - 0.08, tp.z + 0.18, 0, 0, 0.30), b:P(tp.ry + 0.18, tp.rx, tp.z, 0, 0, 0.34)});
-    } else if(isGarment()){
-      out.push({n:"Frente · el conjunto", _key:"centro", dur:D(4600), a:P(fr - 0.30, 0.10, 1.14), b:P(fr + 0.05, 0.06, 1.06)});
-      out.push({n:"Tres cuartos · la caída de la prenda", _key:"centro2", dur:D(4600), a:P(fr + 0.55, 0.12, 1.10), b:P(fr + 0.85, 0.08, 1.04)});
-    } else if(pk === "emb-bolsas"){
-      out.push({n:"Tres cuartos desde arriba · las asas", _key:"centro", dur:D(5200), a:P(fr - 0.45, 0.52, 1.16), b:P(fr + 0.30, 0.46, 1.08)});
-      out.push({n:"Giro · un asa de cada lado", _key:"centro2", dur:D(8000), a:P(fr - Math.PI * 0.9, 0.34, 1.10), b:P(fr + Math.PI * 0.9, 0.30, 1.05)});
-      out.push({n:"Explosión · la tira se abre y se ven sus caras", _key:"explosion", expl:true, dur:cineFixedMs(8000), a:P(fr - 0.40, 0.52, 1.14), b:P(fr + 0.40, 0.46, 1.06)}); /* (2.76) toma de explosión de la bolsa */
-      if(typeof bgLogo !== "undefined" && bgLogo && bgLogo.src){ var ryB = fr + (bgLogo.face === "atras" ? Math.PI : bgLogo.face === "fuelle" ? Math.PI / 2 : 0); out.push({n:"El diseño · " + (bgLogo.face || "frente"), _key:"diseno", dur:D(5200), a:P(ryB - 0.12, 0.52, 1.62, 0, 0, 0.05), b:P(ryB + 0.08, 0.48, 1.38, 0, 0, 0.05)}); } /* (2.76) toma centrada en el diseño, solo si hay diseño puesto */
-    } else if(pk === "emb-plantillas"){
-      out.push({n:"El molde se arma · la caja se forma sobre él", _key:"centro", fold:true, pmStory:true, dur:D(9200), a:P(fr - 0.35, 0.60, 1.20), b:P(fr + 0.30, 0.52, 1.10)}); /* (2.37) LA HISTORIA EN EL CINE: la toma propia de Plantillas ES la secuencia del deslizador — las piezas bajan a la Base, los pasadores registran y la caja fantasma se forma sobre el Macho (cjCineFoldTick la recorre 0 → 1 y la deja formada) */
-      out.push({n:"Tres cuartos alto · la caja formada en su molde", _key:"centro2", dur:D(4600), a:P(fr + 0.40, 0.48, 1.14), b:P(fr + 0.70, 0.42, 1.06)});
-    } else if(pk === "emb-rigidas"){
-      out.push({n:"Cerrada · tres cuartos", _key:"centro", dur:D(4200), a:P(fr - 0.40, 0.30, 1.14), b:P(fr + 0.25, 0.26, 1.08)});
-      out.push({n:"El interior · dedos de encastre", _key:"centro2", dur:D(5600), a:P(fr + 0.15, 0.62, 1.24), b:P(fr - 0.20, 0.55, 1.12)});
-      out.push({n:"Explosión · paneles y tapa por separado", _key:"explosion", expl:true, dur:cineFixedMs(8000), a:P(fr - 0.40, 0.52, 1.14), b:P(fr + 0.40, 0.46, 1.06)}); /* (2.76) toma de explosión de la rígida */
-      if(typeof bxLogoR !== "undefined" && bxLogoR && bxLogoR.src){ var ryR = fr + (bxLogoR.face === "atras" ? Math.PI : bxLogoR.face === "izq" ? -Math.PI / 2 : bxLogoR.face === "der" ? Math.PI / 2 : 0); out.push({n:"El diseño · " + (bxLogoR.face || "frente"), _key:"diseno", dur:D(5200), a:P(ryR - 0.12, 0.40, 1.60), b:P(ryR + 0.08, 0.36, 1.36)}); } /* (2.76) toma centrada en el diseño, solo si hay diseño puesto */
-    } else if(pk === "emb-box3d"){
-      out.push({n:"La hamburguesa · base, blíster, pieza y tapa", _key:"centro", boxExpl:true, dur:D(9000), a:P(fr - 0.45, 0.34, 1.16), b:P(fr + 0.45, 0.28, 1.08)});
-      out.push({n:"Órbita · la caja armada", _key:"centro2", dur:D(5600), a:P(fr + 0.60, 0.22, 1.12), b:P(fr + 1.60, 0.16, 1.06)});
-    } else if(pk === "emb-blister"){
-      out.push({n:"La tarjeta y su burbuja", _key:"centro", dur:D(5200), a:P(fr - 0.40, 0.40, 1.14), b:P(fr + 0.30, 0.34, 1.06)});
-      out.push({n:"Explosión · la tarjeta se abre", _key:"explosion", expl:true, dur:cineFixedMs(8000), a:P(fr - 0.40, 0.52, 1.14), b:P(fr + 0.40, 0.46, 1.06)}); /* (2.76) el blíster gana su centro: su explosión y su diseño */
-      if(typeof blLogo !== "undefined" && blLogo && blLogo.src){ out.push({n:"El diseño · la tarjeta", _key:"diseno", dur:D(5200), a:P(fr - 0.12, 0.42, 1.60), b:P(fr + 0.08, 0.38, 1.36)}); } /* (2.76) toma centrada en el diseño, solo si hay diseño puesto */
-    } else if(pk === "tarjetas"){
-      out.push({n:"El mazo · solo el logo", _key:"centro", dur:D(4200), a:P(fr - 0.30, 0.34, 1.16), b:P(fr + 0.20, 0.28, 1.08)});
-      out.push({n:"El reverso · la tarjeta acostada", _key:"centro2", impSide:"reverso", dur:D(4600), a:P(fr + Math.PI - 0.25, 0.30, 1.14), b:P(fr + Math.PI + 0.20, 0.26, 1.08)});
-      out.push({n:"Se voltea · el frente", _key:"centro3", impSide:"frente", dur:D(4200), a:P(fr + Math.PI - 0.20, 0.28, 1.12), b:P(fr + 0.25, 0.24, 1.06)});
-    } else if(pk === "membretadas"){
-      out.push({n:"La hoja · plano general", _key:"centro", dur:D(4200), a:P(fr - 0.25, 0.34, 1.16), b:P(fr + 0.15, 0.30, 1.08)});
-      out.push({n:"El membrete · el encabezado", _key:"centro2", dur:D(4600), a:P(fr - 0.10, 0.30, 1.55, 0, 0, 0.42), b:P(fr + 0.10, 0.26, 1.38, 0, 0, 0.36)});
-      out.push({n:"La textura del papel · luz rasante", _key:"centro3", dur:D(4600), a:P(fr - 0.55, 0.30, 1.42), b:P(fr + 0.55, 0.26, 1.30)});
-    } else if(pk === "invitaciones"){
-      out.push({n:"La hoja · plano general", _key:"centro", dur:D(4200), a:P(fr - 0.25, 0.34, 1.16), b:P(fr + 0.15, 0.30, 1.08)});
-      out.push({n:"El texto y el foil · de cerca", _key:"centro2", dur:D(4800), a:P(fr - 0.12, 0.28, 1.50), b:P(fr + 0.12, 0.24, 1.36)});
-      out.push({n:"La hoja completa · tres cuartos", _key:"centro3", dur:D(4200), a:P(fr + 0.45, 0.30, 1.14), b:P(fr + 0.70, 0.26, 1.06)});
-    } else if(pr === "stickers"){
-      out.push({n:"El contorno · corte troquelado", _key:"centro", dur:D(5600), a:P(fr - 0.45, 0.32, 1.36), b:P(fr + 0.50, 0.24, 1.22)});
-      out.push({n:"Sobre su liner · cenital", _key:"centro2", dur:D(4600), a:P(fr + 0.10, 0.72, 1.30), b:P(fr - 0.10, 0.62, 1.18)});
-    } else if(pr === "print3d"){
-      out.push({n:"Órbita completa · la pieza", _key:"centro", dur:D(9000), a:P(fr - Math.PI, 0.16, 1.14), b:P(fr + Math.PI, 0.12, 1.08)});
-      out.push({n:"Las capas · textura de impresión", _key:"centro2", dur:D(5200), a:P(fr + 0.40, 0.22, 1.45), b:P(fr + 0.75, 0.18, 1.34)});
-    } else if(state.esferasProd || pk === "esferas"){
-      if(typeof carruselHas === "function" && carruselHas()){
-        var nL = 2; try{ nL = carruselPieces().length; }catch(eL){ }
-        out.push({n:"El lote · cada esfera pasa", _key:"centro", lote:true, dur:cineFixedMs(Math.max(3600, nL * 2600)), a:P(fr - 0.35, 0.16, 1.14), b:P(fr + 0.35, 0.12, 1.06)}); /* 1.88: el pase del lote también se aprieta con fixedF */
-      } else {
-        out.push({n:"Giro · la esfera completa", _key:"centro", dur:D(7000), a:P(fr - 1.20, 0.14, 1.12), b:P(fr + 1.20, 0.10, 1.06)});
-        out.push({n:"La banda · nombre y logo", _key:"centro2", dur:D(4800), a:P(fr - 0.20, 0.10, 2.30), b:P(fr + 0.20, 0.08, 2.05)});
-      }
-    } else if(pr === "placa" && esCaja){
-      out.push({n:"Desde arriba · la caja y su tapa", _key:"centro", dur:D(5200), a:P(fr - 0.40, 0.62, 1.18), b:P(fr + 0.35, 0.50, 1.08)});
-      out.push({n:"Explosión · el desarrollo se abre", _key:"explosion", expl:true, dur:cineFixedMs(8000), a:P(fr - 0.40, 0.55, 1.14), b:P(fr + 0.40, 0.48, 1.06)}); /* (2.76) toma de explosión del cartón */
-      if(typeof cjLogo !== "undefined" && cjLogo && cjLogo.src){ var ryM = fr + (cjLogo.face === "atras" ? Math.PI : cjLogo.face === "izq" ? -Math.PI / 2 : cjLogo.face === "der" ? Math.PI / 2 : 0); out.push({n:"El diseño · " + (cjLogo.face || "frente"), _key:"diseno", dur:D(5200), a:P(ryM - 0.12, 0.55, 1.62), b:P(ryM + 0.08, 0.50, 1.38)}); } /* (2.76) toma centrada en el diseño, solo si hay diseño puesto */
-    } else if(pr === "placa"){
-      out.push({n:"Luz rasante · se lee el grabado", _key:"centro", dur:D(5200), a:P(fr - 0.55, 0.30, 1.30), b:P(fr + 0.55, 0.26, 1.20)});
-      out.push({n:"El canto · su grosor", _key:"centro2", dur:D(4200), a:P(fr + Math.PI / 2 - 0.20, 0.14, 1.95), b:P(fr + Math.PI / 2 + 0.20, 0.10, 1.80)});
-      out.push({n:"La pieza completa", _key:"centro3", dur:D(4200), a:P(fr + 0.35, 0.22, 1.16), b:P(fr + 0.55, 0.18, 1.08)});
-    } else if(pr === "bolsa"){
-      out.push({n:"Frente · el diseño", _key:"centro", dur:D(4600), a:P(fr - 0.25, 0.10, 1.12), b:P(fr + 0.10, 0.06, 1.05)});
-      out.push({n:"El fuelle · el costado", _key:"centro2", dur:D(4600), a:P(fr + Math.PI / 2 - 0.25, 0.12, 1.14), b:P(fr + Math.PI / 2 + 0.25, 0.08, 1.06)});
-    }
-  }catch(eC){ }
-  return out;
-}
-function cineZoneShots(){
-  if(!cineZonasOn) return null;
-  var zones = state.product === "print3d" ? [] : cineZonesPresent();
-  if(!zones.length){
-    var gdShots = null;
-    try{ gdShots = cineGeneradorShots(); }catch(eGd){ gdShots = null; }
-    if(gdShots && gdShots.length) return gdShots; /* el Generador no vive en las capas de la placa: su guion sale de SU logo y su cuadrante */
-    /* 1.78: sin diseños por zona (la pieza 3D, las tarjetas, una
-       esfera sola…), el guion es la TOMA PROPIA del producto
-       entre el héroe y el cierre: el video nunca sale vacío. */
-    try{
-      var fr0 = 0; try{ fr0 = designFrontRy(); }catch(eF0){ }
-      var cen0 = cineProductCenter(fr0, cineEsCajaOBolsa());
-      if(cen0.length){
-        var fb = cen0.slice();
-        if(cine.cierreHeroe !== false) fb.push({n:"Cierre · héroe", _key:"heroe", a:{ry:fr0 + 0.42, rx:0.08, z:1.22, x:0}, b:{ry:fr0 - 0.28, rx:0.05, z:0.98, x:0}});
-        fb.push(cineOutroShot(fr0 - 0.30));
-        return fb;
-      }
-    }catch(eFb){ }
-    return null;
-  }
-  var esCaja = cineEsCajaOBolsa();
-  function P(ry, rx, z, x, tx, ty){ return {ry:ry, rx:rx, z:z, x:x || 0, tx:tx || 0, ty:ty || 0}; }
-  var fr = designFrontRy();
-  var shots = [];
-  /* DETALLES: una toma por DISEÑO puesto (no por zona), enfocada
-     en su CUADRANTE del área de impresión. Cada toma PARTE DE LO
-     CERCA A LO LEJOS, como pidió Wicho: arranca pegada al
-     estampado, con la mira en su centro real dentro del área — el
-     diseño llena el cuadro y da el efecto de intriga, «¿qué es?» —
-     y se ALEJA suave (dolly-out) abriendo el encuadre hacia el
-     centro de la zona, así el diseño termina viéndose en su
-     cuadrante (arriba al centro, abajo a la derecha…) y el plano
-     general posterior lo revela del todo. Si una zona lleva dos
-     diseños en cuadrantes distintos, cada uno tiene su toma. En
-     prendas el orden es el natural: FRENTE, ATRÁS (la disolvencia
-     entre tomas hace el desvanecimiento) y luego el recorrido:
-     mangas/costados, gorro y bajos/olanes. En los demás productos
-     se recorre el orden propio de sus zonas. Zona sin diseño se
-     salta sola: no está en la lista. */
-  var detCount = 0; /* tomas de detalle ya puestas: el estilo Rápido topa en la primera (solo el diseño principal) */
-  function detail(zn){
-    var zp = cineZonePose(zn.z);
-    if(esCaja) zp = {ry: zp.ry, rx: Math.max(zp.rx, 0.52), z: zp.z}; /* CAJAS Y BOLSAS: el detalle también va en 3/4 ALTO — la mira sigue cayendo en el cuadrante real del diseño (cineDesignFocus), pero la cámara lo mira desde arriba, como se presenta una caja */
-    var an = cineZoneAnchor(zn.z, zp.ry);
-    var zTx = an ? an.tx : 0, zTy = an ? an.ty : 0;
-    var snaps = cineZoneEntries(zn.z);
-    if(!snaps.length) snaps = [null]; /* zona sin capa localizable (la tapa del termo): toma al centro de la zona */
-    snaps.forEach(function(snap, si){
-      if(cine.maxDet && detCount >= cine.maxDet) return; /* tope del estilo: los demás diseños no reciben toma */
-      detCount++;
-      var f = snap ? cineDesignFocus(zn.z, snap) : null;
-      var tx = f ? f.tx : zTx, ty = f ? f.ty : zTy;
-      var sector = f ? cineSectorName(f.nx, f.ny) : "al centro";
-      var sc = snap && snap.scale ? snap.scale : 1;
-      /* lo más cerca sin reventar el cuadro: un diseño grande ya
-         llena el área, así que su «cerca» se modera solo */
-      var cerca = sc >= 2 ? 0.80 : sc >= 1.25 ? 1.05 : 1.32;
-      shots.push({
-        n:"Detalle · " + zn.n + " · " + sector,
-        _key:"z:" + zn.z + (snaps.length > 1 ? ":" + si : ""),
-        a:P(zp.ry - 0.10, zp.rx + 0.02, zp.z + cerca, 0, tx, ty),
-        b:P(zp.ry + 0.06, zp.rx, zp.z + 0.30, 0, tx + (zTx - tx) * 0.45, ty + (zTy - ty) * 0.45)
-      });
-    });
-  }
-  function pushDetails(){
-    if(isGarment()){
-      var byZone = {}; zones.forEach(function(zn){ byZone[zn.z] = zn; });
-      var order = ["pecho", "canguro", "frente", "espalda", "mangaIzq", "mangaDer", "gorro", "bajoFrente", "bajoEspalda"];
-      order.forEach(function(z){ if(byZone[z]) detail(byZone[z]); });
-      zones.forEach(function(zn){ if(order.indexOf(zn.z) < 0) detail(zn); }); /* zona fuera del orden conocido: al final del recorrido */
-    } else {
-      zones.forEach(detail);
-    }
-  }
-  function pushExtras(){
-    if(cine.extras === false) return; /* Medio y Rápido van sin recorrido ni tres cuartos: directos a los diseños */
-    if(isGarment()) return;
-    if(zones.length > 1){
-      var f0 = cineZonePose(zones[0].z), l0 = cineZonePose(zones[zones.length - 1].z);
-      var an0 = cineZoneAnchor(zones[0].z, f0.ry), an1 = cineZoneAnchor(zones[zones.length - 1].z, l0.ry);
-      shots.push({n:"Recorrido · de " + zones[0].n + " a " + zones[zones.length - 1].n, _key:"recorrido", a:P(f0.ry, f0.rx, 1.32, 0, an0 ? an0.tx : 0, an0 ? an0.ty : 0), b:P(l0.ry, l0.rx, 1.32, 0, an1 ? an1.tx : 0, an1 ? an1.ty : 0)});
-    }
-    shots.push(esCaja
-      ? {n:"Tres cuartos · desde arriba", _key:"t34", a:P(fr + 0.55, 0.52, 1.12), b:P(fr + 0.28, 0.44, 1.04)}
-      : {n:"Tres cuartos", _key:"t34", a:P(fr + 0.55, 0.10, 1.12), b:P(fr + 0.28, 0.08, 1.04)});
-  }
-  function pushApertura(){
-    /* LA CAJA ARMADA como toma de presentación del Cine (solo si
-       la placa lleva puesta la mailer de «Cajas y embalajes»): la
-       placa plana se cambia por la caja ya doblada en 3D y la
-       toma la abre y la cierra — cerrada → abierta → cerrada —
-       mientras la cámara la rodea en tres cuartos. El plegado lo
-       mueve cjCineFoldTick desde el tick, con el avance de la
-       toma; el deslizador de Diseño no se toca: sigue siendo la
-       herramienta para ver el desdoble hasta la plantilla. */
-    if(!(typeof cjCajaEnPlaca === "function" && cjCajaEnPlaca())) return;
-    var esBolsaC = (state.dielineInfo && state.dielineInfo.tipo) === "bolsa";
-    var esPmC2 = false; try{ esPmC2 = cjStageKind() === "plantillas"; }catch(ePmC2){}
-    shots.push({n: esPmC2 ? "El molde se arma · la caja se forma sobre él" : (esBolsaC ? "Apertura y cierre · la bolsa armada" : "Apertura y cierre · la caja armada"), _key:"apertura", fold:true, dur:cineFixedMs(9000), a:P(fr - 0.55, 0.55, 1.12), b:P(fr + 0.55, 0.45, 1.02)});
-    if(!esPmC2) shots.push({n:"Explosión · se desarma y se ven sus piezas", _key:"explosion", expl:true, dur:cineFixedMs(8000), a:P(fr - 0.40, 0.52, 1.14), b:P(fr + 0.40, 0.46, 1.06)}); /* (2.76) la toma de explosión de TODAS las cajas de plegado; en Plantillas su «apertura» ya es la historia completa del molde */ /* DESDE ARRIBA (1.30): abrir la caja se luce mirando su interior desde el 3/4 alto, no de frente; 1.88: dur escalada por fixedF · (2.37) en Plantillas esta toma ES la historia del molde: cjCineFoldTick la recorre separadas → armado → caja formada */
-  }
-  function pushSignature(){
-    /* 1.78: la toma propia vive en cineProductCenter y SIEMPRE
-       entra al guion — el estilo solo cambia su ritmo. */
-    cineProductCenter(fr, esCaja).forEach(function(x){ shots.push(x); });
-  }
-  function pushCierre(){
-    /* CIERRE: héroe en 3/4 que se aleja y fundido a negro con el
-       logo al centro; de ahí el ciclo vuelve a empezar. El estilo
-       Rápido se salta el héroe y cierra directo en el logo. */
-    if(cine.cierreHeroe !== false) shots.push(esCaja
-      ? {n:"Cierre · héroe desde arriba", _key:"heroe", a:P(fr + 0.42, 0.48, 1.22), b:P(fr - 0.28, 0.40, 0.98)}
-      : {n:"Cierre · héroe", _key:"heroe", a:P(fr + 0.42, 0.08, 1.22), b:P(fr - 0.28, 0.05, 0.98)});
-    shots.push(cineOutroShot(fr - 0.30));
-  }
-  if(cine.orden === "soul"){
-    /* (3.01) VIDEO SOUL — el centro Zagalu entre el marco de la
-       casa: la pieza sola, ROTACIÓN LENTA alrededor (media vuelta
-       en giroDur, sin marear) con un ZOOM suave y progresivo que
-       entra durante la órbita, y después los MACROS del detalle —
-       una toma por diseño puesto (pushDetails, topada por el
-       estilo a 3–4), cada una pegada a su diseño/textura. Sin
-       recorrido, sin apertura de caja, sin toma propia: un detalle
-       por toma, sin relleno. El cierre es el de la casa (héroe que
-       se aleja + desenfoque a negro con logo, vía pushCierre) y la
-       apertura con logo la envuelve cinePlaylistRaw. */
-    shots.push({n:"Video Soul · rotación lenta", _key:"soulgiro", dur:cine.giroDur || 7000, a:P(fr - 1.15, esCaja ? 0.42 : 0.10, 1.06), b:P(fr + 1.15, esCaja ? 0.40 : 0.08, 0.94)}); /* la órbita entra acercándose: el zoom progresivo de Zagalu, de plano entero a tres cuartos cercano */
-    pushDetails();
-    pushCierre();
-    return shots;
-  }
-  if(cine.orden === "detalle"){
-    /* ESTILO «DETALLES PRIMERO» (el principal): la cámara ARRANCA
-       en un plano a detalle de cada estampado, uno por uno, y
-       DESPUÉS abre al plano general del producto completo con su
-       giro lento, entrando por MATCH CUT. El MARCO común — apertura
-       con el logo sobre negro y cierre con el logo — lo envuelve
-       cinePlaylistRaw alrededor de este cuerpo. */
-    pushDetails();
-    pushExtras();
-    shots.push({n: esCaja ? "Plano general · giro desde arriba" : "Plano general · giro lento", _key:"giro", trBefore:"match", dur:cine.giroDur || 15000, a:P(fr - 2.45, esCaja ? 0.45 : 0.07, 0.85), b:P(fr + 2.45, esCaja ? 0.45 : 0.07, 0.85)}); /* entra por MATCH CUT tras el alejamiento de los detalles, como en el guion del plugin. z 0.85: la cámara va MÁS LEJOS que el encuadre justo — el producto se ve COMPLETO, sin recorte y con aire alrededor, en todo el giro (pedido de Wicho: ninguna toma general lo enseñaba entero). En cajas y bolsas el giro va a 3/4 ALTO (rx 0.45): la vuelta entera se lee desde arriba, centrada */
-    pushApertura();
-    pushSignature();
-    pushCierre();
-    return shots;
-  }
-  /* GUION clásico: (1) APERTURA en negro con el logo iluminándose
-     y revelado de la pieza, (2) GIRO LENTO del producto completo
-     — casi una vuelta entera en 15 s, sin marear —, (3) DETALLES
-     de cada estampado y (4) CIERRE héroe con logo. */
-  shots.push(cineIntroShot(fr + 0.32));
-  shots.push({n: esCaja ? "Presentación · giro desde arriba" : "Presentación · giro lento", _key:"giro", trBefore:"match", dur:cine.giroDur || 15000, a:P(fr - 2.45, esCaja ? 0.45 : 0.07, 0.85), b:P(fr + 2.45, esCaja ? 0.45 : 0.07, 0.85)}); /* z 0.85: producto COMPLETO con aire en todo el giro; en cajas y bolsas, desde arriba */
-  pushDetails();
-  pushExtras();
-  pushApertura();
-  pushSignature();
-  pushCierre();
-  return shots;
-}
-/* CATÁLOGO de cajas (el estilo de video del plugin de Orca, Wicho
-   2026-12-12): con el modo «Catálogo» del cine de la caja 3D, el
-   video recorre TODOS los estilos de caja — cada toma cambia el
-   estilo de la caja puesta (cineApplyBoxStyle la regenera al entrar
-   la toma) y la órbita con su nombre en la tira, para que el cliente
-   vea la variedad que hay. Mejora sobre el plugin: abre y cierra
-   con el marco común de logo, la caja se explota suave durante el
-   recorrido (boxCineExplodeTick) y al parar el cine la caja VUELVE
-   al estilo que estaba elegido. */
-function cineCatalogList(){
-  var fr = 0; try{ fr = designFrontRy(); }catch(e){ }
-  var keys = Object.keys(BOX3D_STYLES);
-  var cur = state.box3d.style || "simple";
-  keys = [cur].concat(keys.filter(function(k){ return k !== cur; })); /* arranca con el estilo puesto y sigue con la variedad */
-  var list = [cineIntroShot(fr + 0.32)];
-  list.push({n:"Plano general · producto completo", _key:"general", boxStyle:cur, dur:cineFixedMs(5200),
-    a:{ry:fr - 0.30, rx:0.08, z:0.85, x:0}, b:{ry:fr + 0.30, rx:0.08, z:0.85, x:0}}); /* la caja ENTERA con aire, antes del recorrido por estilos; 1.88: dur escalada por fixedF */
-  keys.forEach(function(k, i){
-    list.push({n:"Catálogo · " + (BOX3D_STYLES[k] || k), _key:"cat:" + k, boxStyle:k, dur:cineFixedMs(4600),
-      a:{ry:fr - 0.72 + i * 0.12, rx:0.15, z:1.07, x:0}, b:{ry:fr + 0.72 + i * 0.12, rx:0.09, z:1.0, x:0}});
-  });
-  list.push(cineOutroShot(fr - 0.30));
-  return list;
-}
-function cineApplyBoxStyle(sh){
-  if(!sh || !sh.boxStyle || !box3dActive()) return;
-  if(cine.catFrom == null){ var cs0 = box3dState(); cine.catFrom = {body:cs0.body, closure:cs0.closure, skin:cs0.skin}; } /* (2.27) el catálogo guarda las DECISIONES con las que entró (cuerpo/cierre/piel): se restauran al parar */
-  if(state.box3d.style !== sh.boxStyle){
-    box3dStyleApply(sh.boxStyle);
-    try{ buildProduct(); }catch(e){}
-    try{ syncBox3dUI(); }catch(e){}
-  }
-}
-function cinePlaylistRaw(){
-  /* 1.78: el PERSONALIZADO manda — con el editor activo, el
-     guion son SUS escenas entre el marco común de logo. */
-  if(typeof cineCustom !== "undefined" && cineCustom && cineCustom.on && cineCustom.scenes && cineCustom.scenes.length){
-    try{ var cpList = custPlaylist(); if(cpList && cpList.length) return cpList; }catch(eCp){ }
-  }
-  if(box3dActive() && state.box3d.cineMode === "catalogo" && state.product === "print3d"){
-    try{ return cineCatalogList(); }catch(eCat){ }
-  }
-  var zoneShots = null;
-  try{ zoneShots = cineZoneShots(); }catch(e){ zoneShots = null; }
-  if(zoneShots && zoneShots.length){
-    var zl = zoneShots.slice();
-    /* las tomas propias van dentro del guion, antes del cierre */
-    if(cine.custom.length) zl = zl.slice(0, zl.length - 1).concat(cine.custom, zl.slice(zl.length - 1));
-    /* EL MARCO COMÚN del cine (el guion del plugin de Orca, Wicho
-       2026-12-12): TODA lista abre con el LOGO de Artesano sobre
-       negro — la pieza desenfocada al fondo, enfocándose al área de
-       estampado — y cierra con el producto desenfocándose en fundido
-       a negro y el LOGO apareciendo al final. Las tomas propias de
-       cada producto viven en el cuerpo, entre esos dos marcos. */
-    try{
-      var frW = 0; try{ frW = designFrontRy(); }catch(eW){ }
-      if(!(zl[0] && zl[0].intro)) zl.unshift(cineIntroShot(frW + 0.32));
-      if(!(zl[zl.length - 1] && zl[zl.length - 1].outroLogo)) zl.push(cineOutroShot(frW - 0.30));
-    }catch(eW2){ }
-    if(cine.random && zl.length > 3){
-      /* el orden aleatorio juega con el CUERPO del guion, pero la
-         apertura con logo siempre abre y el cierre siempre cierra */
-      var mid = zl.slice(1, zl.length - 1);
-      for(var zi = mid.length - 1; zi > 0; zi--){ var zj = Math.floor(Math.random() * (zi + 1)); var zt = mid[zi]; mid[zi] = mid[zj]; mid[zj] = zt; }
-      zl = [zl[0]].concat(mid, [zl[zl.length - 1]]);
-    }
-    return zl;
-  }
-  var defs = null;
-  try{ defs = cineShotDefs(); }catch(e){ defs = null; }
-  if(!defs){
-    var frF = 0; try{ frF = designFrontRy(); }catch(e2){ }
-    return [cineIntroShot(frF),
-      {n:"Presentación · giro lento", _key:"giro", dur:15000, a:{ry:frF - 2.45, rx:0.07, z:0.85, x:0}, b:{ry:frF + 2.45, rx:0.07, z:0.85, x:0}},
-      cineOutroShot(frF)];
-  }
-  var ids = cine.sel.filter(function(id){ return defs[id] && (id !== "apertura" || (typeof cjCajaEnPlaca === "function" && cjCajaEnPlaca())); }); /* la toma de apertura solo existe con una caja o bolsa puesta en la placa */
-  if(!ids.length) ids = ["frontal"];
-  var list = ids.map(function(id){ var d = defs[id]; return {n:d.n, _id:id, rack:!!d.rack, fold:!!d.fold, a:d.a, b:d.b}; }).concat(cine.custom);
-  /* sin diseños también hay guion: el mismo MARCO común — apertura
-     con el logo sobre negro, las tomas elegidas y cierre en negro
-     con el logo — también en «Detalles primero». */
-  var baseRy = defs.frontal ? defs.frontal.a.ry : 0;
-  list = [cineIntroShot(baseRy)].concat(list, [cineOutroShot(baseRy)]); /* el marco con logo abre y cierra siempre, también en «Detalles primero» */
-  /* GARANTÍA DE PLANO GENERAL (Wicho, 2026-12-12): si la lista
-     elegida no trae ninguna toma que enseñe el producto COMPLETO
-     (a y b con z ≤ 0.92, sin desplazamiento lateral), se inserta
-     la toma «Plano general» tras la apertura — en el Cine SIEMPRE
-     se ve la pieza entera al menos una vez, con aire alrededor. */
-  var hasGeneral = list.some(function(sh){ return sh.a && sh.b && sh.a.z <= 0.92 && sh.b.z <= 0.92 && !(sh.a.x || sh.b.x); });
-  if(!hasGeneral && defs.general) list.splice(1, 0, {n:defs.general.n, _id:"general", _key:"general", a:defs.general.a, b:defs.general.b});
-  if(cine.random && list.length > 3){
-    var mid2 = list.slice(1, list.length - 1);
-    for(var i = mid2.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = mid2[i]; mid2[i] = mid2[j]; mid2[j] = t; }
-    list = [list[0]].concat(mid2, [list[list.length - 1]]);
-  }
-  return list;
-}
-/* La lista que de verdad corre: la cruda menos las tomas APAGADAS
-   del estilo activo (fila de apagadas de la tira de película). Las
-   tomas del guion se apagan por su _key; las de la lista manual se
-   apagan sacándolas de cine.sel, así que aquí solo filtran _key. */
-function cineShotKey(sh, i){ return sh._key || sh._id || ("idx" + i); }
-function cinePlaylist(){
-  var list = cinePlaylistRaw();
-  var dis = (typeof cineDisabledKeys !== "undefined" && cineDisabledKeys) ? cineDisabledKeys : [];
-  if(dis.length){
-    var kept = list.filter(function(sh, i){ return dis.indexOf(cineShotKey(sh, i)) < 0; });
-    if(kept.length >= 2) list = kept;
-  }
-  /* 2.46 · AUTO-AJUSTE A LA MÚSICA (Wicho, 2026-12-15 17:52):
-     el guion se acomoda solo a los golpes de la pista — como esta
-     lista es la que corre en el previo Y la que graba la
-     exportación, el ajuste es el mismo en los dos lados.
-     (3.19) Primero manda la banda de la 3.13 y encima, SOLO si el
-     interruptor del panel de música está encendido (viene
-     encendido), el auto-ajuste pega los cortes a los golpes.
-     (3.214) Al final de todo, SOLO con un Entorno 3D activo, el
-     cuerpo se reescribe como giro rotativo puro (cineEnvSpinList):
-     como esta lista es la que corre en el previo Y la que graba
-     la exportación, el modo rotativo es el mismo en los dos
-     lados, con la música amarrada como siempre. */
-  return cineEnvSpinList(cineAutofitList(cineBandFitList(list)));
-}
-/* (3.214) EL CINE EN ENTORNO 3D ES SOLO ROTATIVO (Wicho,
-   2026-12-19 12:39–12:40): con un escenario de Entorno 3D activo,
-   el cuerpo del guion se convierte en UN giro horizontal
-   continuo de 360° — cada toma conserva su duración (las bandas
-   de la ley no se tocan: esto corre DESPUÉS del ajuste de banda
-   y del auto-ajuste a la música) y su tramo del giro es
-   proporcional a ella; rx fijo, zoom fijo, sin desplazamiento
-   lateral ni mira al diseño: ningún movimiento de cámara que no
-   sea el giro. La apertura y el cierre con logo se conservan
-   como poses quietas empalmadas al giro (arrancan y cierran en
-   el mismo ángulo en que el cuerpo empieza y da la vuelta
-   completa). Las banderas de efecto de cada toma (fold de la
-   apertura de la caja armada, gdExpl/boxExpl de las explosiones,
-   lote, rack) VIAJAN en la copia: esos efectos corren por el
-   avance de la toma, no por la cámara, y se conservan girando.
-   Lo que el giro puro no admite queda declarado en la NOTA de
-   entornos: los detalles/macros y la toma centrada en el diseño
-   no acercan en este modo, y el tick neutraliza las transiciones
-   con movimiento de cámara (cine.envSpin). Fuera del entorno,
-   esta función devuelve la lista intacta. */
-function cineEnvSpinList(list){
-  cine.envSpin = false;
-  if(!list || list.length < 2) return list;
-  if(typeof pvEnvOn !== "function" || !pvEnvOn()) return list;
-  var RX = 0.06, Z = 1.0; /* la pose quieta del giro: la de la apertura de la casa */
-  var i0 = (list[0] && list[0].intro) ? 1 : 0;
-  var i1 = list.length - 1; if(list[i1] && list[i1].outroLogo) i1--;
-  if(i1 < i0) return list;
-  var tot = 0, k;
-  for(k = i0; k <= i1; k++) tot += (list[k] && list[k].dur) || cine.dur;
-  if(tot <= 0) return list;
-  var start = (i0 === 1 && list[0].a && list[0].a.ry != null) ? list[0].a.ry : ((list[i0].a && list[i0].a.ry) || 0);
-  var acc = 0;
-  var out = list.map(function(sh, i){
-    if(!sh || !sh.a || !sh.b) return sh;
-    var c = {}; for(var key in sh) c[key] = sh[key];
-    if(i < i0){ c.a = {ry:start, rx:RX, z:Z, x:0, tx:0, ty:0}; c.b = {ry:start, rx:RX, z:Z, x:0, tx:0, ty:0}; return c; } /* la apertura: quieta en el ángulo donde el giro arranca */
-    if(i > i1){ c.a = {ry:start + Math.PI*2, rx:RX, z:Z, x:0, tx:0, ty:0}; c.b = {ry:start + Math.PI*2, rx:RX, z:Z, x:0, tx:0, ty:0}; return c; } /* el cierre: quieto donde el giro completó la vuelta */
+tx:0, ty:0}; return c; } /* el cierre: quieto donde el giro completó la vuelta */
     var span = Math.PI * 2 * (((sh.dur) || cine.dur) / tot);
     c.a = {ry:start + acc, rx:RX, z:Z, x:0, tx:0, ty:0};
     acc += span;
@@ -3370,7 +2580,7 @@ function setPtr(e){
 var gPtrs = new Map(); /* pointerId -> {x, y} de cada dedo apoyado */
 var gPinchD = 0;       /* distancia entre los dos dedos de la pinza */
 function gSyncFlags(){
-  touchDragOn = (dragMode==="design" || dragMode==="gddesign" || dragMode==="windrag");
+  touchDragOn = (dragMode==="design" || dragMode==="gddesign" || dragMode==="windrag" || dragMode==="llvdrag"); /* (2.41) el arrastre del Llavero (oreja/letras) también es arrastre, no giro */
   touchRotateOn = (dragMode==="rotate");
   touchPinchOn = (dragMode==="pinch" || dragMode==="pinchDesign");
 }
@@ -3388,6 +2598,7 @@ function gSingleMode(x, y){
      mueve a ÉL dentro de la esfera; fuera de él, gira la pieza */
   if(activeTab==="diseno" && typeof esfEditActive === "function" && esfEditActive() && esfOverlayMeshRef && pointerHitsMesh(esfOverlayMeshRef, x, y)) return "design";
   if(activeTab==="diseno" && typeof winDragHit === "function" && winDragHit(x, y)) return "windrag"; /* (2.0 · VENTANA) con el apartado Ventana abierto, arrastrar sobre una cara con ventana mueve LA VENTANA en su cara — va antes del diseño del Generador: la ventana manda mientras su apartado está abierto; cerrado el apartado, el gesto es el de siempre */
+  if(activeTab==="diseno" && state.product==="llavero3d" && typeof llvDragHit === "function" && llvDragHit(x, y)) return "llvdrag"; /* (2.41 · LLAVERO) un arrastre que nace sobre la oreja o sobre las letras las MUEVE a ellas (el patrón de la Ventana); sobre la base, gira como siempre */
   if(activeTab==="diseno" && typeof gdDragHit === "function" && gdDragHit(x, y)) return "gddesign"; /* (1.93) el diseño del GENERADOR: arrastrar sobre él lo mueve en su zona, como en los demás productos — va ANTES del diseño de la placa, que en este producto es la plantilla plana, no el logo de la caja */
   if(activeTab==="diseno" && designMesh && !pieceIsDesign() && pointerHitsDesign({clientX:x, clientY:y})) return "design";
   return "rotate";
@@ -3475,7 +2686,8 @@ function gEnd(id){
      medias: primero se suelta, después se asienta. */
   gSetMode(null);
   try{
-    if(wasMode==="windrag" && typeof winDragSettle === "function") winDragSettle(); /* (2.0 · VENTANA) la ventana soltada se ASIENTA: escena, plantilla y cotización releen su posición */
+    if(wasMode==="windrag" && typeof winDragSettle === "function") winDragSettle();
+    if(wasMode==="llvdrag" && typeof llvDragSettle === "function") llvDragSettle(); /* (2.41 · LLAVERO) lo soltado se ASIENTA: su posición queda en el estado y la geometría (y el STL) se rehace de él; si no cabía, regresa con su línea */ /* (2.0 · VENTANA) la ventana soltada se ASIENTA: escena, plantilla y cotización releen su posición */
     if(wasMode==="gddesign" && typeof gdRefresh === "function"){ gdRefresh(); if(typeof cjStageRebuild === "function") cjStageRebuild(); if(typeof gdLogoSync === "function") gdLogoSync(); } /* (1.93) el diseño del Generador soltado se ASIENTA: plantilla, escenario y cotización releen la posición libre guardada */
     if(wasMode==="design"){
       schedulePlateRebuild(30);
@@ -3626,6 +2838,7 @@ renderer.domElement.addEventListener("wheel", function(e){
 function applyDragDelta(dx, dy){
   lastViewTouchTs = performance.now();
   if(dragMode==="windrag"){ if(typeof winDragDelta === "function") winDragDelta(dx, dy); return; } /* (2.0 · VENTANA) el dedo mueve la ventana sobre su cara */
+  if(dragMode==="llvdrag"){ if(typeof llvDragDelta === "function") llvDragDelta(dx, dy); return; } /* (2.41 · LLAVERO) el dedo mueve la oreja por el contorno o el bloque de letras sobre la cara */
   if(dragMode==="gddesign"){ if(typeof gdDragDelta === "function") gdDragDelta(dx, dy); return; } /* (1.93) el dedo mueve el diseño del Generador dentro de su zona */
   if(dragMode==="rotate"){
     if(typeof isImpresos === "function" && isImpresos() && typeof impPresentMode === "function" && impPresentMode()) impPoseHeld = true; /* el dedo tomó el giro de la presentación de papelería: es suyo hasta salir de ella, ningún repintado lo repone */
@@ -8254,7 +7467,14 @@ var PRODUCT_PANELS = {
      sección que hospeda sus entidades (Material · Grabado ·
      Pintura), que el módulo FR abre directa, sin botón-puerta. */
   rigidas:      ["Cajas y embalajes", "Restablecer", "Acabado"],
-  plantillas:   ["Cajas y embalajes", "Restablecer", "Acabado"]
+  plantillas:   ["Cajas y embalajes", "Restablecer", "Acabado"],
+  /* (2.38) LLAVERO 3D: módulo PROPIO (estado llv), como el
+     Generador o Bolsas — la fila genérica del Motor (Subir
+     archivo · Zona · Tamaño/giro · Imágenes puestas) NO alimenta
+     ninguna de sus salidas: su puerta del logo, su base y sus
+     piezas viven en SUS apartados («Logo» y «Base» en Diseño,
+     «Piezas» en Acabado) y su Restablecer es el de cada paso. */
+  llavero3d:    ["Logo", "Base", "Piezas", "Restablecer"]
 };
 /* Secciones especiales: su visibilidad es una CONDICIÓN con
    nombre, no una lista — el intérprete la resuelve en PANEL_COND */
@@ -12708,7 +11928,8 @@ function pCompute(qty, labor, margen){
   if(!INV) invLoad();
   pLabor = labor;
   var parts = [];
-  if(state.product === "print3d"){ var p3 = partida3D(); if(p3) parts.push(p3); var pcj = partidaCaja3D(); if(pcj) pcj.forEach(function(pp){ parts.push(pp); }); }
+  if(state.product === "llavero3d"){ var plv = (typeof llvPartidas === "function") ? llvPartidas() : null; if(plv) plv.forEach(function(pp){ parts.push(pp); }); } /* (2.38) el Llavero 3D cotiza por pieza real (base y relieve) con el motor de Piezas 3D: ver llvPartidas */
+  else if(state.product === "print3d"){ var p3 = partida3D(); if(p3) parts.push(p3); var pcj = partidaCaja3D(); if(pcj) pcj.forEach(function(pp){ parts.push(pp); }); }
   else {
     var bl = partidaBlanco(); if(bl) parts.push(bl);
     var entries = [];
@@ -17817,6 +17038,16 @@ function twOrdenArchivos(pkgPre){
       }
     }
   }catch(e){}
+  /* (2.38) LOS STL DEL LLAVERO 3D: un archivo por pieza real —
+     la base (con su agujero y, si va por incrustación, su hueco)
+     y el relieve incrustado; con cambio por capa, un solo STL y
+     su pausa declarada en la descripción. Salen de la MISMA
+     geometría que la escena y la cotización miden (llvStlFiles). */
+  try{
+    if(state.product === "llavero3d" && typeof llvStlFiles === "function"){
+      llvStlFiles().forEach(function(f){ files.push(f); });
+    }
+  }catch(e){}
   /* Los archivos de salida por capa, a tamaño real. S4 (auditoría
      REA): el SVG solo sale si la capa nació de un vector real
      (tdSvgTexto lleva su geometría); si la fuente es imagen, el
@@ -18252,7 +17483,8 @@ function twWorkSig241(){
     }).join(",")
       + "|" + (state.product === "taza" ? Object.keys(state.mugDesigns || {}).length : "")
       + "|" + (state.product === "termo" ? Object.keys(state.termoDesigns || {}).length : "") + "|" + (state.wrapMode || "") /* (3.63) la franja compuesta (taza y termo) depende del modo de envoltura: cambiar «Repetir imagen» regenera los entregables en vivo, no sirve la caché anterior */
-      + "|" + twGeomSig241();
+      + "|" + twGeomSig241()
+      + "|" + (window.__llvSig ? window.__llvSig() : ""); /* (2.38) la firma del Llavero 3D: su trazo, su base y su modo regeneran sus STL al cambiar, como la geometría de las demás familias */
   }catch(e){ return ""; }
 }
 var _twLiveMemo241 = {sig: "", files: null, err: null};
@@ -28010,6 +27242,1321 @@ projInit();
     model: function(){ return ED.model; }, close: closeEditor};
 })();
 
+/* ════════════════════════════════════════════════════════════════
+   (2.38) LLAVERO 3D · PRODUCTO NUEVO DE LA FAMILIA PIEZAS 3D
+   (pedido de Wicho, 2026-12-22; brief cerrado BRIEF-LLAVERO-3D)
+   La pieza NACE del logo del cliente: el trazo (vector directo o
+   calco) ES la pieza — su silueta o su marca puesta sobre una base
+   redonda/rectangular, con el relieve realzado de verdad y el
+   agujero de la argolla reforzado como hueco real. Módulo propio
+   (estado llv), como el Generador o Bolsas: REUSA los servicios de
+   la casa — la puerta PDF/AI (importPdfFile), el motor de calco
+   VTracer (vtEnsureReady + vtracerVectorizeRgba, el del «Calco de
+   imagen»), el editor de nodos de la 2.25 (window.__nodos), la
+   dilatación Clipper (clpOffsetPts), la medición de mallas
+   (geoVolAreaMm), la aritmética de gramos/tiempo de printPieceCalc
+   (printSliceOpts · filDensity · printProfileFull), los insumos
+   por filInvId y las partidas mkPartida/pItem de Piezas 3D.
+   AISLAMIENTO: su estado vive solo aquí; setProduct lo restablece
+   al entrar (llvEnter) y ningún otro producto lo lee.
+   ════════════════════════════════════════════════════════════════ */
+function llvFactory(){
+  return {
+    name: "", route: "",           /* route: "vector" | "calco" */
+    svgUrl: "",                    /* el trazo vigente como documento SVG (la fuente que el editor de nodos edita) */
+    model: null,                   /* el modelo de nodos de window.__nodos.parse: LA fuente del trazo */
+    groups: null,                  /* los grupos de color del trazo, ya en mm: [{rgb, shapes:[{outer, holes}], area}] */
+    baseGroup: -1,                 /* el grupo de la base (el de mayor área): su color nace en la base */
+    block: "",                     /* la línea de bloqueo cuando no hay pieza posible */
+    base: "silueta",               /* silueta | redonda | rectangular */
+    widthMm: 50, baseThk: 3, reliefH: 1.2, holeD: 4.5, gap: 0.2,
+    mode: "incrustacion",          /* incrustacion | capa */
+    filBase: {type: "pla-mate", varName: "Rojo", c: "#c22f22"},
+    filRel:  {type: "pla-mate", varName: "Crema", c: "#f0e6cf"},
+    reliefFils: {},                /* (2.41) el filamento declarado de CADA color del relieve (gi → {type, varName, c}): un trazo de varios colores lado a lado declara cada color con su filamento, como el SNACK declara los suyos */
+    modeNote: "",                  /* (2.41) la línea que declara un modo imposible (cambio por capa con dos colores lado a lado) */
+    tabC: null,                    /* (2.41) el centro de la oreja en mm cuando Wicho la movió; null = su lugar de nacimiento (arriba) */
+    reliefOff: {x: 0, y: 0},       /* (2.41) el desplazamiento del bloque de letras en mm sobre la cara frontal */
+    dragMsg: "",                   /* (2.41) la línea que declara un regreso de la oreja o de las letras a su último lugar válido */
+    geo: null                      /* la geometría vigente en mm: {base:[geo], tab:geo|null, relief:[geo], lay:{...}} */
+  };
+}
+var llv = llvFactory();
+var llvLoadSeq = 0; /* (2.41) token de carga: solo la última puerta que se abrió (prediseño · SNACK · archivo) manda en el trazo */
+function llvE(id){ return document.getElementById(id); }
+function llvFmt(v){ return String(Math.round(v * 10) / 10).replace(".", ","); }
+function llvFilDef(which){
+  var f = filamentById(llv[which].type);
+  return f || FILAMENTS[0];
+}
+function llvHasPiece(){ return !!(llv.model && llv.groups && llv.groups.length && llv.geo); }
+function llvMultiRelief(){ return !!(llv.geo && llv.geo.reliefGroups && llv.geo.reliefGroups.length > 1); }
+/* (2.41) el filamento de UN color del relieve: con varios colores
+   lado a lado cada uno declara el suyo (llv.reliefFils); con un
+   solo color manda el selector de siempre (llv.filRel) */
+function llvReliefFil(gi){
+  if(gi >= 0 && llv.reliefFils && llv.reliefFils[gi] && llvMultiRelief()) return llv.reliefFils[gi];
+  return llv.filRel;
+}
+function llvFilName(f){
+  var d = filamentById(f.type) || FILAMENTS[0];
+  return d.n + " " + f.varName;
+}
+function llvHasRelief(){ return !!(llv.geo && llv.geo.reliefShapes && llv.geo.reliefShapes.length); }
+
+/* ---------- entrada al producto: prediseño limpio ---------- */
+function llvEnter(){
+  llv = llvFactory();
+  if(typeof ensureParamLibs === "function") ensureParamLibs(); /* Clipper entra con el producto: la holgura de la incrustación lo usa */
+  llvLoadDefault(); /* (2.41) el prediseño del Llavero ES el isotipo de Wicho (kit del Manual): nace puesto, como los demás productos nacen con su logo */
+  llvSyncUI();
+}
+function llvResetDiseno(){
+  var keepBase = llv.filBase, keepRel = llv.filRel, keepMode = llv.mode;
+  llv = llvFactory();
+  llv.filBase = keepBase; llv.filRel = keepRel; llv.mode = keepMode; /* el Restablecer de Diseño no toca lo declarado en Acabado */
+  if(typeof ensureParamLibs === "function") ensureParamLibs();
+  llvLoadDefault(); /* (2.41) su prediseño es su isotipo: restablecer lo vuelve a poner */
+  llvSyncUI();
+}
+/* (2.43) EL RESTABLECER DE 1 · PRODUCTO DEL LLAVERO: la fábrica
+   ENTERA — a diferencia del de Diseño (que conserva lo declarado
+   en Acabado), aquí también los filamentos y el modo vuelven a
+   nacimiento: el estado llv nace de llvFactory (medidas
+   50 · 3 · 1.2 · Ø 4.5) y su prediseño es el isotipo del kit
+   sobre base Círculo, como al entrar al producto (llvEnter). */
+function llvResetProducto(){
+  llv = llvFactory();
+  if(typeof ensureParamLibs === "function") ensureParamLibs();
+  llvLoadDefault();
+  llvSyncUI();
+}
+function llvResetAcabado(){
+  llv.mode = "incrustacion";
+  llvAutoColors();
+  llvSyncUI();
+  if(state.product === "llavero3d") buildProduct();
+}
+
+/* ---------- el trazo: muestreo de nodos a polígonos ---------- */
+/* (2.41 · LOS NODOS MANDAN) el muestreo de un trazo para extruir:
+   subdivisión adaptativa de cada Bézier por PLANITUD — la curva se
+   parte por su punto medio (de Casteljau) hasta que su desviación
+   de la cuerda baja de llvFlatTol (≈0,03 mm a la medida de
+   nacimiento), así la curva SIGUE siendo curva a zoom de teléfono.
+   Los nodos originales son extremos exactos de segmento y JAMÁS se
+   quitan: la única limpieza es el duplicado exacto consecutivo (el
+   mismo punto dos veces), que es el que rompe la triangulación.
+   La versión anterior muestreaba cada curva en ≤14 pasos por
+   cuerda (ceil(cuerda/6)): las letras del SNACK salían poligonales
+   «súper cortadas», con el patrón cristalino al triangularlas. */
+var llvFlatTol = 0.15;
+function llvSampleSub(sub){
+  var n = sub.nodes, pts = [];
+  if(!n || !n.length) return pts;
+  var segs = sub.closed ? n.length : n.length - 1;
+  function push(x, y){
+    var l = pts[pts.length - 1];
+    if(l && Math.abs(x - l[0]) < 1e-9 && Math.abs(y - l[1]) < 1e-9) return;
+    pts.push([x, y]);
+  }
+  function flatD(p0, p1, p2, p3){
+    var dx = p3[0] - p0[0], dy = p3[1] - p0[1], L = Math.sqrt(dx * dx + dy * dy);
+    function dd(p){
+      if(L < 1e-9) return Math.sqrt((p[0] - p0[0]) * (p[0] - p0[0]) + (p[1] - p0[1]) * (p[1] - p0[1]));
+      return Math.abs((p[0] - p0[0]) * dy - (p[1] - p0[1]) * dx) / L;
+    }
+    return Math.max(dd(p1), dd(p2));
+  }
+  function subdiv(p0, p1, p2, p3, depth){
+    if(depth >= 12 || flatD(p0, p1, p2, p3) <= llvFlatTol){ push(p3[0], p3[1]); return; }
+    function mid(a, b){ return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+    var q0 = mid(p0, p1), q1 = mid(p1, p2), q2 = mid(p2, p3), r0 = mid(q0, q1), r1 = mid(q1, q2), s = mid(r0, r1);
+    subdiv(p0, q0, r0, s, depth + 1);
+    subdiv(s, r1, q2, p3, depth + 1);
+  }
+  for(var j = 0; j < segs; j++){
+    var a = n[j], b = n[(j + 1) % n.length];
+    if(j === 0) push(a.x, a.y);
+    subdiv([a.x, a.y], a.o || [a.x, a.y], b.i || [b.x, b.y], [b.x, b.y], 0);
+  }
+  if(!sub.closed && n.length) push(n[n.length - 1].x, n[n.length - 1].y);
+  if(pts.length > 1){
+    var f = pts[0], l = pts[pts.length - 1];
+    if(Math.abs(f[0] - l[0]) < 1e-9 && Math.abs(f[1] - l[1]) < 1e-9) pts.pop();
+  }
+  return pts;
+}
+function llvPolyArea(pts){
+  var a = 0;
+  for(var i = 0; i < pts.length; i++){
+    var p = pts[i], q = pts[(i + 1) % pts.length];
+    a += p[0] * q[1] - q[0] * p[1];
+  }
+  return a / 2;
+}
+function llvPtInPoly(x, y, pts){
+  var inside = false;
+  for(var i = 0, j = pts.length - 1; i < pts.length; j = i++){
+    var xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+    if(((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function llvParseFill(fill){
+  var s = String(fill || "").trim();
+  var m = /^#([0-9a-f]{6})$/i.exec(s);
+  if(m) return [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)];
+  m = /^#([0-9a-f]{3})$/i.exec(s);
+  if(m) return [parseInt(m[1][0] + m[1][0], 16), parseInt(m[1][1] + m[1][1], 16), parseInt(m[1][2] + m[1][2], 16)];
+  m = /rgba?\(([^)]+)\)/i.exec(s);
+  if(m){ var p = m[1].split(",").map(function(v){ return Math.round(parseFloat(v)); }); return [p[0] || 0, p[1] || 0, p[2] || 0]; }
+  return [17, 17, 17];
+}
+function llvHex(rgb){ return "#" + rgb.map(function(v){ return ("0" + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2); }).join(""); }
+/* Los grupos de color del trazo, en el espacio del viewBox:
+   cada color con sus formas (contorno + huecos por contención) */
+function llvGroupsFromModel(model){
+  var vb = model.vb, vbA = Math.abs(vb[2] * vb[3]);
+  llvFlatTol = Math.max(0.02, Math.min(0.4, Math.max(Math.abs(vb[2]), Math.abs(vb[3])) / 1500)); /* (2.41) la planitud del muestreo fino, en unidades del lienzo del trazo */
+  var raw = [];
+  model.paths.forEach(function(p){
+    var rgb = llvParseFill(p.fill);
+    if(p.opacity != null && +p.opacity === 0) return;
+    p.subs.forEach(function(sub){
+      if(!sub.closed){
+        /* (2.40) un trazo que se cierra SOBRE su primer nodo sin
+           la Z explícita ES un contorno cerrado: así salen los SVG
+           convertidos de PDF (el SNACK de Wicho: sus 18 trazos
+           vuelven al punto de partida sin escribir la Z) y el
+           motor los descartaba TODOS — sin pieza. Manda la
+           geometría (primer nodo = último, dentro de la
+           tolerancia del lienzo), no la letra que falta; un trazo
+           abierto de verdad (sus extremos no se tocan) sigue
+           fuera, como siempre. */
+        var nn = sub.nodes, fN = nn && nn[0], lN = nn && nn[nn.length - 1];
+        var tolC = Math.max(Math.abs(vb[2]), Math.abs(vb[3])) * 0.001;
+        if(!fN || !lN || nn.length < 3 || Math.abs(fN.x - lN.x) > tolC || Math.abs(fN.y - lN.y) > tolC) return;
+      }
+      var pts = llvSampleSub(sub);
+      if(pts.length < 3) return;
+      var area = llvPolyArea(pts);
+      if(Math.abs(area) < vbA * 0.0004) return; /* motas fuera: no son pieza */
+      var bb = llvPolyBbox(pts);
+      raw.push({rgb: rgb, pts: pts, area: Math.abs(area), bb: bb});
+    });
+  });
+  /* el fondo de la página (la hoja blanca del render o del PDF
+     plano) NO es pieza: el contorno que cubre casi todo el lienzo
+     se descarta — es el papel, no la marca */
+  raw.sort(function(a, b){ return b.area - a.area; });
+  if(raw.length > 1 && raw[0].area > vbA * 0.85
+     && (raw[0].bb[2] - raw[0].bb[0]) > vb[2] * 0.96 && (raw[0].bb[3] - raw[0].bb[1]) > vb[3] * 0.96){
+    raw.shift();
+  }
+  var groups = [], byKey = {};
+  raw.forEach(function(r){
+    var key = r.rgb.join(",");
+    if(!byKey[key]){ byKey[key] = {rgb: r.rgb, polys: [], area: 0}; groups.push(byKey[key]); }
+    byKey[key].polys.push(r);
+  });
+  groups.forEach(function(g){
+    g.polys.forEach(function(p){
+      var depth = 0;
+      g.polys.forEach(function(q){
+        if(q !== p && q.area > p.area && llvPtInPoly(p.pts[0][0], p.pts[0][1], q.pts)) depth++;
+      });
+      p.depth = depth;
+    });
+    g.shapes = [];
+    g.polys.filter(function(p){ return p.depth % 2 === 0; }).forEach(function(p){
+      var sh = {outer: p.pts, holes: [], area: p.area};
+      g.polys.filter(function(q){ return q.depth === p.depth + 1 && llvPtInPoly(q.pts[0][0], q.pts[0][1], p.pts); })
+        .forEach(function(q){ sh.holes.push(q.pts); });
+      g.shapes.push(sh);
+      g.area += p.area;
+    });
+  });
+  return groups.filter(function(g){ return g.shapes.length; });
+}
+function llvPolyBbox(pts){
+  var x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18;
+  pts.forEach(function(p){ if(p[0] < x0) x0 = p[0]; if(p[1] < y0) y0 = p[1]; if(p[0] > x1) x1 = p[0]; if(p[1] > y1) y1 = p[1]; });
+  return [x0, y0, x1, y1];
+}
+/* ---------- el acomodo: del trazo a la pieza en mm ----------
+   UNA sola fuente para escena, cotización y STL: las formas de la
+   base y del relieve en mm (y hacia arriba, centrado en el origen),
+   el centro y el radio del agujero, y las medidas declaradas. */
+function llvLayout(){
+  if(!llv.model || !llv.groups || !llv.groups.length) return null;
+  var vb = llv.model.vb;
+  /* la caja del trazo ENTERO (todos los colores): la marca manda */
+  var bb = [1e18, 1e18, -1e18, -1e18];
+  llv.groups.forEach(function(g){ g.shapes.forEach(function(sh){
+    var b = llvPolyBbox(sh.outer);
+    if(b[0] < bb[0]) bb[0] = b[0]; if(b[1] < bb[1]) bb[1] = b[1];
+    if(b[2] > bb[2]) bb[2] = b[2]; if(b[3] > bb[3]) bb[3] = b[3];
+  });});
+  var artW = Math.max(1, bb[2] - bb[0]), artH = Math.max(1, bb[3] - bb[1]);
+  var cx = (bb[0] + bb[2]) / 2, cy = (bb[1] + bb[3]) / 2;
+  var M = 6; /* el margen de la marca dentro de las bases con forma */
+  var targetW = llv.base === "silueta" ? llv.widthMm : Math.max(12, llv.widthMm - 2 * M);
+  var k = targetW / artW;
+  function tx(pts){ return pts.map(function(p){ return [(p[0] - cx) * k, (cy - p[1]) * k]; }); }
+  function txShape(sh){ return {outer: tx(sh.outer), holes: sh.holes.map(tx)}; }
+  /* el grupo de la base: el de mayor área de contorno */
+  var bi = 0;
+  llv.groups.forEach(function(g, i){ if(g.area > llv.groups[bi].area) bi = i; });
+  llv.baseGroup = bi;
+  var wMm = artW * k, hMm = artH * k;
+  var baseShapes = [], reliefGroups = [], baseW = wMm, baseH = hMm;
+  function grpShapes(gi){ return llv.groups[gi].shapes.map(txShape); }
+  if(llv.base === "silueta"){
+    /* (2.41 · CADA COLOR SU PIEZA, como el SNACK declara los suyos)
+       la base ES el grupo de mayor área (la mancha del SNACK; las
+       piezas de un color del isotipo) y CADA otro grupo de color es
+       su propio relieve con su color: nada de fundir los colores
+       del trazo en un solo tono reinterpretado */
+    baseShapes = grpShapes(bi);
+    llv.groups.forEach(function(g, gi){ if(gi !== bi) reliefGroups.push({gi: gi, rgb: g.rgb, shapes: grpShapes(gi)}); });
+  } else {
+    if(llv.base === "redonda"){
+      baseW = baseH = llv.widthMm;
+      baseShapes = [{outer: llvCirclePts(0, 0, llv.widthMm / 2, 64), holes: []}];
+    } else {
+      /* (2.41) CUADRADO CON BORDES REDONDEADOS (sustituye a la
+         «Rectangular»): lado = el ancho declarado, esquinas de
+         verdad redondeadas y la marca cabe en el cuadrado */
+      baseW = baseH = llv.widthMm;
+      var kQ = Math.min(k, (llv.widthMm - 2 * M) / artH);
+      if(kQ < k){ k = kQ; wMm = artW * k; hMm = artH * k; }
+      baseShapes = [{outer: llvRoundedRectPts(baseW, baseH, Math.max(3, llv.widthMm * 0.16)), holes: []}];
+    }
+    var allTx = llv.groups.map(function(g, gi){ return {gi: gi, rgb: g.rgb, shapes: grpShapes(gi)}; });
+    /* si un color vive DENTRO de otro (las letras dentro de la
+       mancha), el relieve es UNA pieza como siempre; si los colores
+       van LADO A LADO (la flor del isotipo), cada color es su pieza
+       con su filamento — en el Círculo y en el Cuadrado igual */
+    var nested = false;
+    allTx.forEach(function(A){ allTx.forEach(function(B){
+      if(A === B || nested) return;
+      A.shapes.forEach(function(sh){
+        var cxo = 0, cyo = 0;
+        sh.outer.forEach(function(p){ cxo += p[0]; cyo += p[1]; });
+        cxo /= sh.outer.length; cyo /= sh.outer.length;
+        B.shapes.forEach(function(q){
+          if(Math.abs(llvPolyArea(q.outer)) > Math.abs(llvPolyArea(sh.outer)) && llvPtInPoly(cxo, cyo, q.outer)) nested = true;
+        });
+      });
+    });});
+    if(nested){
+      var allSh = [];
+      allTx.forEach(function(g){ g.shapes.forEach(function(sh){ allSh.push(sh); }); });
+      reliefGroups = [{gi: -1, rgb: llv.groups[bi].rgb, shapes: allSh}];
+    } else {
+      reliefGroups = allTx;
+    }
+  }
+  /* (2.41) el bloque de letras se desplaza ENTERO sobre la cara:
+     su posición (llv.reliefOff, en mm) se aplica aquí, por grupo de
+     color, en la ÚNICA fuente que leen escena, cotización y STL */
+  var reliefShapes = [];
+  reliefGroups.forEach(function(rg){
+    var shs = rg.shapes;
+    if(llv.reliefOff && (llv.reliefOff.x || llv.reliefOff.y)){
+      var ro41 = llv.reliefOff;
+      shs = shs.map(function(sh){
+        return {outer: sh.outer.map(function(p){ return [p[0] + ro41.x, p[1] + ro41.y]; }),
+                holes: sh.holes.map(function(h){ return h.map(function(p){ return [p[0] + ro41.x, p[1] + ro41.y]; }); })};
+      });
+      rg.shapes = shs;
+    }
+    shs.forEach(function(sh){ reliefShapes.push(sh); });
+  });
+  /* el agujero de la argolla, REFORZADO: anillo de pared real
+     alrededor (2.6 mm); en la silueta nace una OREJA del mismo
+     trazo en la parte alta y el agujero vive en su centro */
+  var holeR = llv.holeD / 2, wall = 2.6, hole = null, tab = null, outline = null, tabDef = null;
+  if(llv.base === "silueta"){
+    var tb = [1e18, 1e18, -1e18, -1e18];
+    baseShapes.forEach(function(sh){ var b = llvPolyBbox(sh.outer);
+      if(b[0] < tb[0]) tb[0] = b[0]; if(b[1] < tb[1]) tb[1] = b[1];
+      if(b[2] > tb[2]) tb[2] = b[2]; if(b[3] > tb[3]) tb[3] = b[3]; });
+    var tabR = holeR + wall;
+    var tcx = (tb[0] + tb[2]) / 2, tcy = tb[3] + tabR - Math.min(3.2, tabR * 0.55);
+    tabDef = {x: tcx, y: tcy};
+    /* (2.41) la oreja MOVIDA manda: su centro declarado (llv.tabC)
+       sustituye al de nacimiento; el agujero la sigue */
+    if(llv.tabC){ tcx = llv.tabC.x; tcy = llv.tabC.y; }
+    tab = {cx: tcx, cy: tcy, r: tabR};
+    hole = {x: tcx, y: tcy, r: holeR};
+    baseH = Math.max(baseH, tcy + tabR - (-hMm / 2));
+    /* el contorno que la oreja recorre al arrastrarla: el borde
+       exterior mayor de la silueta, en mm */
+    var bigSh = null, bigA = -1;
+    baseShapes.forEach(function(sh){ var ar = Math.abs(llvPolyArea(sh.outer)); if(ar > bigA){ bigA = ar; bigSh = sh; } });
+    if(bigSh) outline = bigSh.outer;
+  } else {
+    hole = {x: 0, y: baseH / 2 - holeR - wall, r: holeR};
+  }
+  return {baseShapes: baseShapes, reliefShapes: reliefShapes, reliefGroups: reliefGroups, hole: hole, tab: tab,
+    outline: outline, tabDef: tabDef,
+    baseW: baseW, baseH: baseH, artW: wMm, artH: hMm, k: k};
+}
+function llvCirclePts(cx, cy, r, n){
+  var pts = [];
+  for(var i = 0; i < (n || 40); i++){
+    var a = i / (n || 40) * Math.PI * 2;
+    pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+  }
+  return pts;
+}
+function llvRoundedRectPts(w, h, r){
+  var pts = [], x = w / 2, y = h / 2, seg = 8, i, a; /* (2.41) esquinas del Cuadrado más finas: la curva sigue siendo curva */
+  var corners = [[x - r, y - r, 0], [-(x - r), y - r, Math.PI / 2], [-(x - r), -(y - r), Math.PI], [x - r, -(y - r), Math.PI * 1.5]];
+  corners.forEach(function(c){
+    for(i = 0; i <= seg; i++){
+      a = c[2] + (i / seg) * Math.PI / 2;
+      pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]);
+    }
+  });
+  return pts;
+}
+/* las formas dilatadas con Clipper (la holgura de la incrustación):
+   si la librería aún no llega, la forma entra sin dilatar y la
+   partida lo declara — nunca se finge la holgura */
+function llvDilate(shapes, d){
+  if(!d || typeof clpOffsetPts !== "function") return null;
+  var out = [];
+  var ok = true;
+  shapes.forEach(function(sh){
+    var off = clpOffsetPts([sh.outer], d, 1000);
+    if(!off || !off.length){ ok = false; return; }
+    off.forEach(function(o){
+      var holes = sh.holes.map(function(h){
+        var ih = clpOffsetPts([h], -d, 1000);
+        return (ih && ih.length) ? ih[0] : h;
+      });
+      out.push({outer: o, holes: holes});
+    });
+  });
+  return ok ? out : null;
+}
+/* ---------- la geometría en mm (Z arriba, como todo STL) ---------- */
+function llvShapeOf(sh, extraHole){
+  var s = new THREE.Shape();
+  sh.outer.forEach(function(p, i){ if(i === 0) s.moveTo(p[0], p[1]); else s.lineTo(p[0], p[1]); });
+  s.closePath();
+  var holes = sh.holes.slice();
+  if(extraHole) holes.push(extraHole);
+  holes.forEach(function(h){
+    var path = new THREE.Path();
+    h.forEach(function(p, i){ if(i === 0) path.moveTo(p[0], p[1]); else path.lineTo(p[0], p[1]); });
+    path.closePath();
+    s.holes.push(path);
+  });
+  return s;
+}
+function llvExtrude(shapes, depth, extraHole){
+  if(!shapes.length) return null;
+  var threeShapes = shapes.map(function(sh){ return llvShapeOf(sh, extraHole); });
+  return new THREE.ExtrudeGeometry(threeShapes, {depth: depth, bevelEnabled: false, curveSegments: 4});
+}
+function llvComputeGeo(){
+  var lay = llvLayout();
+  if(!lay) { llv.geo = null; return null; }
+  var T = llv.baseThk, R = llv.reliefH;
+  var holePts = llvCirclePts(lay.hole.x, lay.hole.y, lay.hole.r, 44);
+  var baseGeos = [], reliefGeos = [], dilated = null, tabGeo = null;
+  /* (2.41) con DOS o más colores lado a lado la pieza SOLO sale
+     por incrustación (cada color su pieza): el cambio por capa
+     pondría un solo color por banda y fingiría el segundo */
+  var incrust = (llv.mode === "incrustacion" || lay.reliefGroups.length > 1) && lay.reliefShapes.length > 0;
+  /* (2.41 · CONSTRUCCIÓN CERRADA del brief) el REBAJE de la
+     incrustación mide 0,6 mm: la losa llega a T − 0,6 y el marco
+     con el hueco de las letras vive en los 0,6 de arriba; el
+     relieve de 1,2 mm asienta 0,6 en el rebaje y sobresale 0,6.
+     Antes el hueco comía el relieve ENTERO (T − R de losa) y el
+     relieve quedaba al ras y coplanar con el marco: sus tapas se
+     peleaban en pantalla (el rojo asomando dentro de las letras). */
+  var REB = Math.min(0.6, T - 0.8);
+  if(incrust){
+    dilated = llvDilate(lay.reliefShapes, llv.gap);
+    var frameShapes = dilated || lay.reliefShapes;
+    var slab = llvExtrude(lay.baseShapes, T - REB, llv.base === "silueta" ? null : holePts);
+    if(slab) baseGeos.push(slab);
+    var frame = llvExtrude(lay.baseShapes.map(function(sh){
+      return {outer: sh.outer, holes: sh.holes.concat(frameShapes.map(function(fs){ return fs.outer; }))};
+    }), REB, llv.base === "silueta" ? null : holePts);
+    if(frame){ frame.translate(0, 0, T - REB); baseGeos.push(frame); }
+  } else {
+    var full = llvExtrude(lay.baseShapes, T, llv.base === "silueta" ? null : holePts);
+    if(full) baseGeos.push(full);
+  }
+  if(lay.tab){
+    /* la oreja es parte de la MISMA placa: su sólido nace en z = 0
+       como la losa (sin el escalón de 0,01 de antes) y el dorso
+       queda plano y liso, todo del color de la base */
+    var tabShape = {outer: llvCirclePts(lay.tab.cx, lay.tab.cy, lay.tab.r, 48), holes: [holePts]};
+    tabGeo = llvExtrude([tabShape], T, null);
+  }
+  var reliefGroupsGeo = [];
+  lay.reliefGroups.forEach(function(rg){
+    if(!rg.shapes.length) return;
+    var gg = llvExtrude(rg.shapes, R, null);
+    if(gg){ gg.translate(0, 0, incrust ? T - REB : T); reliefGeos.push(gg); reliefGroupsGeo.push({gi: rg.gi, rgb: rg.rgb, geos: [gg]}); }
+  });
+  llv.geo = {base: baseGeos, tab: tabGeo, relief: reliefGeos, lay: lay, incrust: incrust, dilated: !!dilated,
+    rebaje: incrust ? REB : 0, reliefGroups: reliefGroupsGeo,
+    reliefShapes: lay.reliefShapes, baseShapes: lay.baseShapes};
+  return llv.geo;
+}
+/* ---------- la escena: la pieza acostada, el relieve arriba ---------- */
+function llvMat(hex){
+  return new THREE.MeshStandardMaterial({color: new THREE.Color(hex), roughness: 0.55, metalness: 0.05});
+}
+function llvBuildMesh(){
+  var grp = new THREE.Group();
+  if(!llvHasPiece()){
+    /* sin trazo no hay pieza: el disco en blanco es solo el lugar
+       vacío donde la pieza va a nacer (gris neutro, sin prometer
+       producto) — la cotización y el paso 5 quedan bloqueados
+       hasta que el logo entre y se trace */
+    var blank = llvExtrude([{outer: llvCirclePts(0, 0, 25, 48), holes: [llvCirclePts(0, 19, llv.holeD / 2, 24)]}], llv.baseThk, null);
+    if(blank){
+      var bm = new THREE.Mesh(blank, new THREE.MeshStandardMaterial({color: 0x9aa0a3, roughness: 0.8, metalness: 0}));
+      /* la MISMA presentación que la pieza (de pie, inclinada y a la
+         escala de la escena): en milímetros crudos el disco medía
+         50 unidades y la cámara lo perdía fuera de cuadro */
+      var bIn = new THREE.Group();
+      bIn.rotation.x = -0.42;
+      bIn.scale.setScalar(1.7 / 50);
+      bIn.add(bm);
+      grp.add(bIn);
+    }
+    return grp;
+  }
+  var g = llv.geo;
+  var inner = new THREE.Group();
+  llvInnerGrp = inner; llvTabMesh = null; llvReliefMeshes = [];
+  g.base.forEach(function(geo){
+    var mb = new THREE.Mesh(geo, llvMat(llv.filBase.c));
+    mb.userData.llvPart = "base"; /* (2.41) el arrastre lee estas marcas: base gira, oreja y letras se mueven */
+    inner.add(mb);
+  });
+  if(g.tab){
+    var mt2 = new THREE.Mesh(g.tab, llvMat(llv.filBase.c));
+    mt2.userData.llvPart = "tab";
+    llvTabMesh = mt2;
+    inner.add(mt2);
+  }
+  (g.reliefGroups && g.reliefGroups.length ? g.reliefGroups : [{gi: -1, geos: g.relief}]).forEach(function(rg){
+    var filG = llvReliefFil(rg.gi);
+    rg.geos.forEach(function(geo){
+      var mr = new THREE.Mesh(geo, llvMat(filG.c)); /* (2.41) cada color del relieve con SU material declarado */
+      mr.userData.llvPart = "relief";
+      llvReliefMeshes.push(mr);
+      inner.add(mr);
+    });
+  });
+  inner.rotation.x = -0.42; /* la pieza se presenta DE PIE inclinada
+     hacia la cámara (como la Placa): acostada plana, la cámara casi
+     horizontal la veía de canto y el relieve no se leía */
+  var lay = g.lay;
+  var wTotal = Math.max(lay.baseW, lay.artW, 1);
+  inner.scale.setScalar(1.7 / wTotal);
+  grp.add(inner);
+  return grp;
+}
+function llvRebuild(){
+  llvComputeGeo();
+  if(state.product === "llavero3d") buildProduct();
+  llvSyncUI();
+  if(typeof qRender === "function") qRender();
+}
+/* ---------- las DOS rutas de entrada del logo ---------- */
+function llvNearestPla(rgb){
+  var best = PLA_COLORS[0], bd = 1e18;
+  PLA_COLORS.forEach(function(c){
+    var p = llvParseFill(c.c);
+    var d = (p[0] - rgb[0]) * (p[0] - rgb[0]) + (p[1] - rgb[1]) * (p[1] - rgb[1]) + (p[2] - rgb[2]) * (p[2] - rgb[2]);
+    if(d < bd){ bd = d; best = c; }
+  });
+  return best;
+}
+function llvAutoColors(){
+  if(!llv.groups || !llv.groups.length) return;
+  var lay = llvLayout(); if(!lay) return;
+  var bg = llv.groups[llv.baseGroup];
+  if(bg){
+    var nb = llvNearestPla(bg.rgb);
+    llv.filBase = {type: "pla-mate", varName: nb.n, c: nb.c};
+  }
+  /* el relieve nace del SEGUNDO color del trazo (el de las letras) */
+  var rel = null;
+  llv.groups.forEach(function(g, i){ if(i !== llv.baseGroup && (!rel || g.area > rel.area)) rel = g; });
+  if(rel){
+    var nr = llvNearestPla(rel.rgb);
+    llv.filRel = {type: "pla-mate", varName: nr.n, c: nr.c};
+  }
+  /* (2.41) y CADA color del relieve declara el suyo desde su
+     propio color del trazo (el isotipo: su verde y su rosa del
+     Manual, por cercanía al catálogo de filamentos) */
+  if(lay.reliefGroups){
+    lay.reliefGroups.forEach(function(rg){
+      if(rg.gi < 0) return;
+      var ng = llvNearestPla(rg.rgb);
+      llv.reliefFils[rg.gi] = {type: "pla-mate", varName: ng.n, c: ng.c};
+    });
+    var firstG = null;
+    lay.reliefGroups.forEach(function(rg){ if(firstG === null && rg.gi >= 0) firstG = rg; });
+    if(firstG && llv.reliefFils[firstG.gi]) llv.filRel = llv.reliefFils[firstG.gi];
+  }
+}
+function llvSetModel(model, svgUrl, name, route){
+  if(!model || !model.paths || !model.paths.length){
+    llv.block = "Ese archivo no trae trazo: sin trazo no hay llavero";
+    llvSyncUI();
+    return false;
+  }
+  var groups = llvGroupsFromModel(model);
+  if(!groups.length){
+    llv.block = "No se pudo trazar ese logo: sin trazo no hay llavero";
+    llvSyncUI();
+    return false;
+  }
+  llv.model = model; llv.svgUrl = svgUrl; llv.name = name || "Logo";
+  llv.route = route; llv.groups = groups; llv.block = "";
+  llv.tabC = null; llv.reliefOff = {x: 0, y: 0}; llv.dragMsg = ""; /* (2.41) trazo nuevo = oreja y letras en su lugar de nacimiento */
+  llvAutoColors();
+  llvRebuild();
+  if(llvMultiRelief() && llv.mode === "capa"){
+    /* (2.41) el trazo nuevo trae dos colores lado a lado y el modo
+       heredado era cambio por capa: imposible — queda Incrustación
+       y la línea lo declara en el paso 3 */
+    llv.mode = "incrustacion";
+    llv.modeNote = "Dos colores lado a lado no salen por cambio de capa: cada color va en su pieza · Incrustación";
+    llvRebuild();
+  }
+  return true;
+}
+/* VECTOR DIRECTO: el SVG entra sin calco, con sus nodos
+   originales — el modelo de window.__nodos ES la fuente, y su
+   editor (el de la 2.25) edita este mismo trazo */
+function llvSetVector(svgUrl, name){
+  var model = null;
+  try{ model = window.__nodos ? window.__nodos.parse(svgUrl) : null; }catch(e){ model = null; }
+  if(!model){
+    llv.block = "Ese archivo no trae trazo: sin trazo no hay llavero";
+    llvSyncUI();
+    return;
+  }
+  /* el SVG que reconstruye pdfVectorSvg (la ruta vectorial de un
+     PDF/AI) trae su grupo volteado translate·scale(1,-1): se
+     aplica aquí, sobre los nodos, para que el trazo quede en el
+     espacio del documento como cualquier SVG */
+  try{
+    var cut = String(svgUrl).indexOf(","), body = cut >= 0 ? String(svgUrl).slice(cut + 1) : String(svgUrl);
+    var markup = decodeURIComponent(body);
+    var gm = /<g[^>]*transform="translate\(([-\d.]+)[ ,]+([-\d.]+)\)\s*scale\(1[ ,]+-1\)"/.exec(markup);
+    if(gm){
+      var txv = parseFloat(gm[1]), tyv = parseFloat(gm[2]);
+      model.paths.forEach(function(p){ p.subs.forEach(function(s){ s.nodes.forEach(function(nd){
+        nd.x += txv; nd.y = tyv - nd.y;
+        if(nd.i){ nd.i = [nd.i[0] + txv, tyv - nd.i[1]]; }
+        if(nd.o){ nd.o = [nd.o[0] + txv, tyv - nd.o[1]]; }
+      });});});
+    }
+  }catch(e){}
+  llvSetModel(model, svgUrl, name, "vector");
+}
+/* CALCO: la imagen pasa por el motor VTracer de la casa (el del
+   «Calco de imagen»: póster apilado, motas fuera) y el trazo
+   resultante manda — la imagen sola NUNCA se pega a la pieza */
+function llvTraceImage(img, name){
+  if(typeof vtEnsureReady !== "function"){ llv.block = "El calco no está disponible en este equipo"; llvSyncUI(); return; }
+  toast("Calcando «" + name + "»…");
+  vtEnsureReady().then(function(){
+    var MAXD = 900, w0 = img.naturalWidth || img.width || 2, h0 = img.naturalHeight || img.height || 2;
+    var sc = Math.min(1, MAXD / Math.max(w0, h0));
+    var cv = document.createElement("canvas");
+    cv.width = Math.max(2, Math.round(w0 * sc)); cv.height = Math.max(2, Math.round(h0 * sc));
+    var cx = cv.getContext("2d");
+    cx.drawImage(img, 0, 0, cv.width, cv.height);
+    var px = cx.getImageData(0, 0, cv.width, cv.height);
+    var svg = window.vtracerVectorizeRgba(px.data, px.w, px.h, {
+      preset: "poster", mode: "spline", hierarchical: "stacked",
+      filterSpeckle: 8, colorPrecision: 8, layerDifference: 8,
+      cornerThreshold: 60, lengthThreshold: 4, maxIterations: 10,
+      spliceThreshold: 45, pathPrecision: 2
+    });
+    if(!svg || svg.indexOf("<path") < 0){
+      llv.block = "No se pudo trazar ese logo: sin trazo no hay llavero";
+      llvSyncUI();
+      return;
+    }
+    var url = "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    var model = null;
+    try{ model = window.__nodos ? window.__nodos.parse(url) : null; }catch(e){ model = null; }
+    if(!model){ llv.block = "No se pudo trazar ese logo: sin trazo no hay llavero"; llvSyncUI(); return; }
+    llvSetModel(model, url, name, "calco");
+  }).catch(function(){
+    llv.block = "El calco no pudo cargar en este equipo";
+    llvSyncUI();
+  });
+}
+function llvOnFile(file){
+  if(!file) return;
+  var ext = (file.name.split(".").pop() || "").toLowerCase();
+  llv.block = "";
+  if(ext === "svg"){
+    var rd = new FileReader();
+    rd.onload = function(){
+      llvSetVector("data:image/svg+xml;utf8," + encodeURIComponent(String(rd.result || "")), file.name);
+    };
+    rd.onerror = function(){ llv.block = "No se pudo leer ese archivo"; llvSyncUI(); };
+    rd.readAsText(file);
+    return;
+  }
+  if(ext === "pdf" || ext === "ai"){
+    /* la puerta PDF/AI de la casa: si la página trae trazo real,
+       entra DIRECTO como vector; si es imagen plana (el SNACK),
+       su render entra por CALCO */
+    toast("Leyendo «" + file.name + "»…");
+    importPdfFile(file, function(r, err){
+      if(!r){ llv.block = err || "No se pudo abrir ese archivo"; llvSyncUI(); return; }
+      if(r.vector){ llvSetVector(r.url, file.name); return; }
+      var img = new Image();
+      img.onload = function(){ llvTraceImage(img, file.name); };
+      img.onerror = function(){ llv.block = "No se pudo leer la página de ese archivo"; llvSyncUI(); };
+      img.src = r.url;
+    });
+    return;
+  }
+  if(ext === "eps"){
+    /* (2.42) EPS → vector directo si trae trazos legibles (el mismo
+       lector de la puerta); si no, su línea lo declara */
+    toast("Leyendo «" + file.name + "»…");
+    doorEpsToFile(file, function(nf, err){
+      if(!nf){ llv.block = err || "No se pudo abrir ese archivo"; llvSyncUI(); return; }
+      var rd2 = new FileReader();
+      rd2.onload = function(){ llvSetVector("data:image/svg+xml;utf8," + encodeURIComponent(String(rd2.result || "")), file.name); };
+      rd2.onerror = function(){ llv.block = "No se pudo leer ese archivo"; llvSyncUI(); };
+      rd2.readAsText(nf);
+    });
+    return;
+  }
+  if(ext === "psd"){
+    /* (2.42) el PSD entra APLANADO como imagen y va por CALCO, sin
+       vectores aprovechables — declarado en su línea, nunca fingido */
+    toast("Leyendo «" + file.name + "»…");
+    doorPsdToFile(file, function(nf, err){
+      if(!nf){ llv.block = err || "No se pudo abrir ese archivo"; llvSyncUI(); return; }
+      toast("El PSD entró aplanado como imagen, sin vectores: va por calco");
+      var urlp = URL.createObjectURL(nf);
+      var imgp = new Image();
+      imgp.onload = function(){ llvTraceImage(imgp, file.name); };
+      imgp.onerror = function(){ llv.block = "No se pudo leer la imagen de ese PSD"; llvSyncUI(); };
+      imgp.src = urlp;
+    });
+    return;
+  }
+  if(ext === "png" || ext === "jpg" || ext === "jpeg" || ext === "webp" || (file.type && file.type.indexOf("image/") === 0)){
+    var url = URL.createObjectURL(file);
+    var img2 = new Image();
+    img2.onload = function(){ llvTraceImage(img2, file.name); };
+    img2.onerror = function(){ llv.block = "No se pudo leer esa imagen"; llvSyncUI(); };
+    img2.src = url;
+    return;
+  }
+  /* (2.42) sin extensión que diga qué es: manda el contenido
+     olfateado (el SVG sin MIME reconocido del teléfono entra por
+     aquí), no la etiqueta que traiga el archivo */
+  if(!/^(svg|pdf|ai|eps|psd|png|jpe?g|webp)$/.test(ext)){
+    doorSniffKind(file, function(kind){
+      if(kind){ llvOnFile(new File([file], (file.name || "logo") + "." + kind, {type: file.type || ""})); return; }
+      llv.block = "Ese archivo no trae trazo: sube el logo en SVG, PDF, AI, EPS, PSD, PNG o JPG";
+      llvSyncUI();
+    });
+    return;
+  }
+  llv.block = "Ese archivo no trae trazo: sube el logo en SVG, PDF, AI, EPS, PSD, PNG o JPG";
+  llvSyncUI();
+}
+/* (2.40) EL EJEMPLO PRECARGADO «SNACK» (decisión de Muse por
+   orden de Wicho, 2026-12-22 17:14): en su teléfono el selector
+   de Android NO enseña los SVG ni el PDF descargados, así que el
+   ejemplo rector del Llavero no dependía de esa puerta — los dos
+   SVG reales de Wicho (la silueta #F30200 y las letras #F9F1DD,
+   capas separadas de su PDF vectorial de 18 trazos Bézier) viven
+   como assets de la app, con el mismo trato que el STL del
+   Benchy, y al picar la tesela se juntan en UN documento sobre el
+   lienzo que comparten y entran por llvSetVector: EL MISMO motor
+   que procesa un SVG subido, por VECTOR DIRECTO, sin selector y
+   sin calco. Nace el llavero en curso con las medidas de
+   nacimiento del brief (50 · 3 · 1.2 · Ø 4.5, las del estado
+   recién restablecido); no crea proyecto ni toca el aislamiento. */
+function llvLoadSnack(){
+  var seq = ++llvLoadSeq;
+  llv.block = "";
+  llv.base = "silueta"; /* (2.41) el ejemplo nace en SU forma: la silueta de la mancha (así entró en la 2.40), aunque el prediseño del isotipo use Redonda */
+  toast("Cargando el ejemplo SNACK…");
+  function innerOf(txt){
+    var a = txt.indexOf(">", txt.indexOf("<svg"));
+    var b = txt.lastIndexOf("</svg>");
+    return (a >= 0 && b > a) ? txt.slice(a + 1, b) : "";
+  }
+  Promise.all([
+    fetch("assets/snack-base.svg").then(function(r){ if(!r.ok) throw new Error("base"); return r.text(); }),
+    fetch("assets/snack-letras.svg").then(function(r){ if(!r.ok) throw new Error("letras"); return r.text(); })
+  ]).then(function(ts){
+    if(seq !== llvLoadSeq) return; /* (2.41) otra puerta se abrió después: manda la última */
+    var vb = "0 0 229.6583 163.1907", m = /viewBox\s*=\s*"([^"]+)"/.exec(ts[0]);
+    if(m) vb = m[1];
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '">' + innerOf(ts[0]) + innerOf(ts[1]) + "</svg>";
+    if(svg.indexOf("<path") < 0){ llv.block = "El ejemplo SNACK no se pudo cargar en este equipo"; llvSyncUI(); return; }
+    llvSetVector("data:image/svg+xml;utf8," + encodeURIComponent(svg), "SNACK");
+  }).catch(function(){
+    llv.block = "El ejemplo SNACK no se pudo cargar en este equipo";
+    llvSyncUI();
+  });
+}
+/* (2.41) EL PREDISEÑO DEL LLAVERO: EL ISOTIPO DE WICHO (pedido
+   suyo, 2026-12-22 17:45: «que quede por defecto mi logo el icono
+   en llavero… y sigue como ejemplo el de SNACK»). El archivo
+   assets/isotipo-kit.svg ES el 05-isotipo-color.svg del kit del
+   Manual, copiado byte a byte (verificado con cmp): la geometría
+   sale de ESE trazo, jamás redibujado. El kit trae el color en el
+   <g> y el parser de nodos de la casa lee el fill de cada <path>:
+   al cargarlo solo se le escribe a cada trazo el fill de su grupo
+   — ningún «d» se toca — y el color final lo declara el filamento
+   elegido, como en todo el Llavero. Nace como relieve sobre base
+   Redonda (sus 13 piezas son islas sueltas: como silueta no
+   formarían una sola placa). Respeta el aislamiento: es el
+   nacimiento al abrir el producto fresco o al Restablecer; un
+   proyecto guardado se reabre con su estado, como siempre. */
+function llvLoadDefault(){
+  var seq = ++llvLoadSeq;
+  fetch("assets/isotipo-kit.svg").then(function(r){ if(!r.ok) throw new Error("kit"); return r.text(); })
+  .then(function(txt){
+    if(seq !== llvLoadSeq) return;
+    var body = String(txt).replace(/^\uFEFF/, "");
+    var gfill = null;
+    body = body.replace(/<g[^>]*>|<\/g>|<path\b[^>]*>/g, function(tag){
+      if(tag.charAt(1) === "/"){ gfill = null; return tag; }
+      if(tag.charAt(1) === "g"){ var fm = /fill="([^"]+)"/.exec(tag); gfill = fm ? fm[1] : null; return tag; }
+      if(gfill && !/fill=/.test(tag)) return tag.replace("<path", '<path fill="' + gfill + '"');
+      return tag;
+    });
+    llv.base = "redonda";
+    llvSetVector("data:image/svg+xml;utf8," + encodeURIComponent(body), "Isotipo Artesano");
+  }).catch(function(){ /* sin el archivo a la mano, el llavero queda en blanco como nació en la 2.38 */ });
+}
+
+/* ---------- (2.41) ARRASTRE DE LA OREJA Y DEL BLOQUE DE LETRAS ----
+   El patrón de la casa (el de la Ventana de las cajas): el gesto
+   nace sobre la pieza en el paso Diseño, la malla sigue al dedo y
+   al soltar se ASIENTA el estado — la geometría se reconstruye de
+   llv.tabC / llv.reliefOff, que son la misma fuente del paso 5.
+   La oreja se asienta en el punto del contorno más cercano, con su
+   mordida de nacimiento (el disco se mete 0,55·r en la silueta);
+   si el dedo la suelta lejos del contorno, no vale y regresa. El
+   bloque de letras vale solo si TODOS sus vértices quedan dentro
+   de la base; si no, regresa. Todo regreso se declara en UNA
+   línea (llv.dragMsg → #llvDragRow). */
+var llvInnerGrp = null, llvTabMesh = null, llvReliefMeshes = [], llvDragT = null;
+function llvRayPart(x, y){
+  try{
+    if(typeof THREE === "undefined" || typeof ray === "undefined" || typeof setPtr !== "function" || typeof productGroup === "undefined" || !productGroup) return null;
+    setPtr({clientX: x, clientY: y});
+    ray.setFromCamera(ptr, camera);
+    var hits = ray.intersectObject(productGroup, true);
+    for(var i = 0; i < hits.length; i++){
+      var o = hits[i].object;
+      while(o){ if(o.userData && o.userData.llvPart) return o.userData.llvPart; o = o.parent; }
+    }
+  }catch(e){}
+  return null;
+}
+function llvDragHit(x, y){
+  llvDragT = null;
+  if(state.product !== "llavero3d" || !llvHasPiece() || !llvInnerGrp) return false;
+  var part = llvRayPart(x, y);
+  if(!part) return false;
+  var lay = llv.geo.lay;
+  if(part === "tab" && llv.base === "silueta" && lay.tab){
+    llvDragT = {kind: "tab", valid: true,
+      raw: {x: lay.tab.cx, y: lay.tab.cy}, cur: {x: lay.tab.cx, y: lay.tab.cy}, last: {x: lay.tab.cx, y: lay.tab.cy}};
+    return true;
+  }
+  if(part === "relief" && lay.reliefShapes && lay.reliefShapes.length){
+    llvDragT = {kind: "relief", valid: true,
+      raw: {x: llv.reliefOff.x, y: llv.reliefOff.y}, cur: {x: llv.reliefOff.x, y: llv.reliefOff.y}, last: {x: llv.reliefOff.x, y: llv.reliefOff.y}};
+    return true;
+  }
+  return false;
+}
+function llvSnapTab(x, y, lay){
+  var pts = lay.outline;
+  if(!pts || pts.length < 2 || !lay.tab) return null;
+  var cx = 0, cy = 0;
+  pts.forEach(function(p){ cx += p[0]; cy += p[1]; });
+  cx /= pts.length; cy /= pts.length;
+  var best = null, bd = 1e18;
+  for(var i = 0; i < pts.length; i++){
+    var a = pts[i], b = pts[(i + 1) % pts.length];
+    var abx = b[0] - a[0], aby = b[1] - a[1], L2 = abx * abx + aby * aby;
+    var tt = L2 > 0 ? Math.max(0, Math.min(1, ((x - a[0]) * abx + (y - a[1]) * aby) / L2)) : 0;
+    var px = a[0] + abx * tt, py = a[1] + aby * tt;
+    var d = (x - px) * (x - px) + (y - py) * (y - py);
+    if(d < bd){ bd = d; best = {x: px, y: py}; }
+  }
+  if(!best) return null;
+  var nx = best.x - cx, ny = best.y - cy, nl = Math.sqrt(nx * nx + ny * ny);
+  if(nl < 1e-6){ nx = 0; ny = 1; nl = 1; }
+  var bite = Math.min(3.2, lay.tab.r * 0.55);
+  return {x: best.x + nx / nl * (lay.tab.r - bite), y: best.y + ny / nl * (lay.tab.r - bite), dist: Math.sqrt(bd)};
+}
+function llvReliefInside(off, lay){
+  var dx = off.x - llv.reliefOff.x, dy = off.y - llv.reliefOff.y;
+  for(var s = 0; s < lay.reliefShapes.length; s++){
+    var sh = lay.reliefShapes[s];
+    for(var i = 0; i < sh.outer.length; i++){
+      var x = sh.outer[i][0] + dx, y = sh.outer[i][1] + dy, ok = false;
+      for(var b = 0; b < lay.baseShapes.length; b++){
+        var bs = lay.baseShapes[b];
+        if(!llvPtInPoly(x, y, bs.outer)) continue;
+        var inHole = false;
+        for(var h = 0; h < bs.holes.length; h++){ if(llvPtInPoly(x, y, bs.holes[h])){ inHole = true; break; } }
+        if(!inHole){ ok = true; break; }
+      }
+      if(!ok) return false;
+    }
+  }
+  return true;
+}
+function llvDragDelta(dx, dy){
+  var t = llvDragT;
+  if(!t || !llvInnerGrp || typeof winAxisDelta !== "function") return;
+  var ab = winAxisDelta(llvInnerGrp, "x", "y", dx, dy);
+  if(!ab) return;
+  t.raw.x += ab.a; t.raw.y += ab.b;
+  var lay = llv.geo.lay;
+  if(t.kind === "tab"){
+    var snap = llvSnapTab(t.raw.x, t.raw.y, lay);
+    if(snap){
+      t.valid = snap.dist <= lay.tab.r * 1.7;
+      if(t.valid){ t.cur = {x: snap.x, y: snap.y}; t.last = t.cur; }
+    } else t.valid = false;
+    if(llvTabMesh && lay.tab) llvTabMesh.position.set(t.cur.x - lay.tab.cx, t.cur.y - lay.tab.cy, 0);
+  } else {
+    var cand = {x: t.raw.x, y: t.raw.y};
+    if(llvReliefInside(cand, lay)){ t.valid = true; t.cur = cand; t.last = cand; }
+    else { t.valid = false; t.cur = t.last; }
+    llvReliefMeshes.forEach(function(mm){ mm.position.set(t.cur.x - llv.reliefOff.x, t.cur.y - llv.reliefOff.y, 0); });
+  }
+  if(typeof qRender === "function") qRender();
+}
+function llvDragSettle(){
+  var t = llvDragT; llvDragT = null;
+  if(!t) return;
+  if(t.kind === "tab"){
+    if(t.valid){ llv.tabC = {x: t.cur.x, y: t.cur.y}; llv.dragMsg = ""; }
+    else llv.dragMsg = "La argolla no cabe ahí: volvió a su último lugar";
+  } else {
+    if(t.valid){ llv.reliefOff = {x: t.cur.x, y: t.cur.y}; llv.dragMsg = ""; }
+    else llv.dragMsg = "Las letras se salen de la base: volvieron a su lugar";
+  }
+  llvRebuild();
+}
+
+/* ---------- gramos y tiempo: el motor de Piezas 3D ----------
+   La MISMA aritmética de printPieceCalc sobre el volumen medido
+   de la geometría real (geoVolAreaMm): cáscara de paredes, relleno
+   del perfil, capas sólidas, densidad del filamento y factor de
+   tiempo de la máquina. Sin precios nuevos: los insumos salen de
+   filInvId y el costo de mkPartida, como en la pieza 3D. */
+function llvCalcPiece(geos, filTypeId, heightMm){
+  var vol = 0, area = 0;
+  (geos || []).forEach(function(g){
+    var va = null;
+    try{ va = geoVolAreaMm(g, 1); }catch(e){ va = null; }
+    if(va){ vol += va.volMm3; area += va.areaMm2; }
+  });
+  if(!(vol > 0)) return {g: 0, mins: 0, volCm3: 0};
+  var o = printSliceOpts();
+  var lineW = nozzleMM() * 1.125;
+  var shell = Math.min(vol, area * o.paredes * lineW);
+  var interior = Math.max(0, vol - shell);
+  var capFrac = Math.min(0.4, (8 * (state.layerMM || 0.2)) / Math.max(1, heightMm || llv.baseThk));
+  var printed = shell + interior * (o.pct / 100 + (1 - o.pct / 100) * capFrac);
+  if(o.adhesion === "borde") printed *= 1.04;
+  var fil = filamentById(filTypeId) || FILAMENTS[0];
+  var g = Math.max(1, Math.round(printed / 1000 * filDensity(fil)));
+  var pf = printProfileFull();
+  var layerF = Math.min(1.8, Math.max(0.7, Math.pow(0.2 / (state.layerMM || 0.2), 0.6)));
+  var mins = Math.max(5, Math.round(g * 1.15 * (pf.tf || 1) * layerF) + 6);
+  return {g: g, mins: mins, volCm3: Math.round(vol / 100) / 10};
+}
+function llvCalc(){
+  if(!llvHasPiece()) return null;
+  var b = llvCalcPiece(llv.geo.base.concat(llv.geo.tab ? [llv.geo.tab] : []), llv.filBase.type, llv.baseThk); /* (2.41) la oreja pesa con la base: es la misma placa */
+  var r = llvHasRelief() ? llvCalcPiece(llv.geo.relief, llv.filRel.type, llv.reliefH) : {g: 0, mins: 0, volCm3: 0};
+  var relGroups = (llv.geo.reliefGroups || []).map(function(rg){
+    var cc = llvCalcPiece(rg.geos, llvReliefFil(rg.gi).type, llv.reliefH);
+    return {gi: rg.gi, g: cc.g, mins: cc.mins, volCm3: cc.volCm3};
+  });
+  return {base: b, rel: r, relGroups: relGroups};
+}
+function llvPartidas(){
+  var c = llvCalc();
+  if(!c) return null;
+  var lay = llv.geo.lay;
+  var F = print3dFilamento();
+  var printer = F.printer, mqId = F.mqId;
+  var dims = llvFmt(lay.baseW) + " × " + llvFmt(lay.baseH) + " mm · base " + llvFmt(llv.baseThk) + " mm · relieve " + llvFmt(llv.reliefH) + " mm · agujero Ø " + llvFmt(llv.holeD) + " mm reforzado";
+  var baseFilN = llvFilDef("filBase").n + " " + llv.filBase.varName;
+  var relFilN = llvFilDef("filRel").n + " " + llv.filRel.varName;
+  var ruta = llv.route === "vector" ? "vector directo (sin calco, nodos originales)" : "calco del logo";
+  var out = [];
+  if(llv.geo.incrust){
+    var detB = "Base del llavero · " + dims + " · con el REBAJE de la incrustación (" + llvFmt(llv.geo.rebaje) + " mm de hondo, holgura " + llvFmt(llv.gap) + " mm por lado" + (llv.geo.dilated ? ", dilatado con Clipper" : " — la dilatación no estuvo disponible: hueco a la medida del trazo") + ") y su agujero de argolla · ≈ " + c.base.g + " g · ≈ " + qHorasTxt(c.base.mins / 60) + " en la " + printer + " · logo «" + llv.name + "» por " + ruta + " · " + sliceTxt() + " · MERMA: el 15 % cubre el material Y el tiempo de máquina, como en Piezas 3D";
+    var pB = mkPartida("llavero3d:base", "Llavero 3D · base · " + baseFilN, "3d", detB,
+      [pItem(filInvId(llv.filBase.type, llv.filBase.varName), c.base.g, "g")], {id: mqId, min: c.base.mins}, 20, 15, true);
+    pB.clienteTxt = "Llavero impreso en 3D con tu logo · base " + baseFilN + " · " + llvFmt(lay.baseW) + " × " + llvFmt(lay.baseH) + " mm";
+    out.push(pB);
+    if(c.relGroups && c.relGroups.length > 1){
+      /* (2.41) cada color del trazo es SU pieza: una partida por
+         color del relieve, con su filamento y sus gramos */
+      c.relGroups.forEach(function(rgc){
+        var filG = llvReliefFil(rgc.gi);
+        var detG = "Relieve del llavero · el color «" + filG.varName + "» del trazo, en pieza aparte para INCRUSTAR en la base · grosor " + llvFmt(llv.reliefH) + " mm: " + llvFmt(llv.geo.rebaje) + " mm asentados en el rebaje y " + llvFmt(Math.max(0, llv.reliefH - llv.geo.rebaje)) + " mm fuera · ≈ " + rgc.g + " g · ≈ " + qHorasTxt(rgc.mins / 60) + " en la " + printer + " · " + sliceTxt() + " · MERMA: el 15 % cubre el material Y el tiempo de máquina, como en Piezas 3D";
+        var pG = mkPartida("llavero3d:relieve" + rgc.gi, "Llavero 3D · relieve " + filG.varName + " · " + llvFilName(filG), "3d", detG,
+          [pItem(filInvId(filG.type, filG.varName), rgc.g, "g")], {id: mqId, min: rgc.mins}, 20, 15, true);
+        pG.clienteTxt = "La marca va incrustada en los colores de tu logo · " + filG.varName;
+        out.push(pG);
+      });
+    } else {
+    var detR = "Relieve del llavero · la marca en pieza aparte para INCRUSTAR en la base · " + llvFmt(lay.artW) + " × " + llvFmt(lay.artH) + " mm · grosor " + llvFmt(llv.reliefH) + " mm: " + llvFmt(llv.geo.rebaje) + " mm asentados en el rebaje y " + llvFmt(Math.max(0, llv.reliefH - llv.geo.rebaje)) + " mm fuera · ≈ " + c.rel.g + " g · ≈ " + qHorasTxt(c.rel.mins / 60) + " en la " + printer + " · " + sliceTxt() + " · MERMA: el 15 % cubre el material Y el tiempo de máquina, como en Piezas 3D";
+    var pR = mkPartida("llavero3d:relieve", "Llavero 3D · relieve incrustado · " + relFilN, "3d", detR,
+      [pItem(filInvId(llv.filRel.type, llv.filRel.varName), c.rel.g, "g")], {id: mqId, min: c.rel.mins}, 20, 15, true);
+    pR.clienteTxt = "La marca va incrustada en un segundo color · " + relFilN;
+    out.push(pR);
+    }
+  } else {
+    var capaN = Math.max(1, Math.round(llv.baseThk / (state.layerMM || 0.2)));
+    var det = "Llavero en UNA pieza · " + dims + " · CAMBIO POR CAPA declarado: pausa y cambio de filamento a los " + llvFmt(llv.baseThk) + " mm (capa " + capaN + "), donde nace el relieve · base " + baseFilN + " ≈ " + c.base.g + " g · relieve " + relFilN + " ≈ " + c.rel.g + " g · ≈ " + qHorasTxt((c.base.mins + c.rel.mins) / 60) + " en la " + printer + " · logo «" + llv.name + "» por " + ruta + " · " + sliceTxt() + " · MERMA: el 15 % cubre el material Y el tiempo de máquina, como en Piezas 3D";
+    var p = mkPartida("llavero3d", "Llavero 3D · una pieza · cambio por capa", "3d", det,
+      [pItem(filInvId(llv.filBase.type, llv.filBase.varName), c.base.g, "g"),
+       pItem(filInvId(llv.filRel.type, llv.filRel.varName), c.rel.g, "g")],
+      {id: mqId, min: c.base.mins + c.rel.mins}, 20, 15, true);
+    p.clienteTxt = "Llavero impreso en 3D con tu logo en relieve · dos colores (" + baseFilN + " y " + relFilN + ") · " + llvFmt(lay.baseW) + " × " + llvFmt(lay.baseH) + " mm";
+    out.push(p);
+  }
+  return out;
+}
+/* ---------- el paso 5: un STL por pieza real ---------- */
+function llvStlText(geos, name){
+  var s = "solid " + name + "\n";
+  function f(x){ return Math.round(x * 10000) / 10000; }
+  (geos || []).forEach(function(geo){
+    var pos = geo && geo.getAttribute ? geo.getAttribute("position") : null;
+    if(!pos) return;
+    var a = pos.array, idx = geo.index ? geo.index.array : null;
+    var n = idx ? idx.length : a.length / 3;
+    for(var t = 0; t + 2 < n; t += 3){
+      var v = [];
+      for(var k = 0; k < 3; k++){
+        var i = idx ? idx[t + k] : t + k;
+        v.push([a[i * 3], a[i * 3 + 1], a[i * 3 + 2]]);
+      }
+      var ux = v[1][0] - v[0][0], uy = v[1][1] - v[0][1], uz = v[1][2] - v[0][2];
+      var wx = v[2][0] - v[0][0], wy = v[2][1] - v[0][1], wz = v[2][2] - v[0][2];
+      var nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+      var l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      s += " facet normal " + f(nx / l) + " " + f(ny / l) + " " + f(nz / l) + "\n  outer loop\n";
+      v.forEach(function(p){ s += "   vertex " + f(p[0]) + " " + f(p[1]) + " " + f(p[2]) + "\n"; });
+      s += "  endloop\n endfacet\n";
+    }
+  });
+  return s + "endsolid " + name + "\n";
+}
+function llvStlFiles(){
+  if(!llvHasPiece()) return [];
+  var lay = llv.geo.lay, c = llvCalc();
+  var baseN = (typeof tdSlug === "function") ? tdSlug("llavero-3d-" + (llv.name || "logo")) : "llavero-3d";
+  var med = llvFmt(lay.baseW) + " × " + llvFmt(lay.baseH) + " × " + llvFmt(llv.baseThk + (llv.geo.incrust ? Math.max(0, llv.reliefH - llv.geo.rebaje) : llv.reliefH)) + " mm"; /* (2.41) en incrustación el relieve sobresale solo lo que no asienta en el rebaje */
+  if(llv.geo.incrust){
+    var files41 = [
+      {n: baseN + "-base.stl", t: "stl", d: llvStlText(llv.geo.base.concat(llv.geo.tab ? [llv.geo.tab] : []), "llavero-base"),
+       desc: "Base del llavero · " + med + " · agujero de argolla Ø " + llvFmt(llv.holeD) + " mm reforzado, hueco real · con el REBAJE de la incrustación: " + llvFmt(llv.geo.rebaje) + " mm de hondo (holgura " + llvFmt(llv.gap) + " mm por lado), geometría real de este archivo · " + llvFilDef("filBase").n + " " + llv.filBase.varName + " · ≈ " + (c ? c.base.g : 0) + " g"}
+    ];
+    if(llv.geo.reliefGroups && llv.geo.reliefGroups.length > 1 && c){
+      /* (2.41) un STL por color del relieve: cada pieza de color
+         se imprime y se incrusta por separado */
+      llv.geo.reliefGroups.forEach(function(rg){
+        var filG = llvReliefFil(rg.gi);
+        var gc = c.relGroups.filter(function(x){ return x.gi === rg.gi; })[0];
+        var slugG = (typeof tdSlug === "function") ? tdSlug(filG.varName) : filG.varName.toLowerCase().replace(/\s+/g, "-");
+        files41.push({n: baseN + "-relieve-" + slugG + ".stl", t: "stl", d: llvStlText(rg.geos, "llavero-relieve-" + slugG),
+          desc: "Relieve · el color «" + filG.varName + "» del trazo, pieza aparte para INCRUSTAR en la base · grosor " + llvFmt(llv.reliefH) + " mm (" + llvFmt(llv.geo.rebaje) + " mm asentados en el rebaje, " + llvFmt(Math.max(0, llv.reliefH - llv.geo.rebaje)) + " mm fuera) · " + llvFilName(filG) + " · ≈ " + (gc ? gc.g : 0) + " g"});
+      });
+    } else {
+      files41.push({n: baseN + "-relieve.stl", t: "stl", d: llvStlText(llv.geo.relief, "llavero-relieve"),
+       desc: "Relieve · la marca, pieza aparte para INCRUSTAR en la base · " + llvFmt(lay.artW) + " × " + llvFmt(lay.artH) + " × " + llvFmt(llv.reliefH) + " mm · " + llvFilDef("filRel").n + " " + llv.filRel.varName + " · ≈ " + (c ? c.rel.g : 0) + " g"});
+    }
+    return files41;
+  }
+  return [
+    {n: baseN + ".stl", t: "stl", d: llvStlText(llv.geo.base.concat(llv.geo.tab ? [llv.geo.tab] : []).concat(llv.geo.relief), "llavero"),
+     desc: "Llavero en UNA pieza · " + med + " · agujero de argolla Ø " + llvFmt(llv.holeD) + " mm reforzado, hueco real · CAMBIO POR CAPA: pausa y cambio de filamento a los " + llvFmt(llv.baseThk) + " mm (capa " + Math.max(1, Math.round(llv.baseThk / (state.layerMM || 0.2))) + "), donde nace el relieve · base " + llvFilDef("filBase").n + " " + llv.filBase.varName + " · relieve " + llvFilDef("filRel").n + " " + llv.filRel.varName}
+  ];
+}
+/* ---------- la interfaz de sus apartados ---------- */
+var llvFilSig = "";
+function llvSyncFilUI(){
+  var c = llvCalc();
+  /* (2.41) con varios colores lado a lado, el relieve no tiene UN
+     selector: cada color declara el suyo en #llvRelExtra y las
+     filas del selector único se esconden */
+  var multiR = llvMultiRelief();
+  ["llvFilRelSeg", "llvColRel", "llvRelFinTxt"].forEach(function(id){
+    var el = llvE(id);
+    if(el && el.closest){ var rw = el.closest(".row"); if(rw) rw.style.display = multiR ? "none" : ""; }
+  });
+  [["filBase", "llvFilBaseSeg", "llvColBase", "llvBaseFinTxt"], ["filRel", "llvFilRelSeg", "llvColRel", "llvRelFinTxt"]].forEach(function(cfg){
+    var which = cfg[0], seg = llvE(cfg[1]), row = llvE(cfg[2]), txt = llvE(cfg[3]);
+    if(!seg || !row) return;
+    seg.innerHTML = "";
+    FILAMENTS.forEach(function(f){
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = f.corto || f.n;
+      if(f.id === llv[which].type) b.classList.add("sel");
+      b.addEventListener("click", function(){
+        llv[which].type = f.id;
+        var v0 = f.vars[0];
+        if(!f.vars.some(function(v){ return v.n === llv[which].varName; })){ llv[which].varName = v0.n; llv[which].c = v0.c; }
+        llvFilSig = "";
+        llvSyncUI();
+        if(typeof qRender === "function") qRender();
+      });
+      seg.appendChild(b);
+    });
+    /* los circulitos de color son los de la casa (swatches: el
+       mismo selector de todos los productos, con su color
+       personalizado al final) */
+    var curVar = null;
+    llvFilDef(which).vars.forEach(function(v){ if(v.n === llv[which].varName) curVar = v; });
+    if(!curVar) curVar = {n: llv[which].varName, c: llv[which].c};
+    swatches(row, llvFilDef(which).vars, curVar, function(it){
+      llv[which].varName = it.n; llv[which].c = it.c;
+      llvFilSig = "";
+      llvSyncUI();
+      if(state.product === "llavero3d") buildProduct();
+      if(typeof qRender === "function") qRender();
+    });
+    if(txt){
+      var g = c ? (which === "filBase" ? c.base.g : c.rel.g) : 0;
+      txt.textContent = llvFilDef(which).n + " · " + llv[which].varName + (llvHasPiece() ? " · ≈ " + g + " g" : "");
+    }
+  });
+}
+var llvRelExtraSig = "";
+function llvSyncRelExtra(){
+  var box = llvE("llvRelExtra");
+  if(!box) return;
+  if(!llvMultiRelief()){
+    if(box.innerHTML) box.innerHTML = "";
+    llvRelExtraSig = "";
+    return;
+  }
+  var sig = llv.geo.reliefGroups.map(function(rg){ var f = llvReliefFil(rg.gi); return rg.gi + ":" + f.type + ":" + f.varName; }).join("|");
+  if(sig === llvRelExtraSig) return;
+  llvRelExtraSig = sig;
+  box.innerHTML = "";
+  var c = llvCalc();
+  llv.geo.reliefGroups.forEach(function(rg){
+    var fil = llvReliefFil(rg.gi);
+    var lbl = document.createElement("div");
+    lbl.className = "row";
+    lbl.innerHTML = '<span class="lbl">Relieve · ' + fil.varName + ' · filamento</span>';
+    box.appendChild(lbl);
+    var segRow = document.createElement("div");
+    segRow.className = "row";
+    var segIn = document.createElement("div");
+    segIn.className = "seg"; segIn.style.flexWrap = "wrap";
+    FILAMENTS.forEach(function(f){
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = f.corto || f.n;
+      if(f.id === fil.type) b.classList.add("sel");
+      b.addEventListener("click", function(){
+        fil.type = f.id;
+        if(!f.vars.some(function(v){ return v.n === fil.varName; })){ fil.varName = f.vars[0].n; fil.c = f.vars[0].c; }
+        if(rg.gi >= 0) llv.reliefFils[rg.gi] = fil;
+        llvFilSig = ""; llvRelExtraSig = "";
+        llvSyncUI();
+        if(state.product === "llavero3d") buildProduct();
+        if(typeof qRender === "function") qRender();
+      });
+      segIn.appendChild(b);
+    });
+    segRow.appendChild(segIn);
+    box.appendChild(segRow);
+    var crow = document.createElement("div");
+    crow.className = "row"; crow.style.flexWrap = "wrap"; crow.style.gap = "6px"; crow.style.marginTop = "0";
+    box.appendChild(crow);
+    var fdef = filamentById(fil.type) || FILAMENTS[0];
+    var curVar = null;
+    fdef.vars.forEach(function(v){ if(v.n === fil.varName) curVar = v; });
+    if(!curVar) curVar = {n: fil.varName, c: fil.c};
+    swatches(crow, fdef.vars, curVar, function(it){
+      fil.varName = it.n; fil.c = it.c;
+      if(rg.gi >= 0) llv.reliefFils[rg.gi] = fil;
+      llvFilSig = ""; llvRelExtraSig = "";
+      llvSyncUI();
+      if(state.product === "llavero3d") buildProduct();
+      if(typeof qRender === "function") qRender();
+    });
+    var gc = c && c.relGroups ? c.relGroups.filter(function(x){ return x.gi === rg.gi; })[0] : null;
+    var txt = document.createElement("div");
+    txt.className = "row";
+    txt.innerHTML = '<span class="effect">' + fdef.n + " · " + fil.varName + (gc ? " · ≈ " + gc.g + " g" : "") + "</span>";
+    box.appendChild(txt);
+  });
+}
+function llvSyncUI(){
+  var fn = llvE("llvFileName");
+  if(fn) fn.textContent = llv.model ? (llv.name || "Logo") : "Sin logo todavía";
+  var rt = llvE("llvRoute");
+  if(rt) rt.textContent = llv.route === "vector" ? "Entró como VECTOR DIRECTO · sin calco, con sus nodos originales"
+    : llv.route === "calco" ? "Entró por CALCO · el trazo manda; ajústalo en «Editar nodos»"
+    : "Vector directo si el archivo trae trazo (SVG · PDF vectorial) · calco si viene en imagen";
+  var nr = llvE("llvNodesRow");
+  if(nr) nr.style.display = llv.model ? "" : "none";
+  var ni = llvE("llvNodesInfo");
+  if(ni && llv.model){
+    var nc = 0;
+    try{ nc = window.__nodos ? window.__nodos.count(llv.model) : 0; }catch(e){ nc = 0; }
+    ni.textContent = nc + " nodos · " + (llv.groups ? llv.groups.length : 0) + (llv.groups && llv.groups.length === 1 ? " color" : " colores");
+  }
+  var br = llvE("llvBlockRow"), bt = llvE("llvBlockTxt");
+  if(br && bt){ br.style.display = llv.block ? "" : "none"; bt.textContent = llv.block || ""; }
+  var dr2 = llvE("llvDragRow"), dt2 = llvE("llvDragTxt");
+  if(dr2 && dt2){ dr2.style.display = llv.dragMsg ? "" : "none"; dt2.textContent = llv.dragMsg || ""; } /* (2.41) la línea del regreso de la oreja o de las letras */
+  document.querySelectorAll("#llvBaseSeg .cjmodel").forEach(function(b){
+    b.classList.toggle("sel", b.getAttribute("data-llvbase") === llv.base);
+  });
+  [["llvAncho", "llvAnchoV", llv.widthMm, " mm"], ["llvGrosor", "llvGrosorV", llv.baseThk, " mm"],
+   ["llvRelieve", "llvRelieveV", llv.reliefH, " mm"], ["llvAgujero", "llvAgujeroV", llv.holeD, " mm"]].forEach(function(r){
+    var el = llvE(r[0]), v = llvE(r[1]);
+    if(el) el.value = String(r[2]);
+    if(v) v.textContent = (r[0] === "llvAgujero" ? "Ø " : "") + llvFmt(r[2]) + r[3];
+  });
+  var dm = llvE("llvDims");
+  if(dm){
+    if(llvHasPiece()){
+      var lay = llv.geo.lay;
+      dm.textContent = "Pieza de " + llvFmt(lay.baseW) + " × " + llvFmt(lay.baseH) + " mm · la marca mide " + llvFmt(lay.artW) + " × " + llvFmt(lay.artH) + " mm desde su trazo · agujero Ø " + llvFmt(llv.holeD) + " mm reforzado";
+    } else dm.textContent = "Sube el logo: la pieza nace de su trazo";
+  }
+  document.querySelectorAll("#llvModeSeg button").forEach(function(b){
+    b.classList.toggle("sel", b.getAttribute("data-llvmode") === llv.mode);
+  });
+  var mt = llvE("llvModeTxt");
+  if(mt){
+    if(llv.modeNote) mt.textContent = llv.modeNote;
+    else if(llvHasPiece() && !llvHasRelief()) mt.textContent = "El trazo trae un solo color: la pieza sale en una sola impresión, en el color de la base";
+    else if(llv.mode === "incrustacion") mt.textContent = "El relieve se imprime aparte y encaja en su hueco de la base · holgura " + llvFmt(llv.gap) + " mm por lado";
+    else mt.textContent = "Una sola pieza · pausa y cambio de filamento a los " + llvFmt(llv.baseThk) + " mm (capa " + Math.max(1, Math.round(llv.baseThk / (state.layerMM || 0.2))) + "), donde nace el relieve";
+  }
+  var sig = llv.filBase.type + "|" + llv.filBase.varName + "|" + llv.filRel.type + "|" + llv.filRel.varName + "|" + (llvHasPiece() ? "1" : "0");
+  if(sig !== llvFilSig){ llvFilSig = sig; llvSyncFilUI(); }
+  llvSyncRelExtra(); /* (2.41) los bloques de filamento por color del relieve, cuando el trazo trae varios lado a lado */
+}
+/* ---------- cableado de sus controles ---------- */
+(function llvWire(){
+  var fi = llvE("llvFile");
+  if(fi) fi.addEventListener("change", function(){
+    var f = fi.files && fi.files[0];
+    fi.value = "";
+    if(f) llvOnFile(f);
+  });
+  var bs = llvE("btnLlvSnack");
+  if(bs) bs.addEventListener("click", llvLoadSnack); /* (2.40) la tesela del ejemplo precargado SNACK */
+  document.querySelectorAll("#llvBaseSeg .cjmodel").forEach(function(b){
+    b.addEventListener("click", function(){
+      llv.base = b.getAttribute("data-llvbase") || "silueta";
+      llv.tabC = null; llv.reliefOff = {x: 0, y: 0}; llv.dragMsg = ""; /* (2.41) base nueva = oreja y letras en su lugar de nacimiento de ESA base */
+      /* (2.41) el color del relieve sigue a SU grupo en la base
+         nueva: con un solo grupo de relieve, el selector único
+         (llv.filRel) toma el filamento de ESE grupo — sin esto, al
+         pasar del Círculo (dos colores lado a lado) a la Silueta,
+         las piezas del segundo color salían pintadas con el color
+         del primer grupo */
+      var layB = llvLayout();
+      if(layB && layB.reliefGroups.length === 1 && layB.reliefGroups[0].gi >= 0 && llv.reliefFils[layB.reliefGroups[0].gi]){
+        llv.filRel = llv.reliefFils[layB.reliefGroups[0].gi];
+      }
+      llvRebuild();
+    });
+  });
+  [["llvAncho", "widthMm"], ["llvGrosor", "baseThk"], ["llvRelieve", "reliefH"], ["llvAgujero", "holeD"]].forEach(function(pr){
+    var el = llvE(pr[0]);
+    if(el) el.addEventListener("input", function(){
+      llv[pr[1]] = parseFloat(el.value) || llv[pr[1]];
+      llvRebuild();
+    });
+  });
+  document.querySelectorAll("#llvModeSeg button").forEach(function(b){
+    b.addEventListener("click", function(){
+      var want = b.getAttribute("data-llvmode") || "incrustacion";
+      if(want === "capa" && llvMultiRelief()){
+        /* (2.41) combinación imposible declarada en UNA línea, con
+           su salida de un toque: la Incrustación ya está puesta */
+        llv.modeNote = "Dos colores lado a lado no salen por cambio de capa: cada color va en su pieza · Incrustación";
+        llvSyncUI();
+        return;
+      }
+      llv.mode = want; llv.modeNote = "";
+      llvRebuild();
+    });
+  });
+  var bn = llvE("btnLlvNodes");
+  if(bn) bn.addEventListener("click", function(){
+    if(!llv.model || !window.__nodos){ toast("Primero sube el logo"); return; }
+    window.__nodos.open({src: llv.svgUrl, titulo: "Logo · " + (llv.name || "llavero"), onSave: function(url){
+      var model = null;
+      try{ model = window.__nodos.parse(url); }catch(e){ model = null; }
+      if(!model){ toast("El trazo editado no se pudo leer"); return; }
+      llvSetModel(model, url, llv.name, llv.route); /* el trazo editado es la única fuente: la pieza se rehace de él */
+      toast("Trazo editado: ya manda en la pieza, la cotización y el paso 5");
+    }});
+  });
+  var bq = llvE("btnLlvQuitar");
+  if(bq) bq.addEventListener("click", function(){
+    llv.model = null; llv.groups = null; llv.svgUrl = ""; llv.name = ""; llv.route = ""; llv.block = ""; llv.geo = null;
+    llvSyncUI();
+    if(state.product === "llavero3d") buildProduct();
+    if(typeof qRender === "function") qRender();
+  });
+  llvSyncUI();
+})();
+/* la firma del trabajo del paso 5 y la sonda de la casa */
+window.__llvSig = function(){
+  try{
+    if(state.product !== "llavero3d") return "";
+    return "llv|" + (llv.svgUrl ? llv.svgUrl.length : 0) + "|" + llv.base + "|" + llv.mode + "|" + llv.widthMm + "|" + llv.baseThk + "|" + llv.reliefH + "|" + llv.holeD
+      + "|" + (llv.tabC ? llv.tabC.x.toFixed(1) + "," + llv.tabC.y.toFixed(1) : "def") + "|" + llv.reliefOff.x.toFixed(1) + "," + llv.reliefOff.y.toFixed(1)
+      + "|" + llv.filBase.type + ":" + llv.filBase.varName + "|" + llv.filRel.type + ":" + llv.filRel.varName
+      + "|" + Object.keys(llv.reliefFils || {}).sort().map(function(k){ return k + ":" + llv.reliefFils[k].varName; }).join(",");
+  }catch(e){ return ""; }
+};
+window.__llv = {state: function(){ return llv; }, setVector: llvSetVector, traceImage: llvTraceImage,
+  layout: llvLayout, calc: llvCalc, partidas: llvPartidas, files: llvStlFiles, rebuild: llvRebuild, enter: llvEnter,
+  snack: llvLoadSnack, defecto: llvLoadDefault,
+  dragHit: llvDragHit, dragDelta: llvDragDelta, dragSettle: llvDragSettle};
+
 
   /* ---------- (2.0 · ARTESANO LAB) EL ESQUELETO ÚNICO DEL PASO 2
      EN TODAS LAS FAMILIAS (precisión definitiva de Wicho,
@@ -29229,6 +29776,328 @@ setInterval(function(){
     if(pane && pane.classList.contains("active")) tw5Render(false);
   }catch(e){}
 }, 1000);
+})();
+
+/* ═══ (2.39) MUESTRA DE MARCA — el logo del cliente en todos los
+   productos (pedido de Wicho 2026-12-22 15:50, confirmado 15:51
+   «Mételo a la fila así»; brief cerrado BRIEF-MUESTRA-DE-MARCA con
+   su inventario de slots MEDIDO en el código) ═══
+   Al subir un logo/imagen por la puerta única (fileInput → la
+   carga de diseño de siempre), al aterrizar se pregunta en una
+   línea «¿Lo meto en todos los productos?» — con No, la subida
+   sigue su curso normal y nada cambia. Con Sí se abre la LÁMINA:
+   una tesela por producto con el logo puesto EN EL SLOT que el
+   registro ya declara (PRODUCT_DEFS.logo, el mismo que usa
+   placeDefaultLogo para el de Artesano) y con su tratamiento
+   real: a color donde va color, UNA TINTA donde va grabado (la
+   versión de una tinta se deriva UNA vez del archivo subido —
+   umbral de luminancia si vino plano, su alfa si trae
+   transparencia — y se reusa en toda la lámina), SILUETA sólida
+   donde va vinil. La lámina es SOLO muestra: no crea proyectos,
+   no toca ningún proyecto guardado ni el prediseño de Artesano
+   de ningún producto. Picar una tesela abre ESE producto como
+   proyecto nuevo con el logo ya puesto en su slot (productos:
+   setProduct + la carga de siempre + la colocación del slot;
+   generadores: su estado de logo propio — bxLogoR en Rígidas
+   frente 50 mm, la tapa DTF de Cajas 3D, gdLogo/cjLogo tapa
+   110 mm, bgLogo frente 80 mm, blLogo tarjeta 40 mm impresión).
+   SIN slot simple, jamás fingidos: Esferas (su marca va en la
+   banda, se define ahí) e Impresión 3D (su ruta es el Llavero)
+   entran solo con su línea; Plantillas MDF no entra. */
+(function muestraMarca239(){
+  var MM_TILES = [
+    {k:"playera", n:"Playera", icon:"playera", slot:"Bolsillo · 8 cm", tr:"color", trn:"A color", wp:30, ox:11, oy:6},
+    {k:"sudadera", n:"Sudadera", icon:"sudadera", slot:"Pecho · 13 cm", tr:"color", trn:"A color", wp:44},
+    {k:"gorras", n:"Gorras", icon:"gorras", slot:"Frente · 8 cm", tr:"color", trn:"A color", wp:40},
+    {k:"taza", n:"Taza", icon:"taza", slot:"Cuerpo · 5 cm", tr:"color", trn:"A color", wp:30, ox:7, oy:8},
+    {k:"bolsa", n:"Bolsa", icon:"bolsa", slot:"Cara · 15 cm", tr:"color", trn:"A color", wp:46, oy:-4},
+    {k:"termo", n:"Termo", icon:"termo", slot:"Frente · 7 cm", tr:"color", trn:"A color", wp:34},
+    {k:"placa", n:"Placa", icon:"placa", slot:"Centro · 9 cm", tr:"ink", trn:"Grabado · una tinta", wp:42},
+    {k:"stickers", n:"Stickers", icon:"stickers", slot:"Tu marca · 6 cm", tr:"sil", trn:"Vinil · silueta", wp:52},
+    {k:"tarjetas", n:"Tarjetas", icon:"tarjetas", slot:"En su prediseño · 4.2 cm", tr:"color", trn:"A color", wp:34},
+    {k:"membretadas", n:"Membretadas", icon:"membretadas", slot:"Encabezado · 6 cm", tr:"color", trn:"A color", wp:30},
+    {k:"invitaciones", n:"Invitaciones", icon:"invitaciones", slot:"En su prediseño · 5.5 cm", tr:"color", trn:"A color", wp:32},
+    {k:"rigidas", gen:1, n:"Cajas rígidas", icon:"emb-rigidas", slot:"Frente · 50 mm", tr:"ink", trn:"Grabado · una tinta", wp:40},
+    {k:"box3d", gen:1, n:"Cajas 3D", icon:"emb-box3d", slot:"Tapa de la caja", tr:"color", trn:"DTF UV · a color", wp:40},
+    {k:"generador", gen:1, n:"Cajas de cartón", icon:"emb-generador", slot:"Tapa · 110 mm", tr:"color", trn:"Impreso · a color", wp:48},
+    {k:"bolsasg", gen:1, n:"Bolsas", icon:"emb-bolsas", slot:"Frente · 80 mm", tr:"color", trn:"Impreso · a color", wp:44},
+    {k:"blister", gen:1, n:"Blíster", icon:"emb-blister", slot:"Tarjeta · 40 mm", tr:"color", trn:"Impresión · a color", wp:30},
+    {k:"esferas", line:1, n:"Esferas", icon:"esferas", slot:"Su marca va grabada en la banda: se define en Esferas, no en esta muestra"},
+    {k:"print3d", line:1, go:"llavero3d", n:"Impresión 3D", icon:"print3d", slot:"La pieza nace de tu logo: entra por el Llavero 3D"}
+  ];
+  var mmPending = null;        /* {src, name, ar} — el logo subido */
+  var mmInk = null, mmSil = null, mmDerivedFor = null;
+  var mmBusy = false;          /* abriendo un producto desde la lámina */
+  var mmLastAskSrc = null, mmLastAskAt = 0;
+
+  var stMM = document.createElement("style");
+  stMM.textContent =
+    "#mmGrid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px}"
+    + ".mmtile{display:flex; flex-direction:column; align-items:center; gap:1px; background:var(--panel2); border:1.5px solid var(--line); border-radius:12px; padding:8px 4px 7px; cursor:pointer; color:var(--text); font:inherit; min-width:0}"
+    + ".mmtile:active{border-color:var(--maya)}"
+    + ".mmtile.line{cursor:default; opacity:.85}"
+    + ".mmtile.line.go{cursor:pointer; opacity:1}"
+    + ".mmvis{position:relative; width:100%; height:62px; display:flex; align-items:center; justify-content:center; color:var(--muted)}"
+    + ".mmvis>svg{width:42px; height:42px; opacity:.5}"
+    + ".mmvis img{position:absolute; transform:translate(-50%,-50%); max-height:72%; object-fit:contain; border-radius:3px}"
+    + ".mmname{font-size:10.5px; font-weight:800; line-height:1.15; text-align:center}"
+    + ".mmslot{font-size:9px; font-weight:600; color:var(--muted); line-height:1.25; text-align:center}"
+    + ".mmtr{font-size:9px; font-weight:800; color:var(--maya); line-height:1.25; text-align:center}";
+  document.head.appendChild(stMM);
+
+  function mmEl(id){ return document.getElementById(id); }
+  function mmShow(){ var sh = mmEl("mmSheet"); if(sh) sh.classList.add("show"); }
+  function mmHide(){ var sh = mmEl("mmSheet"); if(sh) sh.classList.remove("show"); }
+  function mmIconFor(key){
+    var b = document.querySelector('#productBtns .pbtn[data-product="' + key + '"]');
+    if(!b) return "";
+    var svgs = b.querySelectorAll("svg");
+    return svgs.length ? svgs[svgs.length - 1].outerHTML : "";
+  }
+  function mmTxt(id, txt){ var e = typeof cjEl === "function" ? cjEl(id) : mmEl(id); if(e) e.textContent = txt; }
+  function mmDel(id){ var e = typeof cjEl === "function" ? cjEl(id) : mmEl(id); if(e) e.style.display = ""; }
+
+  /* La una-tinta y la silueta se derivan UNA vez por archivo. */
+  function mmDerive(done){
+    if(!mmPending){ done(); return; }
+    if(mmDerivedFor === mmPending.src && (mmInk || mmSil)){ done(); return; }
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var w = img.width || 480, h = img.height || 480;
+        var sc = Math.min(1, 480 / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+        var cv0 = document.createElement("canvas"); cv0.width = cw; cv0.height = ch;
+        var cx0 = cv0.getContext("2d"); cx0.drawImage(img, 0, 0, cw, ch);
+        var px = cx0.getImageData(0, 0, cw, ch).data;
+        var hasA = false;
+        for(var i3 = 3; i3 < px.length; i3 += 4){ if(px[i3] < 250){ hasA = true; break; } }
+        function build(mode){
+          var cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+          var cx = cv.getContext("2d"); var out = cx.createImageData(cw, ch); var o = out.data;
+          for(var j = 0; j < px.length; j += 4){
+            var lum = 0.2126 * px[j] + 0.7152 * px[j + 1] + 0.0722 * px[j + 2];
+            var shape = hasA ? px[j + 3] : (lum < 238 ? 255 : 0);
+            if(mode === "ink"){ o[j] = 51; o[j + 1] = 36; o[j + 2] = 26; o[j + 3] = shape; }
+            else { o[j] = 32; o[j + 1] = 36; o[j + 2] = 42; o[j + 3] = shape; }
+          }
+          cx.putImageData(out, 0, 0);
+          return cv.toDataURL("image/png");
+        }
+        mmInk = build("ink"); mmSil = build("sil");
+        mmDerivedFor = mmPending.src;
+      }catch(e){ mmInk = null; mmSil = null; }
+      done();
+    };
+    img.onerror = function(){ mmInk = null; mmSil = null; done(); };
+    img.src = mmPending.src;
+  }
+
+  function mmTileSrc(t){
+    if(t.tr === "ink") return mmInk || mmPending.src;
+    if(t.tr === "sil") return mmSil || mmPending.src;
+    return mmPending.src;
+  }
+  function mmRender(){
+    var grid = mmEl("mmGrid"); if(!grid || !mmPending) return;
+    grid.innerHTML = "";
+    MM_TILES.forEach(function(t){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "mmtile" + (t.line ? " line" + (t.go ? " go" : "") : "");
+      var vis = document.createElement("span"); vis.className = "mmvis";
+      vis.innerHTML = mmIconFor(t.icon);
+      if(!t.line){
+        var im = document.createElement("img");
+        im.alt = ""; im.src = mmTileSrc(t);
+        im.style.width = (t.wp || 40) + "%";
+        im.style.left = (50 + (t.ox || 0)) + "%";
+        im.style.top = (50 + (t.oy || 0)) + "%";
+        if(t.tr === "ink" && !mmInk) im.style.filter = "grayscale(1) contrast(1.25)";
+        if(t.tr === "sil" && !mmSil) im.style.filter = "grayscale(1) brightness(.45) contrast(1.4)";
+        vis.appendChild(im);
+      }
+      var nm = document.createElement("span"); nm.className = "mmname"; nm.textContent = t.n;
+      var sl = document.createElement("span"); sl.className = "mmslot"; sl.textContent = t.slot;
+      b.appendChild(vis); b.appendChild(nm); b.appendChild(sl);
+      if(!t.line){
+        var tr = document.createElement("span"); tr.className = "mmtr"; tr.textContent = t.trn;
+        b.appendChild(tr);
+        b.addEventListener("click", function(){ mmHide(); if(t.gen) mmOpenGen(t); else mmOpenProduct(t); });
+      } else if(t.go){
+        b.addEventListener("click", function(){
+          mmHide();
+          state.embalajes = false; state.embFamily = null; state.esferasProd = false;
+          setProduct(t.go);
+          toast("Llavero 3D: sube tu logo ahí y la pieza nace de él");
+        });
+      }
+      grid.appendChild(b);
+    });
+  }
+  function mmShowBoard(){
+    mmDerive(function(){
+      var a = mmEl("mmAsk"), bd = mmEl("mmBoard");
+      if(a) a.style.display = "none";
+      if(bd) bd.style.display = "";
+      mmRender();
+      mmShow();
+    });
+  }
+  function mmShowAsk(src, name){
+    var ar = 1;
+    if(state.designImg && state.designImg.width && state.designImg.height) ar = state.designImg.width / state.designImg.height;
+    mmPending = {src: src, name: name || "Tu logo", ar: ar};
+    if(mmDerivedFor !== src){ mmInk = null; mmSil = null; }
+    var a = mmEl("mmAsk"), bd = mmEl("mmBoard");
+    if(a) a.style.display = "";
+    if(bd) bd.style.display = "none";
+    var nm = mmEl("mmAskName");
+    if(nm) nm.textContent = (name || "Tu logo") + " ya está puesto en este producto. La muestra lo enseña en el sitio del logo de Artesano, con el tratamiento de cada producto.";
+    mmShow();
+  }
+
+  /* Colocación en el slot declarado: la misma cuenta que
+     styleDefaultLogo hace para el logo de la casa (registro
+     PRODUCT_DEFS.logo), pero para el logo del cliente. */
+  function mmPlace(key){
+    var st = (typeof DEFAULT_LOGO_STYLE !== "undefined") ? DEFAULT_LOGO_STYLE[key] : null;
+    if(!st || !state.designImg) return;
+    var cur = designCm();
+    if(st.w && cur.w > 0){
+      var s = Math.max(0.05, Math.min(8, state.designScale * st.w / cur.w));
+      if(Math.abs(s - state.designScale) > 0.001) applyDesignScale(s);
+    }
+    if(isGarment()){
+      var Z = GZ()[state.shirtZone];
+      state.dPos = {x: (Z.cu || 0) + (st.dx || 0), y: (Z.cv || 0) + (st.dy || 0)};
+      clampDesignPos(); saveZoneCfg(); buildDesignMesh();
+    } else if(key === "bolsa"){
+      state.dPos = {x: 0, y: (AREAS.bolsa.cy || 0) + (st.dy || 0)};
+      clampDesignPos(); buildDesignMesh();
+    } else if(key === "taza" && state.mugZone === "cuerpo"){
+      var ccM = designCurved();
+      if(ccM){
+        var sM = Math.max(0.01, state.designScale);
+        var rxM = ((ccM.tl * (ccM.rt + ccM.rb) / 2) / ccM.h) / sM, ryM = 1 / sM;
+        state.cOffX = -(st.dx || 0) * rxM;
+        state.cOffY = (st.dy || 0) * ryM;
+        applyMugTex();
+      }
+    } else if(key === "stickers"){
+      stickerArrange(true);
+    } else if(isImpresos()){
+      impArrange(true);
+    }
+    updateSpec();
+  }
+
+  function mmOpenProduct(t){
+    var useSrc = (t.tr === "ink" && mmInk) ? mmInk : mmPending.src;
+    mmBusy = true;
+    if(state.product !== t.k || state.embalajes){
+      state.embalajes = false; state.embFamily = null; state.esferasProd = false;
+      if(typeof closeEmbSheet === "function") closeEmbSheet();
+      setProduct(t.k);
+      if(typeof syncEmbTile === "function") syncEmbTile();
+      if(typeof syncParamTile === "function") syncParamTile();
+    }
+    loadDesignImage(useSrc, mmPending.name, true, false, function(){
+      try{ mmPlace(t.k); }catch(e){}
+      mmBusy = false;
+      toast(t.n + " abierto con tu logo en su sitio · declara su acabado en el paso 3");
+    });
+  }
+
+  function mmSetSt(st, face, wMm, useSrc){
+    st.src = useSrc; st.ar = mmPending.ar || 1; st.def = false; st.face = face; st.wMm = wMm;
+  }
+  function mmOpenGen(t){
+    var src = mmPending.src, ink = mmInk || src;
+    mmBusy = true;
+    try{
+      if(t.k === "rigidas"){
+        chooseEmb("rigidas");
+        mmSetSt(bxLogoR, "frente", 50, ink);
+        if(typeof bxRefresh === "function") bxRefresh("R");
+        mmTxt("bxLogoTxtR", "Tu logo en el frente · 50 mm de ancho · grabado láser");
+        mmDel("bxLogoDelR");
+      } else if(t.k === "box3d"){
+        chooseEmb("box3d");
+        var bst = box3dState();
+        bst.areas = bst.areas || {};
+        bst.areas.lid_top = {src: src, ar: mmPending.ar || 1, wMm: 50, ox: 0, oy: 0, pos: "center", fin: "dtf", def: false};
+        if(typeof buildProduct === "function") buildProduct();
+      } else if(t.k === "generador"){
+        chooseEmb("generador");
+        mmSetSt(gdLogo, "tapa", 110, src);
+        mmSetSt(cjLogo, "tapa", 110, src);
+        if(typeof gdRefresh === "function") gdRefresh();
+        if(typeof cjRefreshMailer === "function") cjRefreshMailer();
+        mmTxt("gdLogoTxt", "Tu logo en la tapa · 110 mm de ancho");
+        mmDel("gdLogoDel");
+      } else if(t.k === "bolsasg"){
+        chooseEmb("bolsas");
+        mmSetSt(bgLogo, "frente", 80, src);
+        if(typeof cjRefreshBag === "function") cjRefreshBag();
+        mmTxt("bgLogoTxt", "Tu logo en el frente · 80 mm de ancho");
+        mmDel("bgLogoDel");
+      } else if(t.k === "blister"){
+        chooseEmb("blister");
+        mmSetSt(blLogo, "frente", 40, src);
+        blLogo.proc = "impresion";
+        if(typeof blLogoTxtSync === "function") blLogoTxtSync();
+        if(typeof blRefresh === "function") blRefresh();
+        mmDel("blLogoDel");
+      }
+      toast(t.n + " abierto con tu logo puesto · declara su acabado en el paso 3");
+    }catch(e){ toast("No se pudo abrir " + t.n); }
+    mmBusy = false;
+  }
+
+  /* La pregunta: envuelve la carga de diseño de siempre (la misma
+     técnica del módulo de calco). Solo corre cuando un archivo
+     SUBIDO por Wicho aterriza como diseño — nunca con el logo por
+     defecto, ni restaurando un proyecto, ni en Impresión 3D /
+     Llavero / Embalajes / Esferas, y nunca dos veces seguidas por
+     el mismo archivo (las subidas múltiples preguntan una vez). */
+  var _mmPrevLoad = loadDesignImage;
+  loadDesignImage = function(srcUrl, name, isUpload, isCG, onDone){
+    /* La marca «nació de la lámina» se captura AL NACER la carga
+       (como el skipArchive de la casa): al aterrizar, mmBusy ya
+       volvió a false en el onDone y la carga que abre un producto
+       desde la muestra se confundía con una subida nueva — volvía
+       a preguntar, con la una-tinta como si fuera otro archivo. */
+    var mmFromBoard = mmBusy;
+    _mmPrevLoad.call(this, srcUrl, name, isUpload, isCG, function(){
+      if(onDone) onDone();
+      try{
+        if(!isUpload || isCG || mmFromBoard) return;
+        if(typeof projRestoring !== "undefined" && projRestoring) return;
+        if(!state.designImg || state.designIsDefault) return;
+        if(state.product === "print3d" || state.product === "llavero3d") return;
+        if(state.embalajes || state.esferasProd) return;
+        var imgLike = state.designRaster || /\.svg$/i.test(name || "") || /^data:image\/svg/i.test(srcUrl || "");
+        if(!imgLike) return;
+        var now = Date.now();
+        if(mmLastAskSrc === srcUrl && now - mmLastAskAt < 4000) return;
+        mmLastAskSrc = srcUrl; mmLastAskAt = now;
+        mmShowAsk(srcUrl, name);
+      }catch(e){}
+    });
+  };
+
+  var bYes = mmEl("mmAskYes"), bNo = mmEl("mmAskNo"), bClose = mmEl("mmClose"), shMM = mmEl("mmSheet");
+  if(bYes) bYes.addEventListener("click", mmShowBoard);
+  if(bNo) bNo.addEventListener("click", mmHide);
+  if(bClose) bClose.addEventListener("click", mmHide);
+  if(shMM) shMM.addEventListener("click", function(e){ if(e.target === shMM) mmHide(); });
+
+  /* Gancho de verificación (sonda): permite enseñar la pregunta y
+     la lámina con un logo dado sin inyectar archivos. */
+  window.__mm239 = {ask: mmShowAsk, board: mmShowBoard, tiles: MM_TILES,
+    pending: function(){ return mmPending; },
+    ink: function(){ return mmInk; }, sil: function(){ return mmSil; }};
 })();
 
 setTimeout(preloadProductAssets, 1400); /* precarga en segundo plano de los activos de primer uso (panel 1): no bloquea el arranque ni toca proyectos, historial ni órdenes */
