@@ -1,1 +1,3 @@
-assets/logo-horizontal.png
+assets/pbr-mezclilla-col.webp
+assets/audio/zag-violin-romantic-suite.mp3
+assets/audio/zag-violin-guitar-dance.mp3
