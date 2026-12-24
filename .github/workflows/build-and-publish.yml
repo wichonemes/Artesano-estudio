@@ -57,9 +57,10 @@ jobs:
             mkdir -p app/www
             unzip -q "/tmp/app-$B.zip" -d app/www
             cp app/delta/index.html app/www/index.html
-            for b in app/delta/assets/*.b64; do
-              [ -e "$b" ] || continue
-              base64 -d "$b" > "app/www/assets/$(basename "$b" .b64)"
+            find app/delta/assets -name '*.b64' | while read -r b; do
+              rel="${b#app/delta/assets/}"; rel="${rel%.b64}"
+              mkdir -p "app/www/assets/$(dirname "$rel")"
+              base64 -d "$b" > "app/www/assets/$rel"
             done
             if [ -f app/delta/deleted.txt ]; then
               while IFS= read -r f; do
