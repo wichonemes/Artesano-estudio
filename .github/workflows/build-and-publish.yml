@@ -62,6 +62,13 @@ jobs:
               mkdir -p "app/www/assets/$(dirname "$rel")"
               base64 -d "$b" > "app/www/assets/$rel"
             done
+            if [ -d app/delta/root ]; then
+              find app/delta/root -name '*.b64' | while read -r b; do
+                rel="${b#app/delta/root/}"; rel="${rel%.b64}"
+                mkdir -p "app/www/$(dirname "$rel")"
+                base64 -d "$b" > "app/www/$rel"
+              done
+            fi
             if [ -f app/delta/deleted.txt ]; then
               while IFS= read -r f; do
                 [ -n "$f" ] && rm -f "app/www/$f"
@@ -135,7 +142,7 @@ jobs:
         run: |
           V="${{ steps.ver.outputs.version }}"
           rm -f "app-$V.zip"
-          (cd app/www && zip -qr "../../app-$V.zip" index.html assets)
+          (cd app/www && zip -qr "../../app-$V.zip" index.html assets $([ -d letras-lamparas ] && echo letras-lamparas))
           SHA=$(sha256sum "app-$V.zip" | cut -d' ' -f1)
           printf '{\n  "version": "%s",\n  "url": "https://wichonemes.github.io/Artesano-estudio/app-%s.zip",\n  "sha256": "%s"\n}\n' \
             "$V" "$V" "$SHA" > version.json
