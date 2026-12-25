@@ -11,8 +11,8 @@ android {
         applicationId 'com.artesanodigital.estudio'
         minSdk 24
         targetSdk 34
-        versionCode 375
-        versionName '3.75'
+        versionCode 376
+        versionName '3.12'
     }
     signingConfigs {
         if (cloudKeystore) {
