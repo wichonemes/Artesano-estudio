@@ -1,4 +1,5 @@
-holes && di81.pos === "dentro") detalle = detalle + " · agujeros para sacar la pieza";
+;
+      if(di81.holes && di81.pos === "dentro") detalle = detalle + " · agujeros para sacar la pieza";
       if(di81.pos === "piso") detalle = detalle + " · piezas en el piso";
       else if(di81.pos === "sobre") detalle = detalle + " · piezas sobre el inserto";
       else if(di81.sink && di81.sink !== "asiento") detalle = detalle + " · hundido " + di81.sink + " bajo el borde";
@@ -19397,7 +19398,7 @@ function imLoadFotoDefault(retry){
   img.onload = function(){
     if(seq !== imFotoSeq) return;
     im._fotoLoading = false;
-    im.fotoImg = img; im.fotoUrl = "assets/foto-dueno.webp";
+    im.fotoImg = img; im.fotoUrl = "assets/imantados-ejemplo.webp";
     im.fotoName = ""; im.fotoCustom = false;
     imPaintFoto();
     imSyncTexts();
@@ -19405,7 +19406,7 @@ function imLoadFotoDefault(retry){
     if(typeof qRender === "function") qRender();
   };
   img.onerror = function(){ if(retry){ im._fotoLoading = false; return; } setTimeout(function(){ imLoadFotoDefault(true); }, 700); };
-  img.src = "assets/foto-dueno.webp";
+  img.src = "assets/imantados-ejemplo.webp";
 }
 function imOnFotoFile(file){
   if(!file) return;
@@ -19585,7 +19586,7 @@ function imLoadLaserDefault(){
     imTraceImage(img, "Foto del dueño · ejemplo de grabado", seq, 360);
   };
   img.onerror = function(){ if(seq === imLaserSeq) im._laserLoading = false;   };
-  img.src = "assets/foto-dueno.webp";
+  img.src = "assets/imantados-ejemplo.webp";
 }
 
 function imImanItem(){
@@ -20111,16 +20112,16 @@ function nfcDefaultFin(){
   if(nf.madre === "sueltos") return {pieza: mad()};
   if(nfcEsM1()){
     var pla = function(n, c){ return {proc: "impreso", tonoN: n, tonoC: c}; };
-    return {placa: pla("PLA Crema", "#F1EDE4"), soporte: pla("PLA Crema", "#F1EDE4"), botones: pla("PLA Blanco", "#efece6"), logo: pla("PLA Olivo", "#3f7a4e"), qrplaca: pla("PLA Blanco", "#efece6")};
+    return {placa: pla("PLA Negro", "#17181a"), soporte: pla("PLA Negro", "#17181a"), botones: pla("PLA Negro", "#1e2124"), logo: pla("PLA Olivo", "#5fb542"), qrplaca: pla("PLA Blanco", "#efece6")};
   }
   if(nfcEsM2()){
     var pla2 = function(n, c){ return {proc: "impreso", tonoN: n, tonoC: c}; };
-    return {placa: pla2("PLA Crema", "#F1EDE4"), tapa: pla2("PLA Crema", "#F1EDE4"), ventana: {proc: "acrilico", tonoN: "Cristal", tonoC: "#dfe9e9"}, logo: pla2("PLA Olivo", "#3f7a4e"), qrplaca: pla2("PLA Blanco", "#efece6")};
+    return {placa: pla2("PLA Negro", "#17181a"), tapa: pla2("PLA Negro", "#1e2124"), ventana: {proc: "acrilico", tonoN: "Cristal", tonoC: "#dfe9e9"}, logo: pla2("PLA Olivo", "#5fb542"), qrplaca: pla2("PLA Blanco", "#efece6")};
   }
   if(nfcEsM3()){
     var pla3 = function(n, c){ return {proc: "impreso", tonoN: n, tonoC: c}; };
-    if(nfcM3Var().id === "letrero") return {base: pla3("PLA Crema", "#F1EDE4"), letrero: {proc: "acrilico", tonoN: "Cristal", tonoC: "#dfe9e9"}, logo: pla3("PLA Olivo", "#3f7a4e")};
-    return {base: pla3("PLA Crema", "#F1EDE4"), teselas: pla3("PLA Blanco", "#efece6"), logo: pla3("PLA Olivo", "#3f7a4e")};
+    if(nfcM3Var().id === "letrero") return {base: pla3("PLA Negro", "#17181a"), letrero: {proc: "acrilico", tonoN: "Cristal", tonoC: "#dfe9e9"}, logo: pla3("PLA Olivo", "#5fb542")};
+    return {base: pla3("PLA Negro", "#17181a"), teselas: pla3("PLA Negro", "#1e2124"), logo: pla3("PLA Olivo", "#5fb542")};
   }
   if(nfcEsM4() && nfcM4Var() !== "stand"){
     var pla4 = function(n, c){ return {proc: "madera", tonoN: n, tonoC: c}; };
@@ -20139,9 +20140,9 @@ function nfcFin(part){
   if(!f){ f = nfcDefaultFin()[part] || {proc: "madera", tonoN: "MDF Natural", tonoC: PLATE_MATS[0].vars[0].base}; nf.fin[part] = f; }
 
   if(f.proc === "impreso" && nf.madre !== "botoneras" && !nfcEsM1() && !nfcEsM2() && !nfcEsM3()){ f = {proc: "madera", tonoN: "MDF Natural", tonoC: PLATE_MATS[0].vars[0].base}; nf.fin[part] = f; }
-  if(nfcEsM1() && f.proc !== "impreso"){ f = nfcDefaultFin()[part] || {proc: "impreso", tonoN: "PLA Crema", tonoC: "#F1EDE4"}; nf.fin[part] = f; }
-  if(nfcEsM2()){ var wantM2 = part === "ventana" ? "acrilico" : "impreso"; if(f.proc !== wantM2){ f = nfcDefaultFin()[part] || (wantM2 === "acrilico" ? {proc: "acrilico", tonoN: "Cristal", tonoC: "#dfe9e9"} : {proc: "impreso", tonoN: "PLA Crema", tonoC: "#F1EDE4"}); nf.fin[part] = f; } }
-  if(nfcEsM3()){ var wantM3 = part === "letrero" ? "acrilico" : "impreso"; if(f.proc !== wantM3){ f = nfcDefaultFin()[part] || (wantM3 === "acrilico" ? {proc: "acrilico", tonoN: "Cristal", tonoC: "#dfe9e9"} : {proc: "impreso", tonoN: "PLA Crema", tonoC: "#F1EDE4"}); nf.fin[part] = f; } }
+  if(nfcEsM1() && f.proc !== "impreso"){ f = nfcDefaultFin()[part] || {proc: "impreso", tonoN: "PLA Negro", tonoC: "#17181a"}; nf.fin[part] = f; }
+  if(nfcEsM2()){ var wantM2 = part === "ventana" ? "acrilico" : "impreso"; if(f.proc !== wantM2){ f = nfcDefaultFin()[part] || (wantM2 === "acrilico" ? {proc: "acrilico", tonoN: "Cristal", tonoC: "#dfe9e9"} : {proc: "impreso", tonoN: "PLA Negro", tonoC: "#17181a"}); nf.fin[part] = f; } }
+  if(nfcEsM3()){ var wantM3 = part === "letrero" ? "acrilico" : "impreso"; if(f.proc !== wantM3){ f = nfcDefaultFin()[part] || (wantM3 === "acrilico" ? {proc: "acrilico", tonoN: "Cristal", tonoC: "#dfe9e9"} : {proc: "impreso", tonoN: "PLA Negro", tonoC: "#17181a"}); nf.fin[part] = f; } }
   if(nfcEsM4()){
     if(part === "ventana"){
       if(f.proc !== "acrilico"){ f = {proc: "acrilico", tonoN: "Cristal", tonoC: "#dfe9e9"}; nf.fin[part] = f; }
@@ -26432,5 +26433,8 @@ setTimeout(function(){ try{ renderR(true); }catch(e){} }, 900);
 
 })();
 </script>
+
+<link rel="stylesheet" href="assets/css/f6-f7-ajustes.css">
+<script src="assets/js/f6-f7-ajustes.js"></script>
 </body>
 </html>
