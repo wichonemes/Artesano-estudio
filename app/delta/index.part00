@@ -9,7 +9,7 @@
 <link rel="manifest" href="assets/manifest.webmanifest">
 <meta name="theme-color" content="#17251E">
 
-<meta name="app-version" content="3.05">
+<meta name="app-version" content="3.12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Artesano Lab">
@@ -19,6 +19,9 @@
 <title>Artesano Lab</title>
 <script src="assets/js/arranque-velo.js"></script>
 <script src="assets/js/qr-real.js"></script>
+<script src="assets/js/artesano-icons.js"></script>
+<script src="assets/js/nfc-studio.js"></script>
+<script src="assets/js/lamp-studio.js"></script>
 
 <style>
 :root{
@@ -219,7 +222,7 @@ body.recording #histBar{display:none}
   font-size:10px; font-weight:600; letter-spacing:.05em; line-height:1;
   color:rgba(255,255,255,.55); text-shadow:0 1px 3px rgba(0,0,0,.4);
 }
-body.recording #verTag{display:none} 
+body.clean #verTag, body.recording #verTag{display:none!important} 
 
 #btnEye::after{content:""; position:absolute; inset:-11px; border-radius:50%}
 
@@ -728,6 +731,8 @@ input[type=file]{display:block !important; position:fixed !important; left:-9999
 }
 .cajs-head .psubc{font-size:10.5px; font-weight:400; opacity:.55}
 .cajs-head.open{border-color:var(--maya); box-shadow:0 0 0 2px var(--maya-soft)}
+.cajs-head.fingeron{background:var(--maya-soft); border-color:var(--maya); box-shadow:0 0 0 2px var(--maya-soft)}
+.cajs-head.fingeron .psubc{opacity:1; color:var(--maya); font-weight:800}
 .cajs-body{padding:2px 0 4px}
 
 #cajag-mailer, #cajag-bolsa, #cajag-blister, #cajag-plantillas, #cajag-rigidas{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; align-items:start}
@@ -2072,6 +2077,8 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
 #gdBox #gdTypeSeg .cjmodel svg{width:30px; height:20px; max-width:30px; max-height:20px}
 #gdBox #gdTypeSeg .cjmodel-n{font-size:8.5px; line-height:1.1}
 #gdBox #gdTypeSeg .cjmodel-s, #gdBox #gdTypeSeg .cjmodel-o{display:none}
+#gdBox #gdTypeSeg .gdtype-grid.deriv .cjmodel{height:auto; min-height:56px; overflow:visible}
+#gdBox #gdTypeSeg .gdtype-grid.deriv .cjmodel-s{display:block}
 
 #rgInsMap svg{display:block; width:100%; height:auto; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
 #rgInsMap .inscell{fill:transparent}
@@ -2080,10 +2087,22 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
 #rgInsInsp .insval{min-width:64px; text-align:right; font-weight:700}
 
 #btnMusic{-webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:none}
+
+/* PILOTO FORMA · Cajas 3D — anatomía del selector del paso 1 (#productBtns):
+   4 por fila · cuadrito 54px · icono Fill 20px crema · nombre 8.6px una palabra.
+   Solo #bx3ShapeSeg; ninguna otra rejilla cambia. */
+#box3dOpts #bx3ShapeSeg{grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px}
+#box3dOpts #bx3ShapeSeg .cjmodel{height:54px; min-height:54px; padding:6px 3px; gap:4px; justify-content:center; border-radius:12px}
+#box3dOpts #bx3ShapeSeg .cjmodel svg{width:20px; height:20px; max-width:20px; max-height:20px; flex:none}
+#box3dOpts #bx3ShapeSeg .cjmodel-n{font-size:8.6px; font-weight:700; line-height:1.08; white-space:nowrap; word-break:normal; overflow-wrap:normal; max-width:100%}
+#bx3ShapeSeg .bx3shape-sep{grid-column:1/-1; display:flex; align-items:center; justify-content:center; border-top:1.5px solid var(--line); padding-top:5px; margin:2px 1px 0}
+#bx3ShapeSeg .bx3shape-sep span{font-size:8.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+#bx3ShapeTxt{flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 </style>
 <link rel="stylesheet" href="assets/css/artesano-bosque.css">
+<link rel="stylesheet" href="assets/css/cine-estudio.css">
 </head>
-<body class="bosque">
+<body class="bosque theme-artesano">
 
 
 <div id="bootVeil" aria-hidden="true"><img src="assets/isotipo-kit.svg" alt="Artesano Estudio"><div class="spin"></div><span>CARGANDO</span></div>
@@ -2662,8 +2681,12 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
 
     
     <div class="pane" id="pane-diseno">
-      
-      
+
+      <button class="cajs-head" id="btnFingerEdit" type="button" aria-pressed="false" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg>
+        <span>Diseño</span>
+      </button>
+
       <div class="tsec" id="dsubPrint" data-tile="Archivo 3D" data-icon="dsub-cube" data-only="print3d" data-ord="1">
         <div id="printBlock" style="display:none">
         <div class="row">
@@ -2790,11 +2813,11 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
         
         <div class="row">
           <div class="cjmodels" id="ed3Seg">
-            <button type="button" class="cjmodel" data-ed3op="escalar"><span class="ed3ic" data-ed3ic="ed3-scale"></span><span class="cjmodel-n">Escalar</span><span class="cjmodel-s">a la medida destino</span></button>
-            <button type="button" class="cjmodel" data-ed3op="perforar"><span class="ed3ic" data-ed3ic="ed3-drill"></span><span class="cjmodel-n">Perforar</span><span class="cjmodel-s">el agujero donde picas</span></button>
-            <button type="button" class="cjmodel" data-ed3op="extruir"><span class="ed3ic" data-ed3ic="ed3-extrude"></span><span class="cjmodel-n">Extruir</span><span class="cjmodel-s">el diseño, relieve sólido</span></button>
-            <button type="button" class="cjmodel" data-ed3op="unir"><span class="ed3ic" data-ed3ic="ed3-merge"></span><span class="cjmodel-n">Unir</span><span class="cjmodel-s">dos piezas en una</span></button>
-            <button type="button" class="cjmodel" data-ed3op="explorar"><span class="ed3ic" data-ed3ic="ed3-compass"></span><span class="cjmodel-n">Explorar</span><span class="cjmodel-s">este objeto en otro producto</span></button>
+            <button type="button" class="cjmodel" data-ed3op="escalar"><span class="ed3ic" data-ed3ic="ed3-scale"></span><span class="cjmodel-n">Escalar</span></button>
+            <button type="button" class="cjmodel" data-ed3op="perforar"><span class="ed3ic" data-ed3ic="ed3-drill"></span><span class="cjmodel-n">Perforar</span></button>
+            <button type="button" class="cjmodel" data-ed3op="extruir"><span class="ed3ic" data-ed3ic="ed3-extrude"></span><span class="cjmodel-n">Extruir</span></button>
+            <button type="button" class="cjmodel" data-ed3op="unir"><span class="ed3ic" data-ed3ic="ed3-merge"></span><span class="cjmodel-n">Unir</span></button>
+            <button type="button" class="cjmodel" data-ed3op="explorar"><span class="ed3ic" data-ed3ic="ed3-compass"></span><span class="cjmodel-n">Explorar</span></button>
           </div>
         </div>
         <div id="ed3Panel"></div>
@@ -2930,7 +2953,15 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
       
       
       </div>
-      
+
+      <div class="tsec" id="dsubColecciones" data-tile="Colecciones" data-icon="music-note" data-only="taza" data-ord="4">
+      <div class="row">
+        <span class="lbl">Cantantes</span>
+      </div>
+      <div class="row" id="coleccionesList" style="margin-top:0"></div>
+      <div class="row"><span class="effect">Diseños listos a vuelta completa: entran puestos en el cuerpo y se editan como cualquier imagen puesta.</span></div>
+      </div>
+
       <div class="tsec" id="dsubStickers" data-tile="Forma y borde" data-icon="dsub-shapes" data-only="stickers" data-ord="3">
       <div class="row">
         <span class="lbl">Forma del sticker en edición</span>
@@ -3314,7 +3345,7 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
       </div>
       
       <div class="dsubw" id="dsubGenerador" style="display:none">
-        <button class="dsub-head" type="button">Cajas de cartón <span class="psubc">a la medida · por contenido</span></button>
+        <button class="dsub-head" type="button">Cajas de cartón</button>
         <div class="dsub-body" style="display:none"><div id="gdBox">
           <button class="cajs-head open" type="button" data-cajs="gd-producto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg><span>Objetos</span></button>
           <div class="cajs-body" id="cajs-gd-producto">
@@ -3737,22 +3768,22 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
           <button class="cajag-head open" type="button" data-cajag="mailer">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>
             <span>Cajas</span>
-            <span class="psubc">papel y cartoncillo</span>
+           
           </button>
           <button class="cajag-head" type="button" data-cajag="bolsa">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1.1 12.2a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
             <span>Bolsas</span>
-            <span class="psubc">tira única</span>
+           
           </button>
           <button class="cajag-head" type="button" data-cajag="plantillas">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 12h18M12 5v14" stroke-dasharray="3 2.4"/></svg>
             <span>Plantillas</span>
-            <span class="psubc">molde en MDF</span>
+           
           </button>
           <button class="cajag-head" type="button" data-cajag="rigidas">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4.2L20 8v8l-8 4.2L4 16Z"/><path d="M4 8l8 4.2L20 8"/><path d="M4 12.2l8 4.2 8-4.2" opacity=".45"/></svg>
             <span>Rígidas</span>
-            <span class="psubc">caja de MDF</span>
+           
           </button>
         </div>
         <div class="row"><span class="effect" id="cajagChosenTxt"></span></div>
@@ -4062,7 +4093,7 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
 <button class="cjmodel sel" data-bgshape="cubo" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 5 39 13v14L24 35 9 27V13Z" fill="currentColor" opacity=".2"/><path d="M24 5 39 13v14L24 35 9 27V13Z"/><path d="M9 13l15 8 15-8M24 21v14"/></svg><span class="cjmodel-n">Cubo</span></button>
 <button class="cjmodel" data-bgshape="cilindro" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="24" cy="10" rx="13" ry="5" fill="currentColor" opacity=".2"/><path d="M11 10v20c0 2.8 5.8 5 13 5s13-2.2 13-5V10"/><ellipse cx="24" cy="10" rx="13" ry="5"/></svg><span class="cjmodel-n">Cilindro</span></button>
 <button class="cjmodel" data-bgshape="cono" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6 36 32c0 2-5.4 3.6-12 3.6S12 34 12 32Z" fill="currentColor" opacity=".2"/><path d="M24 6 36 32M24 6 12 32"/><ellipse cx="24" cy="32" rx="12" ry="3.6"/></svg><span class="cjmodel-n">Cono</span></button>
-<button class="cjmodel" data-bgshape="benchy" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 27h30l-3.5 6H12.5Z" fill="currentColor" opacity=".2"/><path d="M9 27h30l-3.5 6H12.5Z"/><path d="M16 27v-7h10v7M26 20h6v7M19 13h7v7"/></svg><span class="cjmodel-n">Benchy</span><span class="cjmodel-s">ejemplo de pieza</span></button>
+<button class="cjmodel" data-bgshape="benchy" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 27h30l-3.5 6H12.5Z" fill="currentColor" opacity=".2"/><path d="M9 27h30l-3.5 6H12.5Z"/><path d="M16 27v-7h10v7M26 20h6v7M19 13h7v7"/></svg><span class="cjmodel-n">Benchy</span></button>
             </div>
           </div>
           
@@ -4108,23 +4139,19 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
           <div class="row"><span class="lbl">Madres · la bolsa armada</span></div>
           <div class="row">
             <div class="cjmodels" id="bgTipoSeg">
-              <button data-bgtipo="fuelle" class="cjmodel sel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M13 11h22l2.4 21a2 2 0 0 1-2 2.2H12.6a2 2 0 0 1-2-2.2Z" fill="currentColor" opacity=".22"/><path d="M13 11l4.5 3v20.2H12.6a2 2 0 0 1-2-2.2Z" fill="currentColor" opacity=".30"/><path d="M35 11l-4.5 3v20.2h4.9a2 2 0 0 0 2-2.2Z" fill="currentColor" opacity=".30"/><path d="M13 11h22M17.5 14v20M30.5 14v20" opacity=".55"/></svg><span class="cjmodel-n">Tira con fuelle</span><span class="cjmodel-s">una tira · fuelles · fondo</span></button>
-              <button data-bgtipo="plana" class="cjmodel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M15 7h18v27H15Z" fill="currentColor" opacity=".22"/><path d="M15 7h18v5H15Z" fill="currentColor" opacity=".34"/><path d="M15 30h18" opacity=".55"/></svg><span class="cjmodel-n">Plana</span><span class="cjmodel-s">dos caras · sellada</span></button>
-              <button data-bgtipo="pouch" class="cjmodel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="13" y="5" width="22" height="30" rx="2.5" fill="currentColor" opacity=".20"/><path d="M13 10h22M13 30h22" /><ellipse cx="24" cy="20" rx="6.5" ry="5" opacity=".55"/></svg><span class="cjmodel-n">Pouch</span><span class="cjmodel-s">inflada · se para sola</span></button>
-              <button data-bgtipo="sobre" class="cjmodel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="10" width="28" height="22" rx="1.5" fill="currentColor" opacity=".20"/><path d="M10 12l14 10 14-10" /><path d="M10 32l10-8M38 32 28 24" opacity=".55"/></svg><span class="cjmodel-n">Sobre</span><span class="cjmodel-s">lámina · con solapa</span></button>
-              <button data-bgtipo="sellada" class="cjmodel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16 8h16v24H16Z" fill="currentColor" opacity=".18"/><path d="M16 8h16v3.4H16Z" fill="currentColor" opacity=".38"/><path d="M16 28.6h16V32H16Z" fill="currentColor" opacity=".38"/><path d="M19.5 14.5c1.8 1.6 7.2 1.6 9 0M19.5 25c1.8-1.6 7.2-1.6 9 0" opacity=".55"/></svg><span class="cjmodel-n">Sellada</span><span class="cjmodel-s">film · tubo sellado</span></button>
-              <div class="gdtype-sep" aria-hidden="true"></div>
-              <button data-bgplantilla="super" class="cjmodel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M10 13h28l2.2 19a2 2 0 0 1-2 2.2H9.8a2 2 0 0 1-2-2.2Z" fill="currentColor" opacity=".22"/><path d="M17 13a7 6 0 0 1 14 0" /><circle cx="17" cy="16.5" r="1.3" fill="currentColor"/><circle cx="31" cy="16.5" r="1.3" fill="currentColor"/></svg><span class="cjmodel-n">Súper</span><span class="cjmodel-o">de la Tira con fuelle</span></button>
-              <button data-bgplantilla="boutique" class="cjmodel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M13 12h22l2.2 20a2 2 0 0 1-2 2.2H12.8a2 2 0 0 1-2-2.2Z" fill="currentColor" opacity=".22"/><path d="M13 17h22" opacity=".55"/><path d="M18 12a6 5.4 0 0 1 12 0"/><rect x="15.5" y="15.4" width="5" height="2" rx="1" fill="currentColor" opacity=".6"/><rect x="27.5" y="15.4" width="5" height="2" rx="1" fill="currentColor" opacity=".6"/></svg><span class="cjmodel-n">Boutique</span><span class="cjmodel-o">de la Tira con fuelle</span></button>
-              <button data-bgplantilla="botella" class="cjmodel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h12l1.6 22a2 2 0 0 1-2 2.2h-11.2a2 2 0 0 1-2-2.2Z" fill="currentColor" opacity=".22"/><path d="M18 16h12" opacity=".55"/><path d="M20.5 10a3.5 3 0 0 1 7 0"/></svg><span class="cjmodel-n">Botella</span><span class="cjmodel-o">de la Tira con fuelle</span></button>
-              <button data-bgplantilla="dulcera" class="cjmodel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16 14h16l2 18a2 2 0 0 1-2 2.2h-16A2 2 0 0 1 14 32Z" fill="currentColor" opacity=".22"/><path d="M19.5 14a4.5 4 0 0 1 9 0"/><path d="M20 23h8" opacity=".55"/></svg><span class="cjmodel-n">Dulcera</span><span class="cjmodel-o">de la Tira con fuelle</span></button>
-              <button data-bgplantilla="pan" class="cjmodel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M9 15h30l2 15a2 2 0 0 1-2 2.2H9a2 2 0 0 1-2-2.2Z" fill="currentColor" opacity=".22"/><path d="M9 15h30v4H9Z" fill="currentColor" opacity=".32"/></svg><span class="cjmodel-n">Pan</span><span class="cjmodel-o">de la Tira con fuelle</span></button>
-              <button data-bgplantilla="celofan" class="cjmodel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16 8h16v26H16Z" fill="currentColor" opacity=".10"/><path d="M16 8h16v4H16Z" fill="currentColor" opacity=".30"/><path d="M20 18l6 8M28 18l-6 8" opacity=".45"/></svg><span class="cjmodel-n">Celofán</span><span class="cjmodel-o">de la Plana</span></button>
-              <button data-bgplantilla="mini" class="cjmodel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M18 13h12v19H18Z" fill="currentColor" opacity=".22"/><path d="M18 13h12v4H18Z" fill="currentColor" opacity=".34"/><circle cx="24" cy="24" r="2.6" opacity=".6"/></svg><span class="cjmodel-n">Mini</span><span class="cjmodel-o">de la Plana</span></button>
+              <button data-bgtipo="fuelle" class="cjmodel sel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M13 11h22l2.4 21a2 2 0 0 1-2 2.2H12.6a2 2 0 0 1-2-2.2Z" fill="currentColor" opacity=".22"/><path d="M13 11l4.5 3v20.2H12.6a2 2 0 0 1-2-2.2Z" fill="currentColor" opacity=".30"/><path d="M35 11l-4.5 3v20.2h4.9a2 2 0 0 0 2-2.2Z" fill="currentColor" opacity=".30"/><path d="M13 11h22M17.5 14v20M30.5 14v20" opacity=".55"/></svg><span class="cjmodel-n">Tira con fuelle</span></button>
+              <button data-bgtipo="plana" class="cjmodel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M15 7h18v27H15Z" fill="currentColor" opacity=".22"/><path d="M15 7h18v5H15Z" fill="currentColor" opacity=".34"/><path d="M15 30h18" opacity=".55"/></svg><span class="cjmodel-n">Plana</span></button>
+              <button data-bgtipo="pouch" class="cjmodel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="13" y="5" width="22" height="30" rx="2.5" fill="currentColor" opacity=".20"/><path d="M13 10h22M13 30h22" /><ellipse cx="24" cy="20" rx="6.5" ry="5" opacity=".55"/></svg><span class="cjmodel-n">Pouch</span></button>
+              <button data-bgtipo="sobre" class="cjmodel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="10" width="28" height="22" rx="1.5" fill="currentColor" opacity=".20"/><path d="M10 12l14 10 14-10" /><path d="M10 32l10-8M38 32 28 24" opacity=".55"/></svg><span class="cjmodel-n">Sobre</span></button>
+              <button data-bgtipo="sellada" class="cjmodel" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M16 8h16v24H16Z" fill="currentColor" opacity=".18"/><path d="M16 8h16v3.4H16Z" fill="currentColor" opacity=".38"/><path d="M16 28.6h16V32H16Z" fill="currentColor" opacity=".38"/><path d="M19.5 14.5c1.8 1.6 7.2 1.6 9 0M19.5 25c1.8-1.6 7.2-1.6 9 0" opacity=".55"/></svg><span class="cjmodel-n">Sellada</span></button>
             </div>
           </div>
           <div class="row">
             <span class="lbl lbl-inline">Tipo</span><span class="effect" id="bgTipoBaseTxt">Tira con fuelle · base</span>
+          </div>
+          <div class="row"><span class="lbl" id="bgExLbl">Ejemplos · Tira con fuelle</span></div>
+          <div class="row">
+            <div class="cjmodels" id="bgExSeg"></div>
           </div>
           <div class="row">
             <div class="qfld"><label>Solapa pegado (mm)</label><input class="qin" id="bgGL" type="number" min="10" max="30" step="1" value="18" inputmode="decimal"></div>
@@ -4266,6 +4293,11 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
           </div>
           <div class="row"><span class="effect" id="blPosturaTxt"></span></div>
           <div class="row">
+            <span class="lbl lbl-inline">Giro de la pieza</span>
+            <input type="range" id="blRot" min="0" max="180" step="5" value="0" style="flex:1" aria-label="Giro de la pieza asentada en grados">
+            <span class="val" id="blRotVal">0°</span>
+          </div>
+          <div class="row">
             <label class="upbtn" for="blObjFile">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V5"/><path d="m7 9 5-5 5 5"/><path d="M4 21h16"/></svg>
               Subir objeto 3D · STL · OBJ · 3MF
@@ -4299,8 +4331,8 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
           </div>
           <div class="row">
             <span class="lbl lbl-inline">Holgura de termoformado</span>
-            <input type="range" id="blGap" min="0" max="5" step="0.5" value="4" style="flex:1" aria-label="Holgura de termoformado en milímetros">
-            <span class="val" id="blGapVal">4 mm</span>
+            <input type="range" id="blGap" min="0" max="5" step="0.5" value="3" style="flex:1" aria-label="Holgura de termoformado en milímetros">
+            <span class="val" id="blGapVal">3 mm</span>
           </div>
           <div class="row">
             <span class="lbl lbl-inline">Opacidad del objeto</span>
@@ -4332,6 +4364,10 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
 <button class="cjmodel sel" data-blmadre="silueta" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 9c5-3 12-1 15 4 4 6 2 13-3 17-5 3-12 1-15-4-3-6-1-14 3-17Z" fill="currentColor" opacity=".2"/><path d="M17 9c5-3 12-1 15 4 4 6 2 13-3 17-5 3-12 1-15-4-3-6-1-14 3-17Z"/></svg><span class="cjmodel-n">Silueta</span></button>
 <button class="cjmodel" data-blmadre="bolsillo" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="13" y="8" width="22" height="24" rx="5" fill="currentColor" opacity=".2"/><rect x="13" y="8" width="22" height="24" rx="5"/><path d="M13 15h22"/></svg><span class="cjmodel-n">Bolsillo</span></button>
             </div>
+          </div>
+          <div class="row"><span class="lbl" id="blExLbl">Ejemplos · Silueta</span></div>
+          <div class="row">
+            <div class="cjmodels" id="blExSeg"></div>
           </div>
           <div class="row">
             <span class="lbl lbl-inline">Reborde de sellado</span>
@@ -4526,6 +4562,13 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
           <div class="cajs-body" id="cajs-bxr-modelo">
           <div class="row"><span class="effect" id="bxGenBaseTxtR"></span></div>
           <div class="row"><div class="cjmodels" id="bxGenGridR"></div></div>
+          <div class="row">
+            <span class="lbl lbl-inline">Preset</span>
+            <div class="cjmodels tgc2" style="flex:1">
+              <button class="cjmodel" id="rgUsbPresetBtn" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="11" width="34" height="20" rx="2"/><rect x="12" y="16" width="15" height="10" rx="1"/><rect x="30" y="16" width="7" height="10" rx="1"/></svg><span class="cjmodel-n">Caja para USB</span></button>
+            </div>
+          </div>
+          <div class="row"><span class="effect">Preset de Caja cerrada con inserto: huecos USB ×N + compartimento para 5 imantados. El conteo se elige en Inserto.</span></div>
           <div class="row"><div id="bxParamsR" style="width:100%"></div></div>
           <div class="row" id="bxKerfFormNoteRow" style="display:none"><span class="effect" id="bxKerfFormNote"></span></div>
           </div>
@@ -4584,7 +4627,7 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
 <button class="cjmodel sel" data-rgshape="cubo" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 5 39 13v14L24 35 9 27V13Z" fill="currentColor" opacity=".2"/><path d="M24 5 39 13v14L24 35 9 27V13Z"/><path d="M9 13l15 8 15-8M24 21v14"/></svg><span class="cjmodel-n">Cubo</span></button>
 <button class="cjmodel" data-rgshape="cilindro" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="24" cy="10" rx="13" ry="5" fill="currentColor" opacity=".2"/><path d="M11 10v20c0 2.8 5.8 5 13 5s13-2.2 13-5V10"/><ellipse cx="24" cy="10" rx="13" ry="5"/></svg><span class="cjmodel-n">Cilindro</span></button>
 <button class="cjmodel" data-rgshape="cono" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6 36 32c0 2-5.4 3.6-12 3.6S12 34 12 32Z" fill="currentColor" opacity=".2"/><path d="M24 6 36 32M24 6 12 32"/><ellipse cx="24" cy="32" rx="12" ry="3.6"/></svg><span class="cjmodel-n">Cono</span></button>
-<button class="cjmodel" data-rgshape="benchy" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 27h30l-3.5 6H12.5Z" fill="currentColor" opacity=".2"/><path d="M9 27h30l-3.5 6H12.5Z"/><path d="M16 27v-7h10v7M26 20h6v7M19 13h7v7"/></svg><span class="cjmodel-n">Benchy</span><span class="cjmodel-s">ejemplo de pieza</span></button>
+<button class="cjmodel" data-rgshape="benchy" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 27h30l-3.5 6H12.5Z" fill="currentColor" opacity=".2"/><path d="M9 27h30l-3.5 6H12.5Z"/><path d="M16 27v-7h10v7M26 20h6v7M19 13h7v7"/></svg><span class="cjmodel-n">Benchy</span></button>
             </div>
           </div>
           
@@ -5077,6 +5120,16 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
             </div>
           </div>
           <div id="rgInsBody260" style="display:none">
+          <div class="row" id="rgUsbRow" style="display:none">
+            <span class="lbl lbl-inline">Huecos USB</span>
+            <div class="cjmodels tgc4" id="rgUsbSeg" style="flex:1">
+              <button class="cjmodel" data-rgusb="2" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="14" width="13" height="12" rx="1.5"/><rect x="26" y="14" width="13" height="12" rx="1.5"/></svg><span class="cjmodel-n">×2</span></button>
+              <button class="cjmodel sel" data-rgusb="4" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="8" width="11" height="10" rx="1.5"/><rect x="19" y="8" width="11" height="10" rx="1.5"/><rect x="32" y="8" width="11" height="10" rx="1.5"/><rect x="12" y="22" width="11" height="10" rx="1.5"/><rect x="25" y="22" width="11" height="10" rx="1.5"/></svg><span class="cjmodel-n">×4</span></button>
+              <button class="cjmodel" data-rgusb="6" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="8" width="11" height="10" rx="1.5"/><rect x="19" y="8" width="11" height="10" rx="1.5"/><rect x="32" y="8" width="11" height="10" rx="1.5"/><rect x="6" y="22" width="11" height="10" rx="1.5"/><rect x="19" y="22" width="11" height="10" rx="1.5"/><rect x="32" y="22" width="11" height="10" rx="1.5"/></svg><span class="cjmodel-n">×6</span></button>
+              <button class="cjmodel" data-rgusb="8" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="9" height="8" rx="1.2"/><rect x="16" y="7" width="9" height="8" rx="1.2"/><rect x="27" y="7" width="9" height="8" rx="1.2"/><rect x="38" y="7" width="7" height="8" rx="1.2"/><rect x="5" y="18" width="9" height="8" rx="1.2"/><rect x="16" y="18" width="9" height="8" rx="1.2"/><rect x="27" y="18" width="9" height="8" rx="1.2"/><rect x="38" y="18" width="7" height="8" rx="1.2"/></svg><span class="cjmodel-n">×8</span></button>
+            </div>
+          </div>
+          <div class="row" id="rgUsbTxtRow" style="display:none"><span class="effect" id="rgUsbTxt"></span></div>
           <div class="row">
             <div class="cjmodels tgc2" id="rgInsViewSeg" style="flex:1">
               <button class="cjmodel sel" data-rginsview="piezas" type="button"><svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="32" height="24" rx="1.5"/><path d="M17 14.5h11v11H17z" fill="currentColor" fill-opacity=".25"/></svg><span class="cjmodel-n">Piezas</span></button>
@@ -5182,7 +5235,7 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
           </div>
         </div>
         <div class="dsubw" id="dsubBox3d" style="display:none">
-          <button class="dsub-head open" type="button">Cajas 3D <span class="psubc">a la medida de tu pieza</span></button>
+          <button class="dsub-head open" type="button">Cajas 3D</button>
           <div class="dsub-body"><div id="box3dBox" style="display:none">
         
         
@@ -5666,12 +5719,12 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
       <div class="tsec" id="imp3dObjSec" data-tile="Objeto" data-icon="dsub-cube" data-only="print3d,llavero3d,llaveros,clicker,letras,lamparas" data-ord="0">
         <div class="row">
           <div class="cjmodels" id="imp3dObjSeg">
-            <button type="button" class="cjmodel" data-imp3dobj="logos"><span class="cjmodel-n">Logos</span><span class="cjmodel-s">el logo en su base, con su argolla</span></button>
-            <button type="button" class="cjmodel" data-imp3dobj="llaveros"><span class="cjmodel-n">Llaveros 3D</span><span class="cjmodel-s">el nombre como llavero</span></button>
-            <button type="button" class="cjmodel" data-imp3dobj="letras"><span class="cjmodel-n">Letras en grande</span><span class="cjmodel-s">la inicial con el nombre, para bodas</span></button>
-            <button type="button" class="cjmodel" data-imp3dobj="clickers"><span class="cjmodel-n">Clickers</span><span class="cjmodel-s">el juguete de dedo con su switch</span></button>
-            <button type="button" class="cjmodel" data-imp3dobj="lamparas"><span class="cjmodel-n">Lámparas</span><span class="cjmodel-s">la forma con luz detrás</span></button>
-            <button type="button" class="cjmodel" data-imp3dobj="subir"><span class="cjmodel-n">Subir pieza</span><span class="cjmodel-s">tu archivo 3D, con su edición</span></button>
+            <button type="button" class="cjmodel" data-imp3dobj="logos"><span class="cjmodel-n">Logos</span></button>
+            <button type="button" class="cjmodel" data-imp3dobj="llaveros"><span class="cjmodel-n">Llaveros</span></button>
+            <button type="button" class="cjmodel" data-imp3dobj="letras"><span class="cjmodel-n">Letras</span></button>
+            <button type="button" class="cjmodel" data-imp3dobj="clickers"><span class="cjmodel-n">Clickers</span></button>
+            <button type="button" class="cjmodel" data-imp3dobj="lamparas"><span class="cjmodel-n">Lámparas</span></button>
+            <button type="button" class="cjmodel" data-imp3dobj="subir"><span class="cjmodel-n">Subir 3D</span></button>
           </div>
         </div>
         <div class="row"><span class="effect" id="imp3dObjTxt">El juguete de dedo con su switch</span></div>
@@ -5729,72 +5782,72 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
           <span class="lbl">Tipografía</span>
           <div class="cjmodels" id="llvnFontSeg">
             <div class="llvn-famsep" aria-hidden="true">Redonda</div>
-            <button type="button" class="cjmodel" data-llvnfont="baloo2"><span class="cjmodel-n">Redonda</span><span class="cjmodel-s">Baloo 2 · gordita</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="heavyheap"><span class="cjmodel-n">Redonda</span><span class="cjmodel-s">Heavy Heap · montón suave</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="baloo2"><span class="cjmodel-n">Baloo 2</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="heavyheap"><span class="cjmodel-n">Heavy Heap</span></button>
             <div class="llvn-famsep" aria-hidden="true">Limpia bold</div>
-            <button type="button" class="cjmodel" data-llvnfont="cutsans"><span class="cjmodel-n">Limpia bold</span><span class="cjmodel-s">Cut Sans · gruesa y limpia</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="rubik"><span class="cjmodel-n">Limpia bold</span><span class="cjmodel-s">Rubik · suave</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="cutsans"><span class="cjmodel-n">Cut Sans</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="rubik"><span class="cjmodel-n">Rubik</span></button>
             <div class="llvn-famsep" aria-hidden="true">Geométrica</div>
-            <button type="button" class="cjmodel" data-llvnfont="jost"><span class="cjmodel-n">Geométrica</span><span class="cjmodel-s">Jost · la Futura abierta</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="spartan"><span class="cjmodel-n">Geométrica</span><span class="cjmodel-s">Spartan · geométrica firme</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="josefinsans"><span class="cjmodel-n">Geométrica</span><span class="cjmodel-s">Josefin Sans · tipo Futura</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="montserrat"><span class="cjmodel-n">Geométrica</span><span class="cjmodel-s">Montserrat · geométrica urbana</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="comfortaa"><span class="cjmodel-n">Geométrica</span><span class="cjmodel-s">Comfortaa · geométrica redonda</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="quicksand"><span class="cjmodel-n">Geométrica</span><span class="cjmodel-s">Quicksand · geométrica suave</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="jost"><span class="cjmodel-n">Jost</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="spartan"><span class="cjmodel-n">Spartan</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="josefinsans"><span class="cjmodel-n">Josefin Sans</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="montserrat"><span class="cjmodel-n">Montserrat</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="comfortaa"><span class="cjmodel-n">Comfortaa</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="quicksand"><span class="cjmodel-n">Quicksand</span></button>
             <div class="llvn-famsep" aria-hidden="true">Bloque</div>
-            <button type="button" class="cjmodel" data-llvnfont="anton"><span class="cjmodel-n">Bloque</span><span class="cjmodel-s">Anton · compacta</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="staatliches"><span class="cjmodel-n">Bloque</span><span class="cjmodel-s">Staatliches · alta y seca</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="supercellmagic"><span class="cjmodel-n">Bloque</span><span class="cjmodel-s">Supercell Magic · de juego</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="anton"><span class="cjmodel-n">Anton</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="staatliches"><span class="cjmodel-n">Staatliches</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="supercellmagic"><span class="cjmodel-n">Supercell Magic</span></button>
             <div class="llvn-famsep" aria-hidden="true">Bloque pixel</div>
-            <button type="button" class="cjmodel" data-llvnfont="minecrafter"><span class="cjmodel-n">Bloque pixel</span><span class="cjmodel-s">Minecrafter · sin Ñ ni tildes</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="silkscreen"><span class="cjmodel-n">Bloque pixel</span><span class="cjmodel-s">Silkscreen · pixel fina</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="vt323"><span class="cjmodel-n">Bloque pixel</span><span class="cjmodel-s">VT323 · terminal</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="minecrafter"><span class="cjmodel-n">Minecrafter</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="silkscreen"><span class="cjmodel-n">Silkscreen</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="vt323"><span class="cjmodel-n">VT323</span></button>
             <div class="llvn-famsep" aria-hidden="true">Script unida</div>
-            <button type="button" class="cjmodel" data-llvnfont="lobster"><span class="cjmodel-n">Script unida</span><span class="cjmodel-s">Lobster · gruesa, de letrero</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="dancingscript"><span class="cjmodel-n">Script unida</span><span class="cjmodel-s">Dancing Script · bailada</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="satisfy"><span class="cjmodel-n">Script unida</span><span class="cjmodel-s">Satisfy · enlazada</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="cookie"><span class="cjmodel-n">Script unida</span><span class="cjmodel-s">Cookie · dulce</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="courgette"><span class="cjmodel-n">Script unida</span><span class="cjmodel-s">Courgette · de pincel</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="playwritees"><span class="cjmodel-n">Script unida</span><span class="cjmodel-s">Playwrite ES · escolar española</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="allura"><span class="cjmodel-n">Script unida</span><span class="cjmodel-s">Allura · elegante</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="greatvibes"><span class="cjmodel-n">Script unida</span><span class="cjmodel-s">Great Vibes · de invitación</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="sacramento"><span class="cjmodel-n">Script unida</span><span class="cjmodel-s">Sacramento · fina</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="berkshireswash"><span class="cjmodel-n">Script unida</span><span class="cjmodel-s">Berkshire Swash · con remates</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="parisienne"><span class="cjmodel-n">Script unida</span><span class="cjmodel-s">Parisienne · muy fina</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="alexbrush"><span class="cjmodel-n">Script unida</span><span class="cjmodel-s">Alex Brush · caligráfica fina</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="meddon"><span class="cjmodel-n">Script unida</span><span class="cjmodel-s">Meddon · caligrafía muy fina</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="lobster"><span class="cjmodel-n">Lobster</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="dancingscript"><span class="cjmodel-n">Dancing Script</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="satisfy"><span class="cjmodel-n">Satisfy</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="cookie"><span class="cjmodel-n">Cookie</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="courgette"><span class="cjmodel-n">Courgette</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="playwritees"><span class="cjmodel-n">Playwrite ES</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="allura"><span class="cjmodel-n">Allura</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="greatvibes"><span class="cjmodel-n">Great Vibes</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="sacramento"><span class="cjmodel-n">Sacramento</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="berkshireswash"><span class="cjmodel-n">Berkshire Swash</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="parisienne"><span class="cjmodel-n">Parisienne</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="alexbrush"><span class="cjmodel-n">Alex Brush</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="meddon"><span class="cjmodel-n">Meddon</span></button>
             <div class="llvn-famsep" aria-hidden="true">A mano</div>
-            <button type="button" class="cjmodel" data-llvnfont="patrickhand"><span class="cjmodel-n">A mano</span><span class="cjmodel-s">Patrick Hand · limpia</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="caveat"><span class="cjmodel-n">A mano</span><span class="cjmodel-s">Caveat · rápida</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="kalam"><span class="cjmodel-n">A mano</span><span class="cjmodel-s">Kalam · de marcador suave</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="shadowsintolight"><span class="cjmodel-n">A mano</span><span class="cjmodel-s">Shadows Into Light · ligera</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="architectsdaughter"><span class="cjmodel-n">A mano</span><span class="cjmodel-s">Architects Daughter · de libreta</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="gloriahallelujah"><span class="cjmodel-n">A mano</span><span class="cjmodel-s">Gloria Hallelujah · de cómic</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="patrickhand"><span class="cjmodel-n">Patrick Hand</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="caveat"><span class="cjmodel-n">Caveat</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="kalam"><span class="cjmodel-n">Kalam</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="shadowsintolight"><span class="cjmodel-n">Shadows Into Light</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="architectsdaughter"><span class="cjmodel-n">Architects Daughter</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="gloriahallelujah"><span class="cjmodel-n">Gloria Hallelujah</span></button>
             <div class="llvn-famsep" aria-hidden="true">Serif gruesa</div>
-            <button type="button" class="cjmodel" data-llvnfont="rye"><span class="cjmodel-n">Serif gruesa</span><span class="cjmodel-s">Rye · del oeste</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="alfaslabone"><span class="cjmodel-n">Serif gruesa</span><span class="cjmodel-s">Alfa Slab One · la más gruesa</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="abrilfatface"><span class="cjmodel-n">Serif gruesa</span><span class="cjmodel-s">Abril Fatface · de titular</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="playfairdisplay"><span class="cjmodel-n">Serif gruesa</span><span class="cjmodel-s">Playfair Display · editorial</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="ultra"><span class="cjmodel-n">Serif gruesa</span><span class="cjmodel-s">Ultra · slab firme</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="rozhaone"><span class="cjmodel-n">Serif gruesa</span><span class="cjmodel-s">Rozha One · editorial</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="breeserif"><span class="cjmodel-n">Serif gruesa</span><span class="cjmodel-s">Bree Serif · redondeada</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="rye"><span class="cjmodel-n">Rye</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="alfaslabone"><span class="cjmodel-n">Alfa Slab One</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="abrilfatface"><span class="cjmodel-n">Abril Fatface</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="playfairdisplay"><span class="cjmodel-n">Playfair Display</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="ultra"><span class="cjmodel-n">Ultra</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="rozhaone"><span class="cjmodel-n">Rozha One</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="breeserif"><span class="cjmodel-n">Bree Serif</span></button>
           </div>
             <div class="llvn-famsep" aria-hidden="true">Fiesta</div>
-            <button type="button" class="cjmodel" data-llvnfont="pixelifysans"><span class="cjmodel-n">Fiesta</span><span class="cjmodel-s">Pixelify Sans · píxel de bloques</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="pressstart2p"><span class="cjmodel-n">Fiesta</span><span class="cjmodel-s">Press Start 2P · píxel videojuego</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="changaone"><span class="cjmodel-n">Fiesta</span><span class="cjmodel-s">Changa One · aventura caricatura</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="bangers"><span class="cjmodel-n">Fiesta</span><span class="cjmodel-s">Bangers · aventura cómic</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="blackopsone"><span class="cjmodel-n">Fiesta</span><span class="cjmodel-s">Black Ops One · aventura acción</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="luckiestguy"><span class="cjmodel-n">Fiesta</span><span class="cjmodel-s">Luckiest Guy · juguete redonda alegre</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="titanone"><span class="cjmodel-n">Fiesta</span><span class="cjmodel-s">Titan One · juguete gruesa</span></button>
-            <button type="button" class="cjmodel sel" data-llvnfont="chewy"><span class="cjmodel-n">Fiesta</span><span class="cjmodel-s">Chewy · juguete alegre</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="fredoka"><span class="cjmodel-n">Fiesta</span><span class="cjmodel-s">Fredoka · juguete suave</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="bungee"><span class="cjmodel-n">Fiesta</span><span class="cjmodel-s">Bungee · fiesta letrero</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="archivoblack"><span class="cjmodel-n">Fiesta</span><span class="cjmodel-s">Archivo Black · fiesta impacto</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="bebasneue"><span class="cjmodel-n">Fiesta</span><span class="cjmodel-s">Bebas Neue · fiesta alta</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="permanentmarker"><span class="cjmodel-n">Fiesta</span><span class="cjmodel-s">Permanent Marker · fiesta marcador</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="pacifico"><span class="cjmodel-n">Fiesta</span><span class="cjmodel-s">Pacifico · fiesta script</span></button>
-            <button type="button" class="cjmodel" data-llvnfont="poppins"><span class="cjmodel-n">Fiesta</span><span class="cjmodel-s">Poppins · fiesta limpia</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="pixelifysans"><span class="cjmodel-n">Pixelify Sans</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="pressstart2p"><span class="cjmodel-n">Press Start 2P</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="changaone"><span class="cjmodel-n">Changa One</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="bangers"><span class="cjmodel-n">Bangers</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="blackopsone"><span class="cjmodel-n">Black Ops One</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="luckiestguy"><span class="cjmodel-n">Luckiest Guy</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="titanone"><span class="cjmodel-n">Titan One</span></button>
+            <button type="button" class="cjmodel sel" data-llvnfont="chewy"><span class="cjmodel-n">Chewy</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="fredoka"><span class="cjmodel-n">Fredoka</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="bungee"><span class="cjmodel-n">Bungee</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="archivoblack"><span class="cjmodel-n">Archivo Black</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="bebasneue"><span class="cjmodel-n">Bebas Neue</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="permanentmarker"><span class="cjmodel-n">Permanent Marker</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="pacifico"><span class="cjmodel-n">Pacifico</span></button>
+            <button type="button" class="cjmodel" data-llvnfont="poppins"><span class="cjmodel-n">Poppins</span></button>
           </div>
         <div class="row">
           <span style="font-size:11px;font-weight:700;min-width:76px">Espaciado</span>
@@ -5836,15 +5889,15 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
         
         <div class="row">
           <div class="cjmodels" id="llvLetVarSeg">
-            <button type="button" class="cjmodel" data-llvletvar="incrustado"><span class="cjmodel-n">Incrustado en bolsillo</span><span class="cjmodel-s">el nombre entra en su rebaje</span></button>
-            <button type="button" class="cjmodel sel" data-llvletvar="relieve"><span class="cjmodel-n">En relieve</span><span class="cjmodel-s">el nombre cruza al frente</span></button>
-            <button type="button" class="cjmodel" data-llvletvar="grabado"><span class="cjmodel-n">Grabado</span><span class="cjmodel-s">el nombre hundido en la cara</span></button>
-            <button type="button" class="cjmodel" data-llvletvar="contorno"><span class="cjmodel-n">Con contorno</span><span class="cjmodel-s">tercer color alrededor del nombre</span></button>
-            <button type="button" class="cjmodel" data-llvletvar="marco"><span class="cjmodel-n">Con marco</span><span class="cjmodel-s">marco alrededor de la inicial</span></button>
-            <button type="button" class="cjmodel" data-llvletvar="doble"><span class="cjmodel-n">Doble inicial</span><span class="cjmodel-s">dos letras con el nombre · parejas</span></button>
-            <button type="button" class="cjmodel" data-llvletvar="base"><span class="cjmodel-n">Nombre en la base</span><span class="cjmodel-s">la letra de pie, el nombre en su base</span></button>
-            <button type="button" class="cjmodel" data-llvletvar="fondo"><span class="cjmodel-n">Con fondo</span><span class="cjmodel-s">la letra sobre su placa de fondo</span></button>
-            <button type="button" class="cjmodel" data-llvletvar="plano"><span class="cjmodel-n">Llavero plano</span><span class="cjmodel-s">acostada · oreja Ø 4,5</span></button>
+            <button type="button" class="cjmodel" data-llvletvar="incrustado"><span class="cjmodel-n">Incrustado en bolsillo</span></button>
+            <button type="button" class="cjmodel sel" data-llvletvar="relieve"><span class="cjmodel-n">En relieve</span></button>
+            <button type="button" class="cjmodel" data-llvletvar="grabado"><span class="cjmodel-n">Grabado</span></button>
+            <button type="button" class="cjmodel" data-llvletvar="contorno"><span class="cjmodel-n">Con contorno</span></button>
+            <button type="button" class="cjmodel" data-llvletvar="marco"><span class="cjmodel-n">Con marco</span></button>
+            <button type="button" class="cjmodel" data-llvletvar="doble"><span class="cjmodel-n">Doble inicial</span></button>
+            <button type="button" class="cjmodel" data-llvletvar="base"><span class="cjmodel-n">Nombre en la base</span></button>
+            <button type="button" class="cjmodel" data-llvletvar="fondo"><span class="cjmodel-n">Con fondo</span></button>
+            <button type="button" class="cjmodel" data-llvletvar="plano"><span class="cjmodel-n">Llavero plano</span></button>
           </div>
         </div>
         <div class="row" id="llvLetChar2Row" style="display:none">
@@ -5894,7 +5947,7 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
         
         <div class="row">
           <div class="cjmodels" id="llvSnackRow">
-            <button type="button" class="cjmodel" id="btnLlvSnack"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h13l15 13-13 13L13 18V5Z"/><circle cx="20.5" cy="12" r="2.3"/></svg><span class="cjmodel-n">Ejemplo · SNACK</span><span class="cjmodel-s">precargado · vector directo</span></button>
+            <button type="button" class="cjmodel" id="btnLlvSnack"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h13l15 13-13 13L13 18V5Z"/><circle cx="20.5" cy="12" r="2.3"/></svg><span class="cjmodel-n">Ejemplo · SNACK</span></button>
             
           </div>
         </div>
@@ -5948,9 +6001,9 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
         <div class="row">
           <span class="lbl">Forma de la base</span>
           <div class="cjmodels" id="llvClkFormSeg">
-            <button type="button" class="cjmodel sel" data-clkform="silueta"><span class="cjmodel-n">Silueta</span><span class="cjmodel-s">la del diseño</span></button>
+            <button type="button" class="cjmodel sel" data-clkform="silueta"><span class="cjmodel-n">Silueta</span></button>
             <button type="button" class="cjmodel" data-clkform="redonda"><span class="cjmodel-n">Círculo</span></button>
-            <button type="button" class="cjmodel" data-clkform="rectangular"><span class="cjmodel-n">Cuadrado</span><span class="cjmodel-s">esquinas redondeadas</span></button>
+            <button type="button" class="cjmodel" data-clkform="rectangular"><span class="cjmodel-n">Cuadrado</span></button>
             <button type="button" class="cjmodel" data-clkform="hexagono"><span class="cjmodel-n">Hexágono</span></button>
             <button type="button" class="cjmodel" data-clkform="pentagono"><span class="cjmodel-n">Pentágono</span></button>
           </div>
@@ -5995,26 +6048,26 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
           <span class="lbl">Base del llavero</span>
           <div class="cjmodels" id="llvBaseSeg">
             <button type="button" class="cjmodel" data-llvbase="redonda"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="18" r="13.5"/><circle cx="24" cy="8.2" r="1.7"/><path d="M17 22c2-3.4 4.4-5 7-5s5 1.6 7 5c-2 3.4-4.4 5-7 5s-5-1.6-7-5Z"/></svg><span class="cjmodel-n">Círculo</span></button>
-            <button type="button" class="cjmodel" data-llvbase="rectangular"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="34" height="24" rx="4"/><circle cx="24" cy="10.6" r="1.7"/><path d="M16 23.5c2.4-3.2 5-4.7 8-4.7s5.6 1.5 8 4.7c-2.4 3.2-5 4.7-8 4.7s-5.6-1.5-8-4.7Z"/></svg><span class="cjmodel-n">Cuadrado con bordes redondeados</span></button>
-            <button type="button" class="cjmodel sel" data-llvbase="silueta"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 4c5 0 10 3.6 10 8.4 0 3.2-2.2 4.8-2.2 8S28.9 32 24 32s-7.8-2.4-7.8-5.6-2.2-4.8-2.2-8C14 7.6 19 4 24 4Z"/><circle cx="24" cy="8.6" r="1.7"/></svg><span class="cjmodel-n">Silueta</span><span class="cjmodel-s">placa con margen</span></button>
-            <button type="button" class="cjmodel" data-llvbase="propia"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 9c7-3.4 19-3.4 26 .6 3.4 2 4.4 6 3.4 10.4-1 4.8-4.4 8.4-9.4 9.6-6.4 1.6-15.6.4-20.6-3C6.6 23.4 6.4 12.6 11 9Z"/><circle cx="33.5" cy="9.5" r="1.7"/><path d="M17 22.5c2-2.8 4.2-4.2 7-4.2s5 1.4 7 4.2c-2 2.8-4.2 4.2-7 4.2s-5-1.4-7-4.2Z"/></svg><span class="cjmodel-n">Base propia</span><span class="cjmodel-s">el diseño ya es la base</span></button>
+            <button type="button" class="cjmodel" data-llvbase="rectangular"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="34" height="24" rx="4"/><circle cx="24" cy="10.6" r="1.7"/><path d="M16 23.5c2.4-3.2 5-4.7 8-4.7s5.6 1.5 8 4.7c-2.4 3.2-5 4.7-8 4.7s-5.6-1.5-8-4.7Z"/></svg><span class="cjmodel-n">Cuadrado</span></button>
+            <button type="button" class="cjmodel sel" data-llvbase="silueta"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 4c5 0 10 3.6 10 8.4 0 3.2-2.2 4.8-2.2 8S28.9 32 24 32s-7.8-2.4-7.8-5.6-2.2-4.8-2.2-8C14 7.6 19 4 24 4Z"/><circle cx="24" cy="8.6" r="1.7"/></svg><span class="cjmodel-n">Silueta</span></button>
+            <button type="button" class="cjmodel" data-llvbase="propia"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 9c7-3.4 19-3.4 26 .6 3.4 2 4.4 6 3.4 10.4-1 4.8-4.4 8.4-9.4 9.6-6.4 1.6-15.6.4-20.6-3C6.6 23.4 6.4 12.6 11 9Z"/><circle cx="33.5" cy="9.5" r="1.7"/><path d="M17 22.5c2-2.8 4.2-4.2 7-4.2s5 1.4 7 4.2c-2 2.8-4.2 4.2-7 4.2s-5-1.4-7-4.2Z"/></svg><span class="cjmodel-n">Base propia</span></button>
           </div>
         </div>
         
         <div class="row" id="llvnBaseSegRow" style="display:none">
           <span class="lbl">Base del nombre</span>
           <div class="cjmodels" id="llvnBaseSeg">
-            <button type="button" class="cjmodel sel" data-llvnbase="silueta"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 4c5 0 10 3.6 10 8.4 0 3.2-2.2 4.8-2.2 8S28.9 32 24 32s-7.8-2.4-7.8-5.6-2.2-4.8-2.2-8C14 7.6 19 4 24 4Z"/><circle cx="24" cy="8.6" r="1.7"/></svg><span class="cjmodel-n">Silueta</span><span class="cjmodel-s">placa con margen</span></button>
-            <button type="button" class="cjmodel" data-llvnbase="propia"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 9c7-3.4 19-3.4 26 .6 3.4 2 4.4 6 3.4 10.4-1 4.8-4.4 8.4-9.4 9.6-6.4 1.6-15.6.4-20.6-3C6.6 23.4 6.4 12.6 11 9Z"/><circle cx="33.5" cy="9.5" r="1.7"/><path d="M17 22.5c2-2.8 4.2-4.2 7-4.2s5 1.4 7 4.2c-2 2.8-4.2 4.2-7 4.2s-5-1.4-7-4.2Z"/></svg><span class="cjmodel-n">Base propia</span><span class="cjmodel-s">el nombre unido ya es la pieza</span></button>
-            <button type="button" class="cjmodel" data-llvnbase="redonda"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="18" r="13.5"/><circle cx="24" cy="8.2" r="1.7"/><path d="M17 22c2-3.4 4.4-5 7-5s5 1.6 7 5c-2 3.4-4.4 5-7 5s-5-1.6-7-5Z"/></svg><span class="cjmodel-n">Círculo</span><span class="cjmodel-s">nombre en relieve</span></button>
-            <button type="button" class="cjmodel" data-llvnbase="rectangular"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="34" height="24" rx="4"/><circle cx="24" cy="10.6" r="1.7"/><path d="M16 23.5c2.4-3.2 5-4.7 8-4.7s5.6 1.5 8 4.7c-2.4 3.2-5 4.7-8 4.7s-5.6-1.5-8-4.7Z"/></svg><span class="cjmodel-n">Cuadrado</span><span class="cjmodel-s">nombre en relieve</span></button>
+            <button type="button" class="cjmodel sel" data-llvnbase="silueta"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 4c5 0 10 3.6 10 8.4 0 3.2-2.2 4.8-2.2 8S28.9 32 24 32s-7.8-2.4-7.8-5.6-2.2-4.8-2.2-8C14 7.6 19 4 24 4Z"/><circle cx="24" cy="8.6" r="1.7"/></svg><span class="cjmodel-n">Silueta</span></button>
+            <button type="button" class="cjmodel" data-llvnbase="propia"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 9c7-3.4 19-3.4 26 .6 3.4 2 4.4 6 3.4 10.4-1 4.8-4.4 8.4-9.4 9.6-6.4 1.6-15.6.4-20.6-3C6.6 23.4 6.4 12.6 11 9Z"/><circle cx="33.5" cy="9.5" r="1.7"/><path d="M17 22.5c2-2.8 4.2-4.2 7-4.2s5 1.4 7 4.2c-2 2.8-4.2 4.2-7 4.2s-5-1.4-7-4.2Z"/></svg><span class="cjmodel-n">Base propia</span></button>
+            <button type="button" class="cjmodel" data-llvnbase="redonda"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="18" r="13.5"/><circle cx="24" cy="8.2" r="1.7"/><path d="M17 22c2-3.4 4.4-5 7-5s5 1.6 7 5c-2 3.4-4.4 5-7 5s-5-1.6-7-5Z"/></svg><span class="cjmodel-n">Círculo</span></button>
+            <button type="button" class="cjmodel" data-llvnbase="rectangular"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="34" height="24" rx="4"/><circle cx="24" cy="10.6" r="1.7"/><path d="M16 23.5c2.4-3.2 5-4.7 8-4.7s5.6 1.5 8 4.7c-2.4 3.2-5 4.7-8 4.7s-5.6-1.5-8-4.7Z"/></svg><span class="cjmodel-n">Cuadrado</span></button>
           </div>
         </div>
         
         <div class="row" id="llvnBordeOptRow" style="display:none">
           <span class="lbl">Borde conector · opcional</span>
           <div class="cjmodels" id="llvnBordeSeg">
-            <button type="button" class="cjmodel" id="llvnBordeToggle"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 26c1-8 4-13 8-13 3 0 4 3 6 3s3-3 6-3c4 0 7 5 8 13-1 3-3 4-6 4-3 0-4-2-8-2s-5 2-8 2c-3 0-5-1-6-4Z"/><circle cx="24" cy="8.6" r="1.7"/></svg><span class="cjmodel-n">Borde conector</span><span class="cjmodel-s">une las letras, sin placa completa</span></button>
+            <button type="button" class="cjmodel" id="llvnBordeToggle"><svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 26c1-8 4-13 8-13 3 0 4 3 6 3s3-3 6-3c4 0 7 5 8 13-1 3-3 4-6 4-3 0-4-2-8-2s-5 2-8 2c-3 0-5-1-6-4Z"/><circle cx="24" cy="8.6" r="1.7"/></svg><span class="cjmodel-n">Borde conector</span></button>
           </div>
         </div>
         <div class="row" id="llvnBordeRow" style="display:none">
@@ -6030,6 +6083,11 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
           <input type="number" id="llvLetAltoNum" min="24" max="200" step="1" value="55" class="qin" style="width:72px;flex:none" aria-label="Alto exacto de la letra en milímetros">
         </div>
         
+        <div class="row" id="llvLetBoldRow" style="display:none">
+          <span style="font-size:11px;font-weight:700;min-width:52px">Grosor de letra</span>
+          <input type="range" id="llvLetBold" min="0" max="2" step="0.1" value="0" style="flex:1" aria-label="Grosor del trazo de la letra y del nombre en milímetros">
+          <span class="val" id="llvLetBoldV">+0 mm</span>
+        </div>
         <div class="row" id="llvLetGapRow" style="display:none">
           <span style="font-size:11px;font-weight:700;min-width:52px">Holgura del inserto</span>
           <input type="range" id="llvLetGap" min="0" max="0.6" step="0.05" value="0.2" style="flex:1" aria-label="Holgura del inserto del nombre en milímetros por lado">
@@ -6169,10 +6227,10 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
       <div class="tsec" id="imMadresSec" data-tile="Objeto" data-icon="bx3-grid-four" data-only="imantados" data-ord="1">
         <div class="row">
           <div class="cjmodels" id="imMadreSeg">
-            <button type="button" class="cjmodel sel" data-immadre="acrilico"><span class="cjmodel-n">Cuadro acrílico</span><span class="cjmodel-s">Foto sublimada en acrílico</span></button>
-            <button type="button" class="cjmodel" data-immadre="lamina"><span class="cjmodel-n">Imán sublimación</span><span class="cjmodel-s">Foto sublimada en lámina</span></button>
-            <button type="button" class="cjmodel" data-immadre="boton"><span class="cjmodel-n">Foto botón</span><span class="cjmodel-s">Prensado · 50 × 50 mm</span></button>
-            <button type="button" class="cjmodel" data-immadre="laser"><span class="cjmodel-n">Imán láser</span><span class="cjmodel-s">Corte y grabado láser</span></button>
+            <button type="button" class="cjmodel sel" data-immadre="acrilico"><span class="cjmodel-n">Cuadro acrílico</span></button>
+            <button type="button" class="cjmodel" data-immadre="lamina"><span class="cjmodel-n">Imán sublimación</span></button>
+            <button type="button" class="cjmodel" data-immadre="boton"><span class="cjmodel-n">Foto botón</span></button>
+            <button type="button" class="cjmodel" data-immadre="laser"><span class="cjmodel-n">Imán láser</span></button>
           </div>
         </div>
         <div class="row"><span class="effect" id="imMadreTxt">Terminación a elegir en el paso 3: imán u ojillo</span></div>
@@ -6424,13 +6482,13 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
         <div class="row">
           <span class="lbl">Forma de la base</span>
           <div class="cjmodels" id="lmFormaSeg">
-            <button type="button" class="cjmodel sel" data-lmforma="silueta"><span class="cjmodel-n">Silueta</span><span class="cjmodel-s">el contorno del diseño</span></button>
-            <button type="button" class="cjmodel" data-lmforma="circulo"><span class="cjmodel-n">Círculo</span><span class="cjmodel-s">la placa redonda</span></button>
-            <button type="button" class="cjmodel" data-lmforma="cuadrado"><span class="cjmodel-n">Cuadrado redondeado</span><span class="cjmodel-s">esquinas suaves</span></button>
-            <button type="button" class="cjmodel" data-lmforma="rectangulo"><span class="cjmodel-n">Rectángulo redondeado</span><span class="cjmodel-s">apaisado, esquinas suaves</span></button>
-            <button type="button" class="cjmodel" data-lmforma="rombo"><span class="cjmodel-n">Rombo redondeado</span><span class="cjmodel-s">puntas suaves</span></button>
-            <button type="button" class="cjmodel" data-lmforma="hexagono"><span class="cjmodel-n">Hexágono</span><span class="cjmodel-s">seis lados</span></button>
-            <button type="button" class="cjmodel" data-lmforma="pentagono"><span class="cjmodel-n">Pentágono</span><span class="cjmodel-s">cinco lados</span></button>
+            <button type="button" class="cjmodel sel" data-lmforma="silueta"><span class="cjmodel-n">Silueta</span></button>
+            <button type="button" class="cjmodel" data-lmforma="circulo"><span class="cjmodel-n">Círculo</span></button>
+            <button type="button" class="cjmodel" data-lmforma="cuadrado"><span class="cjmodel-n">Cuadrado redondeado</span></button>
+            <button type="button" class="cjmodel" data-lmforma="rectangulo"><span class="cjmodel-n">Rectángulo redondeado</span></button>
+            <button type="button" class="cjmodel" data-lmforma="rombo"><span class="cjmodel-n">Rombo redondeado</span></button>
+            <button type="button" class="cjmodel" data-lmforma="hexagono"><span class="cjmodel-n">Hexágono</span></button>
+            <button type="button" class="cjmodel" data-lmforma="pentagono"><span class="cjmodel-n">Pentágono</span></button>
           </div>
         </div>
         <div class="row"><div class="cjmodels" id="lmRecSeg"></div></div>
@@ -6470,7 +6528,7 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
         <div id="nfcEjes"></div>
         <div id="nfcZonas"></div>
         <div class="row">
-          <div class="qfld wide"><label>Enlace del cliente</label><input class="qin" id="nfcLink" type="text" placeholder="https://…" autocomplete="off"></div>
+          <div class="qfld wide"><label>Enlace del cliente</label><input class="qin" id="nfcLink" type="text" placeholder="https://…" autocomplete="off"><div class="effect" id="nfcLinkStatus" style="margin-top:4px"></div></div>
         </div>
         <div class="row" id="nfcPetRow" style="display:none">
           <div class="qfld"><label>Nombre de la mascota</label><input class="qin" id="nfcPetName" type="text" maxlength="16" placeholder="Ej. Rocky" autocomplete="off"></div>
@@ -6883,7 +6941,7 @@ body.tw5on #chipProduct, body.tw5on #specLine{display:none}
       
       <div id="qMachBox">
         <div class="qmach-h"><span class="qmach-t">Tiempos de máquina</span><span class="qmach-int">Interno · solo para ti</span></div>
-        <div class="qmach-sub">Cuánto tarda este trabajo en cada máquina que usa, y el registro de perfiles de proceso de esas máquinas. No entra al PDF del cliente ni a su vista.</div>
+        <div class="qmach-sub">Lectura interna · no entra al PDF del cliente.</div>
         <div id="qMachBody"></div>
       </div>
       <div id="qApproveBlock"><div class="qrow">
@@ -8158,11 +8216,11 @@ function syncImpFinUI(){
 var IMP_FIN_QUOTE = {
   dtfuv:{n:"DTF UV", area:"dtf-uv", det:"acabado DTF UV sobre el diseño: relieve ligero y brillo en film UV, aplicado tras la impresión"},
   vinil:{n:"Vinil", area:"vinil", det:"acabado en vinil de corte: el elemento plano y mate, recortado en la Silhouette Portrait 3 y pegado sobre la pieza impresa"},
-  "foil-oro":{n:"Foil dorado", area:"impresion", det:"foil dorado (hot stamping): la silueta del diseño estampada en lámina metálica dorada sobre la impresión"},
-  "foil-plata":{n:"Foil plateado", area:"impresion", det:"foil plateado (hot stamping): la silueta del diseño estampada en lámina metálica plateada sobre la impresión"},
-  "foil-cobre":{n:"Foil cobre", area:"impresion", det:"foil cobre (hot stamping): la silueta del diseño estampada en lámina metálica cobriza sobre la impresión"},
-  "foil-verde":{n:"Foil verde", area:"impresion", det:"foil verde (hot stamping): la silueta del diseño estampada en lámina metálica verde, el color de la marca, sobre la impresión"},
-  "foil-blanco":{n:"Foil blanco", area:"impresion", det:"foil blanco (hot stamping): la silueta del diseño estampada en lámina blanca sobre la impresión"},
+  "foil-oro":{n:"Foil dorado", area:"impresion", det:"foil dorado (lámina foil metálica): la silueta del diseño estampada en lámina metálica dorada sobre la impresión"},
+  "foil-plata":{n:"Foil plateado", area:"impresion", det:"foil plateado (lámina foil metálica): la silueta del diseño estampada en lámina metálica plateada sobre la impresión"},
+  "foil-cobre":{n:"Foil cobre", area:"impresion", det:"foil cobre (lámina foil metálica): la silueta del diseño estampada en lámina metálica cobriza sobre la impresión"},
+  "foil-verde":{n:"Foil verde", area:"impresion", det:"foil verde (lámina foil metálica): la silueta del diseño estampada en lámina metálica verde, el color de la marca, sobre la impresión"},
+  "foil-blanco":{n:"Foil blanco", area:"impresion", det:"foil blanco (lámina foil metálica): la silueta del diseño estampada en lámina blanca sobre la impresión"},
   calada:{n:"Calada · Corte", area:"corte", det:"capa calada (funda con encaje recortado): el diseño se CORTA en su material — cartulina/papel en la Silhouette Portrait 3, caobilla/MDF en el láser — y su archivo de corte sale separado de la tarjeta impresa"},
   barniz:{n:"Barniz UV selectivo", area:"impresion", det:"barniz UV selectivo sobre el diseño: brillo espejo solo en el elemento, el papel queda mate"},
   relieve:{n:"Relieve (gofrado)", area:"impresion", det:"relieve gofrado sin tinta: el elemento se levanta del papel y se lee por la sombra"}
@@ -8535,10 +8593,14 @@ function impLetterFoilSVG(logos){
   + '<rect x="36" y="94" width="360" height="1.2" fill="#ffffff"/></svg>';
 }
 
-var IMP_PRED_INV_FOIL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 360">'
+function impInvFoilSVG(logos){
+  var lg = logos || impLogoDataCache || {};
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 360">'
+  + '<image href="' + (lg.light || "") + '" x="77" y="36" width="106" height="37.5" preserveAspectRatio="xMidYMid meet"/>'
   + '<rect x="6" y="6" width="248" height="348" fill="none" stroke="#ffffff" stroke-width="1.8"/><rect x="12.5" y="12.5" width="235" height="335" fill="none" stroke="#ffffff" stroke-width="0.7"/>'
   + '<path d="M130 90l6.5 8L130 106l-6.5-8Z" fill="#ffffff"/>'
   + '<rect x="84" y="177" width="92" height="1.1" fill="#ffffff"/></svg>';
+}
 
 function impCardFoilSVG(logos){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200">'
@@ -8584,7 +8646,7 @@ function impPredLayers(logos){
     {svg:impLetterFoilSVG(logos), name:"Prediseño · Membretada", fin:"foil-verde"}];
   if(state.product === "invitaciones") return [
     {svg:impArtesanoSVG("invite", logos), name:"Prediseño · Invitación", fin:"impresion"},
-    {svg:IMP_PRED_INV_FOIL_SVG, name:"Prediseño · Invitación", fin:"foil-verde"}];
+    {svg:impInvFoilSVG(logos), name:"Prediseño · Invitación", fin:"foil-verde"}];
   return [];
 }
 function placeImpPrediseno(){
@@ -8682,6 +8744,8 @@ var FILAMENTS = [
 
   {id:"pla-bambu", n:"Bambú", corto:"Bambú", tipo:"pla", efecto:"Filamento con fibra de bambú: tono pálido con fibra fina longitudinal; mate y lijable, como la madera",
    vars:[{n:"Natural",c:"#dec084"},{n:"Claro",c:"#ecdcae"},{n:"Tostado",c:"#c79f5f"}]},
+  {id:"pla-papel", n:"Papel con relieve", corto:"Papel", tipo:"pla", efecto:"La pieza se lee como papel kraft claro con fibras y motas: textura PBR generada (Paper 0008 de TextureCan, CC0) con su relieve aplicado sobre el tono; mate y cálida",
+   vars:[{n:"Kraft claro",c:"#e0cda3"},{n:"Crema",c:"#efe3c2"},{n:"Kraft",c:"#c8a86e"}]},
   {id:"pla-glow", n:"Brilla en la oscuridad", corto:"Brilla", tipo:"glow3d", efecto:"Se carga con la luz y brilla en la oscuridad, como el vinil glow",
    vars:[{n:"Verde glow",c:"#b8ff7a"},{n:"Aqua glow",c:"#7af2d8"},{n:"Azul glow",c:"#7ab8ff"}]},
   {id:"pla-transp", n:"Transparente", corto:"Transparente", tipo:"pla", efecto:"Deja pasar la luz: se ven las capas y el relleno a través de la pared",
@@ -9333,11 +9397,18 @@ document.addEventListener("visibilitychange", function(){ if(!document.hidden) r
 window.addEventListener("pageshow", reviveView);
 window.addEventListener("focus", reviveView);
 
-var hemi = new THREE.HemisphereLight(0xffffff, 0x8d9296, 1.05); scene.add(hemi);
-var ambL = new THREE.AmbientLight(0xffffff, 0.35); scene.add(ambL);
-var key = new THREE.DirectionalLight(0xffffff, 1.05); key.position.set(3,5,6); scene.add(key);
-var fillL = new THREE.DirectionalLight(0xeaf6fa, 0.5); fillL.position.set(-5,1.5,4); scene.add(fillL);
-var rim = new THREE.DirectionalLight(0xffffff, 0.45); rim.position.set(0,3,-5); scene.add(rim);
+if(THREE.ACESFilmicToneMapping && "toneMapping" in renderer){ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.04; }
+var hemi = new THREE.HemisphereLight(0xfaf8f2, 0x4b524e, 0.72); scene.add(hemi);
+var ambL = new THREE.AmbientLight(0xffffff, 0.16); scene.add(ambL);
+var key = new THREE.DirectionalLight(0xfff7ea, 1.02); key.position.set(3.2, 5.2, 5.4); scene.add(key);
+var fillL = new THREE.DirectionalLight(0xdceef5, 0.42); fillL.position.set(-4.5, 1.8, 3.8); scene.add(fillL);
+var rim = new THREE.DirectionalLight(0xf4fff6, 0.44); rim.position.set(0, 3.2, -5.0); scene.add(rim);
+window.__alSetBgName = function(name){
+  for(var i = 0; i < BGS.length; i++){ if(BGS[i].n === name){ state.bg = BGS[i]; break; } }
+  try{ if(state.bg && stage) stage.style.background = state.bg.css; }catch(e){}
+  try{ if(typeof updateSceneLight === "function") updateSceneLight(); }catch(e){}
+  try{ if(typeof buildProduct === "function") buildProduct(); }catch(e){}
+};
 
 var haloLight = new THREE.PointLight(0x2fe8c9, 0, 16); haloLight.position.set(0, 0.7, -3.4); scene.add(haloLight);
 
@@ -9356,12 +9427,7 @@ function glowTexture(){
 var haloSprite = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(), color:0x2fe8c9, transparent:true, opacity:0.85, blending:THREE.AdditiveBlending, depthWrite:false}));
 haloSprite.scale.set(7.5,7.5,1); haloSprite.position.set(0,0.35,-3); haloSprite.visible=false; scene.add(haloSprite);
 
-var smokeSprites = [];
-[[ -1.6, 0.9, -2.3, 10 ], [ 1.9, -0.3, -2.9, 12 ]].forEach(function(cfg){
-  var sp = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(), color:0xe8edef, transparent:true, opacity:0, depthWrite:false}));
-  sp.scale.set(cfg[3], cfg[3]*0.62, 1); sp.position.set(cfg[0], cfg[1], cfg[2]); sp.visible=false;
-  sp.userData.x0 = cfg[0]; scene.add(sp); smokeSprites.push(sp);
-});
+var smokeSprites = []; /* Humo y niebla eliminados en F1-CINE (§5.4) */
 
 function shadowTexture(){
   var cv=document.createElement("canvas"); cv.width=256; cv.height=256;
@@ -9481,11 +9547,22 @@ function bagTexture(kind){
   }
   var rep = 2;
   if(kind==="lona"){
-    cx.globalAlpha=0.075; cx.fillStyle="#5a666e";
-    for(y=0;y<512;y+=3) cx.fillRect(0,y,512,1.2);
-    cx.globalAlpha=0.055;
-    for(x=0;x<512;x+=3) cx.fillRect(x,0,1.2,512);
-    cx.globalAlpha=1; dots(700, 0.03, 2); rep=2;
+    var lonImg = (typeof FIN_IMG !== "undefined" && FIN_IMG.loneta) ? FIN_IMG.loneta.col : null;
+    if(lonImg){
+      cx.save();
+      cx.globalCompositeOperation = "overlay"; cx.globalAlpha = 0.85;
+      cx.drawImage(lonImg, 0, 0, 512, 512);
+      cx.globalCompositeOperation = "source-over"; cx.globalAlpha = 0.22;
+      cx.drawImage(lonImg, 0, 0, 512, 512);
+      cx.restore();
+    } else {
+      cx.globalAlpha=0.075; cx.fillStyle="#5a666e";
+      for(y=0;y<512;y+=3) cx.fillRect(0,y,512,1.2);
+      cx.globalAlpha=0.055;
+      for(x=0;x<512;x+=3) cx.fillRect(x,0,1.2,512);
+      cx.globalAlpha=1; dots(700, 0.03, 2);
+    }
+    rep=2;
   } else if(kind==="yute"){
 
     for(x=0;x<512;x+=18){
@@ -9546,6 +9623,16 @@ var BAG_TEX = {};
 function bagTex(bm){
   if(!BAG_TEX[bm.tex]) BAG_TEX[bm.tex] = bagTexture(bm.tex);
   return BAG_TEX[bm.tex];
+}
+var LONETA_NOR_TEX = null;
+function lonetaNormalTex(){
+  if(LONETA_NOR_TEX) return LONETA_NOR_TEX;
+  var rec = (typeof FIN_IMG !== "undefined") ? FIN_IMG.loneta : null;
+  if(!rec || !rec.nor) return null;
+  var t = new THREE.Texture(rec.nor);
+  t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.needsUpdate = true;
+  LONETA_NOR_TEX = t;
+  return t;
 }
 
 function shirtClothTexture(){
@@ -12722,7 +12809,7 @@ function appliedRowEl(e){
   nm.appendChild(t1); nm.appendChild(t2);
 
   var t3=document.createElement("span"); t3.className="linfo";
-  var cm3 = null; try{ cm3 = snapCm(e); }catch(err){}
+  var cm3 = null; try{ cm3 = (e.active && !isParamPiece && state.designImg && typeof designCm === "function") ? designCm() : snapCm(e); }catch(err){}
   if(isParamPiece){
     var pmRow = pieceMetricsCm();
     if(pmRow && pmRow.wCm > 0) cm3 = {w:Math.round(pmRow.wCm * 10) / 10, h:Math.round(pmRow.hCm * 10) / 10};
@@ -13060,7 +13147,12 @@ function appliedEntries(){
         : state.product==="termo" ? "Cuerpo del termo"
         : state.product==="stickers" ? "En la planilla"
         : (typeof isImpresos === "function" && isImpresos()) ? impSideName(snap && snap.impSide)
-        : isImpresos() ? impZona() : "Sobre la placa";
+        : isImpresos() ? impZona()
+        : state.product==="vinil" ? "Corte de vinil"
+        : state.product==="imantados" ? "Cuadro imantado"
+        : state.product==="nfc" ? "Pieza NFC"
+        : state.product==="esferas" ? "Corte láser"
+        : "Sobre la placa";
       push(null, zn2, i, snap, (!!act && i===slot) || !!(snap && snap.esf && typeof esfEditActive === "function" && esfEditActive()), L.length);
     });
   }
@@ -13497,6 +13589,10 @@ function bagMesh(color){
       patch.position.set(x, H/2-0.22, z + (z>0?0.012:-0.012)); grp.add(patch);
     });
   });
+  if(BM.tex === "lona"){
+    var lonNor = lonetaNormalTex();
+    if(lonNor){ [mat, darker, sideMat, inMat, hmat].forEach(function(mm){ mm.normalMap = lonNor; mm.normalScale = new THREE.Vector2(0.65, 0.65); mm.needsUpdate = true; }); }
+  }
   return grp;
 }
 
@@ -15698,6 +15794,7 @@ function makePrintMaterial(){
   else if(f.id==="pla-arcoiris"){ p.roughness = 0.38; finishCode = 3; }
   else if(f.id==="pla-madera"){ p.roughness = 0.72; finishCode = 2; }
   else if(f.id==="pla-bambu"){ p.roughness = 0.72; finishCode = 4; }
+  else if(f.id==="pla-papel"){ p.roughness = 0.92; finishCode = 5; }
   else if(f.id==="pla-glow"){
     p.roughness = 0.55;
     p.emissive = col.clone();
@@ -15717,7 +15814,7 @@ function makePrintMaterial(){
   var filLayerAmt269 = f.tipo === "petg" ? 0.5 : (f.tipo === "tpu" ? 0.32 : 1);
   if(f.id==="petg" && "clearcoat" in mat){ mat.clearcoat = 0.35; mat.clearcoatRoughness = 0.4; }
 
-  var finSet277 = f.id === "pla-marmol" ? "marble012" : (f.id === "pla-bambu" ? "bambu" : (f.id === "pla-madera" ? ({"Pino":"wood095","Bambú":"wood092","Nogal":"wood051"})[v.n] || "wood058" : null));
+  var finSet277 = f.id === "pla-marmol" ? "marble012" : (f.id === "pla-bambu" ? "bambu" : (f.id === "pla-papel" ? "papelrelieve" : (f.id === "pla-madera" ? ({"Pino":"wood095","Bambú":"wood092","Nogal":"wood051"})[v.n] || "wood058" : null)));
   var finTex277 = finSet277 ? finPhotoTex(finSet277) : null;
   var finTint277 = new THREE.Vector3(col.r, col.g, col.b);
   var texScale277 = 1 / (60 * ((state.printScale > 0) ? state.printScale : 0.037));
@@ -15794,7 +15891,7 @@ function makePrintMaterial(){
           float topness = smoothstep(0.6, 0.85, nrm.y);
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.22 + vec3(0.045, 0.018, 0.0), fresh * max(sideW, topness) * 0.85);
         }
-        if(uFinish == 1 || uFinish == 2 || uFinish == 4){
+        if(uFinish == 1 || uFinish == 2 || uFinish == 4 || uFinish == 5){
           /* (2.77) TEXTURA FOTOGRÁFICA REAL, SIN SENOS: fuera las
              ondas tipo cebra del «mármol» (sin(x·16 + y·7 + …)) y los
              remolinos de la «madera» (sin(longitud(xz)·20)) — el
@@ -19166,7 +19263,7 @@ function bxInsSegsRender(){
     var b = document.createElement("button");
     b.type = "button"; b.className = "cjmodel" + (on ? " sel" : "");
     b.setAttribute("aria-label", label); b.setAttribute("aria-pressed", on ? "true" : "false");
-    b.innerHTML = cjGlyph(glyph) + '<span class="cjmodel-n">' + n + '</span><span class="cjmodel-s">' + s + "</span>";
+    b.innerHTML = cjGlyph(glyph) + '<span class="cjmodel-n">' + n + '</span>';
     b.addEventListener("click", fn);
     host.appendChild(b);
   }
@@ -19230,7 +19327,7 @@ function bxViewSegRender(){
       b.type = "button"; b.className = "cjmodel";
       b.setAttribute("data-bxview", o[0]);
       b.setAttribute("aria-label", "Vista de la caja: " + o[1]);
-      b.innerHTML = cjGlyph(o[3]) + '<span class="cjmodel-n">' + o[1] + '</span><span class="cjmodel-s">' + o[2] + "</span>";
+      b.innerHTML = cjGlyph(o[3]) + '<span class="cjmodel-n">' + o[1] + '</span>';
       b.addEventListener("click", function(){ boxViewSet(o[0] === "explosion"); });
       seg.appendChild(b);
     });
@@ -20814,7 +20911,7 @@ document.getElementById("printRange").addEventListener("input", function(){
   applyPrintProgress(); syncPrintPlayBtn();
 });
 
-var FINISH_SHORT = {"pla-mate":"Mate", "pla-brillo":"Brillante", "pla-seda":"Seda", "pla-metal":"Metalizado", "pla-marmol":"Mármol", "pla-madera":"Madera", "pla-bambu":"Bambú", "pla-glow":"Glow", "pla-transp":"Transparente", "pla-arcoiris":"Arcoíris", "petg":"PETG", "tpu":"TPU"};
+var FINISH_SHORT = {"pla-mate":"Mate", "pla-brillo":"Brillante", "pla-seda":"Seda", "pla-metal":"Metalizado", "pla-marmol":"Mármol", "pla-madera":"Madera", "pla-bambu":"Bambú", "pla-papel":"Papel", "pla-glow":"Glow", "pla-transp":"Transparente", "pla-arcoiris":"Arcoíris", "petg":"PETG", "tpu":"TPU"};
 function syncPrintVista(){
   var fs = document.getElementById("finishSegV"); if(!fs) return;
   fs.innerHTML = "";
@@ -21701,8 +21798,16 @@ function buildGuide(){
     var silPts = state.shirtZone.indexOf("manga")===0 ? null : guideOutlinePoints(fldg, Zg);
     if(silPts && silPts.length>2){
       silPts.push(silPts[0].clone());
-      guideMesh = new THREE.Line(new THREE.BufferGeometry().setFromPoints(silPts),
-        new THREE.LineDashedMaterial({color:0x1d84a6, dashSize:0.07, gapSize:0.05, transparent:true, opacity:0.75}));
+      var gSil3 = [];
+      for(var si3=0; si3<silPts.length-1; si3++) gSil3.push(silPts[si3], silPts[si3+1]);
+      function gps(lx, ly){
+        var u=Zg.cu+lx, v=Zg.cv+ly;
+        return fldg.o.clone().addScaledVector(fldg.u, u).addScaledVector(fldg.v, v).addScaledVector(fldg.n, fldg.fn(u, v)+0.015);
+      }
+      [-Zg.w/6, Zg.w/6].forEach(function(lx3){ for(var s3=0; s3<8; s3++){ gSil3.push(gps(lx3, -Zg.h/2 + Zg.h*s3/8), gps(lx3, -Zg.h/2 + Zg.h*(s3+1)/8)); } });
+      [-Zg.h/6, Zg.h/6].forEach(function(ly3){ for(var s3=0; s3<8; s3++){ gSil3.push(gps(-Zg.w/2 + Zg.w*s3/8, ly3), gps(-Zg.w/2 + Zg.w*(s3+1)/8, ly3)); } });
+      guideMesh = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gSil3),
+        new THREE.LineDashedMaterial({color:0x5fb542, dashSize:0.07, gapSize:0.05, transparent:true, opacity:0.86}));
       guideMesh.computeLineDistances();
       designHolder.add(guideMesh);
       return;
@@ -21717,8 +21822,12 @@ function buildGuide(){
     for(i2=0;i2<per;i2++) pts.push(gp(Zg.w/2 - Zg.w*i2/per, Zg.h/2));
     for(i2=0;i2<per;i2++) pts.push(gp(-Zg.w/2, Zg.h/2 - Zg.h*i2/per));
     pts.push(pts[0].clone());
-    guideMesh = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
-      new THREE.LineDashedMaterial({color:0x1d84a6, dashSize:0.07, gapSize:0.05, transparent:true, opacity:0.75}));
+    var gPts3 = [];
+    for(var gi3=0; gi3<pts.length-1; gi3++) gPts3.push(pts[gi3], pts[gi3+1]);
+    [-Zg.w/6, Zg.w/6].forEach(function(lx3){ for(var s3=0; s3<8; s3++){ gPts3.push(gp(lx3, -Zg.h/2 + Zg.h*s3/8), gp(lx3, -Zg.h/2 + Zg.h*(s3+1)/8)); } });
+    [-Zg.h/6, Zg.h/6].forEach(function(ly3){ for(var s3=0; s3<8; s3++){ gPts3.push(gp(-Zg.w/2 + Zg.w*s3/8, ly3), gp(-Zg.w/2 + Zg.w*(s3+1)/8, ly3)); } });
+    guideMesh = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gPts3),
+      new THREE.LineDashedMaterial({color:0x5fb542, dashSize:0.07, gapSize:0.05, transparent:true, opacity:0.82}));
     guideMesh.computeLineDistances();
     designHolder.add(guideMesh);
     return;
@@ -21769,7 +21878,13 @@ function buildGuide(){
     for(var gi=0; gi<gpp.count; gi++) gpp.setZ(gi, fzg(gpp.getX(gi), A.cy + gpp.getY(gi)) - z);
     gpp.needsUpdate = true;
   }
-  guideMesh = new THREE.LineSegments(geo, new THREE.LineDashedMaterial({color:0x1d84a6, dashSize:0.07, gapSize:0.05, transparent:true, opacity:0.75}));
+  var gw3 = gpw ? gpw.w : A.w, gh3 = gpw ? gpw.h : A.h;
+  var gPos = Array.from(geo.attributes.position.array);
+  [-gw3/6, gw3/6].forEach(function(gx){ gPos.push(gx, -gh3/2, 0, gx, gh3/2, 0); });
+  [-gh3/6, gh3/6].forEach(function(gy){ gPos.push(-gw3/2, gy, 0, gw3/2, gy, 0); });
+  var gAll = new THREE.BufferGeometry();
+  gAll.setAttribute("position", new THREE.Float32BufferAttribute(gPos, 3));
+  guideMesh = new THREE.LineSegments(gAll, new THREE.LineDashedMaterial({color:0x5fb542, dashSize:0.07, gapSize:0.05, transparent:true, opacity:0.82}));
   guideMesh.computeLineDistances();
   guideMesh.position.set(0, A.cy, z);
   designHolder.add(guideMesh);
@@ -22825,7 +22940,7 @@ function styledVinyl(src, S, tipo, vc, sdata){
 var logoLightURL = "assets/logo-artesano.png";
 var logoDarkURL = "assets/logo-artesano-dark.png";
 
-var APP_VERSION = "3.05";
+var APP_VERSION = "3.12";
 
 (function(){
   var a = document.getElementById("verTag"); if(a) a.textContent = APP_VERSION;
@@ -22950,8 +23065,9 @@ function syncBrandTheme(){
   var light = currentBgIsLight();
   document.body.classList.toggle("scene-light", light);
   var want = light ? logoDarkURL : logoLightURL;
+  var wantBrand = window.__alCustomLogo ? want : (light ? "assets/logo-artesano-dark.png" : "assets/logo-kit-02.svg");
   var bl = document.getElementById("brandLogo");
-  if(bl && bl.getAttribute("src") !== want) bl.src = want;
+  if(bl && bl.getAttribute("src") !== wantBrand) bl.src = wantBrand;
   var ov = document.getElementById("logoOverlay");
   if(ov && ov.getAttribute("src") && ov.getAttribute("src") !== want) ov.src = want;
 }
@@ -22975,6 +23091,7 @@ function makeDarkLogoURL(img){
   }catch(e){ return logoDarkURL; }
 }
 function applyStageBg(){
+  if(typeof cineEstudioUserBgLock !== "undefined" && cineEstudioUserBgLock) window.__alUserBgPicked = true;
   if(state.bgPhotoSrc && !state.darkPreview){
     stage.style.background = "url(\"" + state.bgPhotoSrc + "\") center / cover no-repeat";
   } else if(state.darkPreview){
@@ -23608,6 +23725,50 @@ function loadDesignImage(srcUrl, name, isUpload, isCG, onDone){
   img.onerror = function(){ if(!genVivo(gen0)) return; toast("No se pudo leer ese archivo"); if(onDone) onDone(); };
   img.src = srcUrl;
 }
+
+/* Puente de Colecciones del paso 2 (corrida 2026-12-25): el módulo de
+   colecciones vive fuera del motor (assets/js/colecciones-tazas.js);
+   por aquí un diseño listo entra AL MOTOR DE DISEÑO — la misma
+   loadDesignImage de las subidas y los ejemplos — y en la taza se
+   acomoda a VUELTA COMPLETA del cuerpo: zona cuerpo, una sola imagen
+   alrededor y la escala que llena el envolvente entero (20 × 9 cm). */
+window.__pvColeccion = function(srcUrl, name, opts, onDone){
+  opts = opts || {};
+  if(opts.zona && state.product === "taza" && state.mugZone !== opts.zona) setMugZone(opts.zona);
+  /* Elegir otro diseño de la colección REEMPLAZA al anterior de la
+     misma colección (activo o archivado como capa); los diseños del
+     cliente que ya estuvieran puestos no se tocan. */
+  if(opts.reemplaza){
+    var pfxC = opts.reemplaza, guardC = 0;
+    while(guardC++ < 12){
+      var infC = layerListCurrent(); if(!infC) break;
+      var hitC = -1;
+      for(var jC = infC.list.length - 1; jC >= 0; jC--){
+        if(jC === infC.slot) continue;
+        var nmC = infC.list[jC] && infC.list[jC].name;
+        if(nmC && nmC.indexOf(pfxC) === 0){ hitC = jC; break; }
+      }
+      if(hitC < 0) break;
+      removeLayerAt(hitC);
+    }
+    if(state.designName && state.designName.indexOf(pfxC) === 0) clearActiveDesign();
+  }
+  loadDesignImage(srcUrl, name, false, false, function(){
+    try{
+      if(opts.vueltaCompleta && state.product === "taza" && state.mugZone === "cuerpo"){
+        if(state.wrapMode !== "una"){ state.wrapMode = "una"; syncWrapRow(); }
+        var ccC = designCurved();
+        if(ccC && state.designImg){
+          var fwC = fracOf(state.designImg).w || 0.88;
+          applyDesignScale((ccC.tl * (ccC.rt + ccC.rb) / 2 / ccC.h) / fwC);
+        }
+        saveMugDesign();
+        if(opts.aviso) toast(opts.aviso);
+      }
+    }catch(eCol){}
+    if(onDone) onDone();
+  });
+};
 document.getElementById("btnRemoveWhite").addEventListener("click", function(){
   if(!state.origImg) return;
   removeWhiteBg(state.origImg, function(ni){
@@ -24491,7 +24652,7 @@ function renderBgs(){
     BGS.filter(function(b){ return (b.grp||"base")===g[0]; }).forEach(function(b){
       var btn = document.createElement("button");
       btn.className = "sw" + (b===state.bg && !state.bgPhotoSrc ? " sel":""); btn.style.background = b.css; btn.title=b.n; btn.setAttribute("aria-label","Fondo "+b.n);
-      btn.addEventListener("click", function(){ state.bg=b; state.bgPhotoSrc=null; state.bgPhotoImg=null; state.darkPreview=false; applyStageBg(); renderBgs(); syncBgPhotoUI(); if(state.material.tipo==="glow"){ renderVariants(); buildTexture(); } });
+      btn.addEventListener("click", function(){ window.__alUserBgPicked = true; state.bg=b; state.bgPhotoSrc=null; state.bgPhotoImg=null; state.darkPreview=false; applyStageBg(); renderBgs(); syncBgPhotoUI(); if(state.material.tipo==="glow"){ renderVariants(); buildTexture(); } });
       row.appendChild(btn);
     });
     box.appendChild(row); wrap.appendChild(box);
@@ -24940,6 +25101,7 @@ function famLogoFactory(st, face, wMm, rngId, segId, attr){
   famLogoSync273(st, face, wMm, rngId, segId, attr);
 }
 function famEnterReset(fam){
+  if(typeof fingerEditSet === "function") fingerEditSet(false);
   if(fam === "mailer") cjResetDefault();
   else if(fam === "bolsa") famLogoFactory(bgLogo, "frente", 80, "bgLogoW", "bgLogoFaceSeg", "data-bgface");
   else if(fam === "blister"){ if(typeof blFactory === "function") blFactory(); famLogoFactory(blLogo, "frente", 40, "blLogoW", "blLogoFaceSeg", "data-blface"); }
@@ -25863,7 +26025,9 @@ var FIN_FILES = {
   leather030:{ col:"assets/pbr-leather030-col.webp", nor:"assets/pbr-leather030-nor.webp", rough:"assets/pbr-leather030-rough.webp" },
 
   marble012:{ col:"assets/pbr-marble012-col.webp", nor:"assets/pbr-marble012-nor.webp", rough:"assets/pbr-marble012-rough.webp" },
-  bambu:{ col:"assets/pbr-bambu-col.webp", nor:"assets/pbr-bambu-nor.webp", rough:"assets/pbr-bambu-rough.webp" }
+  bambu:{ col:"assets/pbr-bambu-col.webp", nor:"assets/pbr-bambu-nor.webp", rough:"assets/pbr-bambu-rough.webp" },
+  loneta:{ col:"assets/pbr-loneta-col.webp", nor:"assets/pbr-loneta-nor.webp", rough:"assets/pbr-loneta-rough.webp" },
+  papelrelieve:{ col:"assets/pbr-papelrelieve-col.webp", nor:"assets/pbr-papelrelieve-nor.webp", rough:"assets/pbr-papelrelieve-rough.webp" }
 };
 var FIN_IMG = {}, FIN_TEX = {}, FIN_RELIEF = {};
 Object.keys(FIN_FILES).forEach(function(set){
@@ -25875,6 +26039,7 @@ Object.keys(FIN_FILES).forEach(function(set){
       if(which === "col") FIN_RELIEF[set] = paperReliefCanvas(im);
       delete FIN_TEX[set];
       try{ SHARED_WOOD_TEX = {}; }catch(eSWT){}
+      if(set === "loneta" && typeof BAG_TEX !== "undefined"){ delete BAG_TEX["lona"]; if(typeof buildProduct === "function" && typeof state !== "undefined" && state.product === "bolsa") buildProduct(); }
       if(typeof buildProduct === "function" && (state.product === "placa" || state.embalajes || state.product === "print3d")) buildProduct();
     };
     im.onerror = function(){   };
@@ -25909,6 +26074,7 @@ function finSetFor(kind, base){
   if(kind === "mdf") return {set: dark ? "wood051" : "wood021", strength: 0.55};
   if(kind === "plywood") return {set: dark ? "wood051" : "wood021", strength: 0.8};
   if(kind === "madera") return {set: dark ? "wood051" : "wood058", strength: 0.9};
+  if(kind === "bambu") return {set: "bambu", strength: 0.9};
   if(kind === "corcho") return {set: "cork003", strength: 1};
   if(kind === "carton"){
     var midC = ""; try{ midC = (typeof state !== "undefined" && state.material) ? state.material.id : ""; }catch(eCtn){}
@@ -26094,7 +26260,7 @@ function metalBrushTex(){
 
 var FIL_FINISH_TEX = {};
 function filFinishTex(filId, baseHex, space){
-  var set = filId === "pla-marmol" ? "marble012" : (filId === "pla-bambu" ? "bambu" : "wood092");
+  var set = filId === "pla-marmol" ? "marble012" : (filId === "pla-bambu" ? "bambu" : (filId === "pla-papel" ? "papelrelieve" : "wood092"));
   var rel = (typeof FIN_RELIEF !== "undefined") ? FIN_RELIEF[set] : null;
   if(!rel) return null;
   var key = filId + "|" + baseHex + "|" + space;
@@ -26126,7 +26292,7 @@ function filTexApply(mat, idOrTipo, space){
   else mat.bumpScale = tipo === "pla" ? 0.4 : (tipo === "petg" ? 0.28 : 0.18);
 
   var fidF = fd ? fd.id : null;
-  if(fidF === "pla-marmol" || fidF === "pla-madera" || fidF === "pla-bambu"){
+  if(fidF === "pla-marmol" || fidF === "pla-madera" || fidF === "pla-bambu" || fidF === "pla-papel"){
     var ftF = filFinishTex(fidF, "#" + mat.color.getHexString(), space);
     if(ftF){ mat.map = ftF; mat.color.set(0xffffff); }
   }
@@ -30313,7 +30479,8 @@ function bagGeomHandles(p, cut, holes, pcx, Wp, T){
   if(flat && p.asa && p.asa !== "ninguna" && !fa.gen) return {gen: false, tipo: p.asa, flat: true, y: null};
   if(p.asa === "cordon"){
     var gap = Math.min(100, Math.max(60, 0.4 * p.W)); if(gap > Wp - 20 - (p.diam || 5)) gap = Math.max(30, Wp - 20 - (p.diam || 5));
-    var rows = flat ? [fa.y] : (T >= 20 ? [aY, aY + T] : [aY]);
+    var aYC = Math.min(aY, T - ((p.diam || 5) / 2 + 2));
+    var rows = flat ? [fa.y] : (T >= 20 ? [aYC, 2 * T - aYC] : [aY]);
     pcx.forEach(function(cx){
       rows.forEach(function(yy){
         [cx - gap / 2, cx + gap / 2].forEach(function(hx){
@@ -30471,7 +30638,7 @@ function bagGeom(p){
       } };
   }
   var c = p.calibre || 0;
-  var Wp = p.W + c, Gp = p.G + c, G2 = Math.max(10, Gp - 1);
+  var Wp = p.W + c, Gp = p.G + c, G2 = Gp;
   var GL = p.GL, T = Math.max(0, p.T), B = p.B;
 
   var profEff = p.diamFondo ? ((p.prof > 0) ? Math.max(p.G * 0.45, Math.min(p.G * 0.55, p.prof)) : p.G / 2) : 0;
@@ -31661,1125 +31828,4 @@ var CJ_BUILD = {
     pasos: ["Corta el contorno y marca los dobleces de las paredes y de los polígonos", "Pega la solapa de la tira: queda el tubo prismático", "Dobla el fondo y pega sus lengüetas contra las paredes", "Coloca la tapa pegando sus lengüetas igual"]},
   letra: {caras: "tira perimetral (el perímetro de la letra + solapa de pegado de 12 mm, del alto de la caja) · fondo con la silueta de la letra en su fuente · tapa con la misma silueta, crecida 2 grosores + 2 mm de juego",
     cierre: "la tira se pega por su solapa y sigue el contorno de la letra; el fondo se pega al borde inferior de la tira y la tapa, con su silueta crecida, sobrepone la boca y cierra por fricción",
-    pasos: ["Corta la tira, el fondo y la tapa, y marca el doblez de la solapa de la tira", "Pega la solapa de la tira contra su otro extremo: queda el anillo con la forma de la letra", "Pega el fondo al borde inferior de la tira, siguiendo su contorno", "Coloca la tapa sobre la boca: su silueta es la de la letra, crecida con su juego"]},
-  redondo: {caras: "tira del cuerpo (π · Ø interior + solapa de pegado) · fondo disco de Ø interior con 16 pestañas · tapa disco (Ø interior + 2 grosores + 2 mm de juego) con 16 pestañas y su faldón en tira",
-    cierre: "la tira se pega por su solapa; el fondo se pega por sus pestañas contra la pared y la tapa, con su faldón, sobrepone la boca y cierra por fricción",
-    pasos: ["Corta la tira, los dos discos y el faldón, y marca los dobleces (la solapa de la tira y los círculos de las pestañas)", "Pega la solapa de la tira: queda el tubo redondo", "Dobla las pestañas del disco del fondo y pégalas por dentro de la pared, a ras del piso", "Dobla las pestañas de la tapa, pega su faldón por dentro del borde del disco y coloca la tapa sobre la boca"]}
-};
-
-var CJ_BUILD_DOBLE = {
-  mailer: {caras: "fondo · frente · trasero · 2 laterales · 2 guardapolvos · 2 puertas que cuelgan de los laterales por su doblez · la plaquita-solapa de la puerta derecha",
-    cierre: "las puertas se doblan desde las paredes, se encuentran al centro de la boca y la plaquita monta sobre la junta con el diseño puesto — sin tapa flip-top ni hebillas",
-    pasos: ["Corta el contorno (rojo) y marca los dobleces (verde) sin atravesar el material", "Dobla los laterales y mete los guardapolvos hacia adentro", "Sube frente y trasero: los guardapolvos quedan dentro de las esquinas", "Dobla las dos puertas desde las paredes hasta que se encuentren al centro", "Baja la plaquita sobre la junta: queda cerrada con el diseño a la vista"]},
-  tapabase: {caras: "la charola base (fondo + 4 paredes) con 2 puertas que cuelgan de sus paredes laterales por su doblez · la plaquita-solapa de la puerta derecha — sin tapa suelta",
-    cierre: "las puertas se doblan desde las paredes de la base, se encuentran al centro de la boca y la plaquita monta sobre la junta con el diseño puesto",
-    pasos: ["Corta el contorno (rojo) y marca los dobleces (verde) sin atravesar el material", "Sube las 4 paredes de la base y pega sus esquinas", "Dobla las dos puertas desde las paredes hasta que se encuentren al centro", "Baja la plaquita sobre la junta: queda cerrada con el diseño a la vista"]}
-};
-
-var CJ_BUILD_BEVEL = {
-  tapabase: {caras: "dos charolas de huella chaflanada en UNA plantilla: la base y la tapa, que hereda las mismas esquinas y la misma pata — fondo poligonal (el rectángulo con las esquinas cortadas), las paredes de los tramos rectos acortadas en la pata y un panel diagonal de pata·√2 por esquina biselada, con su alma triangular contra la pared del frente o del fondo",
-    cierre: "las esquinas de cada charola se pegan (cada panel diagonal se pega por su alma contra la pared vecina) y la tapa sobrepone a la base",
-    pasos: ["Corta las dos charolas y marca los dobleces de sus paredes y de los paneles diagonales", "Sube las paredes rectas de la base y dobla cada panel diagonal por su doblez: pega su alma contra la pared del frente o del fondo", "Arma la tapa igual: trae las mismas esquinas biseladas y la misma pata que la base", "Coloca la tapa sobre la base"]},
-  tuck: {caras: "tira del perímetro de la huella chaflanada: solapa de pegado + un panel por cada lado de la huella (las paredes acortadas en la pata de cada esquina que tocan y un panel diagonal de pata·√2 por esquina biselada) · fondo poligonal que cuelga del frente · tapa poligonal que cuelga del trasero, los dos con lengüetas trapezoidales en sus lados libres",
-    cierre: "la tira se pega por su solapa y el fondo y la tapa se pegan por sus lengüetas contra las paredes — con el bisel el cierre ya no es tuck: la lengüeta rectangular no cierra sobre la boca chaflanada, así que los dos extremos se resuelven con el polígono de la huella, como en el Prisma",
-    pasos: ["Corta el contorno y marca los dobleces de la tira y de los polígonos", "Pega la solapa de la tira: queda el tubo chaflanado", "Dobla el fondo poligonal por su doblez y pega sus lengüetas contra las paredes", "Coloca la tapa poligonal y pega sus lengüetas igual"]},
-
-  mailer: {caras: "la base como charola de huella chaflanada (fondo poligonal, las paredes de los tramos rectos acortadas en la pata y un panel diagonal de pata·√2 por esquina biselada, con su alma triangular contra la pared del frente o del fondo) · la tapa es el polígono de la huella, colgando del tramo recto trasero, con sus solapas laterales sobre los tramos rectos de los lados y su solapa frontal sobre el tramo recto del frente, con las dos orejas de hebilla",
-    cierre: "la tapa cierra como la Mailer de siempre: sus solapas laterales bajan por dentro de las paredes y las orejas de la solapa frontal entran en las ranuras del frente — ranura y oreja quedan siempre sobre el tramo recto del frente, nunca sobre un panel diagonal (la pata de sus esquinas se acota para eso)",
-    pasos: ["Corta el contorno, las dos ranuras de hebilla del frente y marca los dobleces", "Arma la base como charola: sube las paredes rectas, dobla cada panel diagonal y pega su alma contra la pared del frente o del fondo", "Dobla la tapa poligonal por su bisagra trasera y baja sus solapas laterales por dentro de las paredes", "Cierra la solapa frontal por dentro del frente y mete las orejas en sus ranuras"]},
-  mailerwin: {caras: "la base como charola de huella chaflanada (fondo poligonal, las paredes de los tramos rectos acortadas en la pata y un panel diagonal de pata·√2 por esquina biselada, con su alma triangular) · la tapa es el polígono de la huella CON SU VENTANA centrada, con sus solapas laterales sobre los tramos rectos y su solapa frontal con las dos orejas de hebilla",
-    cierre: "la tapa cierra como la Mailer de siempre: solapas laterales por dentro de las paredes y orejas en las ranuras del frente, siempre sobre su tramo recto — y la ventana nunca toca una diagonal: la pata se acota a su rectángulo",
-    pasos: ["Corta el contorno, la ventana de la tapa, las dos ranuras de hebilla del frente y marca los dobleces", "Arma la base como charola: sube las paredes rectas, dobla cada panel diagonal y pega su alma contra la pared del frente o del fondo", "Coloca la cubierta de la ventana si su acabado la trae", "Dobla la tapa por su bisagra trasera, baja sus solapas laterales por dentro y cierra la frontal con sus orejas en las ranuras"]},
-  pizza: {caras: "la charola de la columna con la huella chaflanada: fondo poligonal, las paredes del frente y del fondo con su alma triangular contra cada panel diagonal de pata·√2, las laterales acortadas a los tramos rectos de los lados · la tapa rectangular de siempre, que cubre la boca chaflanada entera, con su solapa frontal angostada al tramo recto del frente",
-    cierre: "la solapa frontal entra por dentro del frente acortado (su tramo recto conserva 30 mm o más para recibirla) y la tapa se asienta sobre la charola chaflanada",
-    pasos: ["Corta el contorno y marca los dobleces de la charola, de los paneles diagonales y de sus almas", "Sube las paredes de la charola: dobla cada panel diagonal por su doblez y pega su alma contra la pared del frente o del fondo", "Dobla la tapa por la pared trasera y ciérrala sobre la charola", "Mete la solapa frontal por dentro del frente acortado"]},
-  pastel: {caras: "la charola de la columna con la huella chaflanada: fondo poligonal, las paredes del frente y del fondo con su alma triangular contra cada panel diagonal de pata·√2, las laterales acortadas a los tramos rectos · la tapa rectangular de siempre CON SU VENTANA, que cubre la boca chaflanada entera, con su solapa frontal angostada al tramo recto del frente",
-    cierre: "la solapa frontal entra por dentro del frente acortado y la tapa se asienta sobre la charola chaflanada — la ventana va en la tapa, que no se chaflana, y sale como siempre",
-    pasos: ["Corta el contorno, la ventana de la tapa y marca los dobleces", "Sube las paredes de la charola: dobla cada panel diagonal y pega su alma contra la pared del frente o del fondo", "Coloca la cubierta de la ventana si su acabado la trae", "Dobla la tapa por la pared trasera, ciérrala sobre la charola y mete la solapa por dentro del frente acortado"]},
-  abatible: {caras: "la charola honda de la columna con la huella chaflanada: fondo poligonal, las paredes del frente y del fondo con su alma triangular contra cada panel diagonal de pata·√2, las laterales acortadas a los tramos rectos · la tapa que vuela por fuera, con sus faldones laterales y su solapa de cierre angostada al tramo recto del frente",
-    cierre: "la tapa cae por fuera de las paredes chaflanada la charola igual que sin bisel, con sus faldones sobre las paredes, y su solapa de cierre entra por dentro del frente acortado (su tramo recto conserva 30 mm o más para recibirla)",
-    pasos: ["Corta el contorno y marca los dobleces de la charola, de los paneles diagonales y de sus almas", "Sube las paredes hondas de la charola: dobla cada panel diagonal y pega su alma contra la pared del frente o del fondo", "Dobla la tapa por la pared trasera y ciérrala sobre la charola, con sus faldones por fuera de las paredes", "Mete la solapa de cierre por dentro del frente acortado"]}
-};
-CJ_BUILD_BEVEL.botella = CJ_BUILD_BEVEL.tuck;
-CJ_BUILD_BEVEL.libro = CJ_BUILD_BEVEL.tapabase;
-var BG_BUILD = {caras: "una tira única: solapa de pegado · frente · fuelle · atrás · fuelle · doblez superior · fondo en diamante a 45°",
-  cierre: "se pega por la solapa lateral y el fondo se arma con sus dobleces en diamante",
-  pasos: ["Corta la tira y marca los dobleces: los 4 paneles y el centro de cada fuelle", "Pega la solapa lateral contra el frente: queda el tubo", "Dobla el fondo en diamante y pega el traslape", "Dobla la parte superior hacia adentro y coloca el asa elegida"]};
-function cjFuenteHtml(g, build){
-  var m = cjGeomMetrics(g);
-  var pasos = build.pasos.map(function(p){ return "<li>" + p + "</li>"; }).join("");
-
-  return '<div class="bxfuente"><b>Caras y pestañas:</b> ' + build.caras + "."
-    + "<br><b>Cierre:</b> " + build.cierre + "."
-    + "<br>Área neta <b>" + (m.net / 100).toFixed(1) + " cm²</b> · corte <b>" + (m.cut / 1000).toFixed(2) + " m</b> · doblez <b>" + (m.fold / 1000).toFixed(2) + " m</b>"
-    + '<ol class="bxpasos">' + pasos + "</ol></div>";
-}
-
-var cjRef = "interna", bgAsa = "cordon", bgFondo = "sin", bxRefP = "interna", bxRefR = "interna";
-
-var bgPerf = "marcado", bgHoja = "carta";
-var bgDiamFondo = "con";
-var bgTipo = "fuelle", bgZona = "segura";
-var bgAire = "plana";
-var bgAsaRound = "redonda";
-var bgZonaW = 150, bgZonaH = 150;
-var BG_HOJAS = {carta: [216, 279], a3: [297, 420], laser: [400, 400], pliego: [700, 1000]};
-var BG_HOJA_N = {carta: "Carta", a3: "A3", laser: "Láser 40×40", pliego: "Pliego 70×100"};
-var CJ_MATS = [
-  {n: "Cartón corrugado negro", t: 3, c: 0x17181a, fam: "corr"},
-  {n: "Cartón corrugado kraft", t: 3, c: 0xb0824f, fam: "corr"},
-  {n: "Cartón corrugado blanco", t: 3, c: 0xe9e5db, fam: "corr"},
-  {n: "Cartoncillo kraft", t: 0.6, c: 0xbd9864, fam: "sol"},
-  {n: "Cartoncillo blanco", t: 0.6, c: 0xf2eee1, fam: "sol"},
-  {n: "Caple", t: 0.5, c: 0xece7d8, fam: "sol"}
-];
-
-var cjMatIn = "igual";
-var CJ_MAT_IN = {kraft: {n: "kraft", c: 0xbd9864}, blanco: {n: "blanco", c: 0xf2eee1}};
-var BG_MATS = [
-  {n: "Cartulina negra", cal: 0.4, c: 0x17181a, g: 300, tex: "papel"},
-  {n: "Papel kraft", cal: 0.25, c: 0xc9a06c, g: 120, tex: "papel"},
-  {n: "Papel bond", cal: 0.2, c: 0xf2eee1, g: 90, tex: "papel"},
-  {n: "Cartulina kraft", cal: 0.4, c: 0xbd9864, g: 250, tex: "papel"},
-  {n: "Cartulina blanca", cal: 0.4, c: 0xf5f2ea, g: 300, tex: "papel"},
-  {n: "Cartoncillo", cal: 0.6, c: 0xe6ddc8, g: 350, tex: "carton"}
-];
-
-var BG_PRESETS = {taza: [130, 80, 180, "cordon"], playera: [300, 120, 400, "troquelada"], boutique: [220, 80, 280, "liston"], mini: [100, 50, 150, "ninguna"], botella: [110, 70, 320, "liston"], pouch: [160, 90, 200, "ninguna"]};
-var cjGeomCache = null, bgGeomCache = null;
-
-var cjInsert = 0;
-var CJ_INSERT_OPTS = [0, 1, 2, 4, 6];
-
-function cjInsertWhy(){
-  if(cjModel === "plegable") return "la Plegable no lo admite: su interior ya trae sus compartimentos de su propio desarrollo y su bandeja retenedora impediría plegarla plana";
-  if(cjModel === "almohada") return "la Almohada no lo admite: su cuerpo es una lente sellada, sin cavidad donde la bandeja se siente";
-  if(cjModel === "hex") return "el Prisma no lo admite: su huella es un polígono y la bandeja rectangular no cabe entre sus caras";
-  if(cjModel === "manga") return "la Funda con cajón no lo admite: su interior es el cajón que corre dentro de la funda, no una cavidad fija donde retener — el mismo veredicto que la escena declara";
-  return "";
-}
-function cjInsertOk(){
-  return cjInsert > 0 && !cjInsertWhy();
-}
-function cjInsertGrid(n, Li, Wi){
-  var base = {1: [1, 1], 2: [2, 1], 4: [2, 2], 6: [3, 2]}[n] || [1, 1];
-  return Wi > Li ? [base[1], base[0]] : base;
-}
-function cjInsertCenters(ins){
-  var out = [], cw = ins.a / ins.cols, ch = ins.b / ins.rows;
-  for(var r = 0; r < ins.rows; r++) for(var c = 0; c < ins.cols; c++)
-    out.push([(c + 0.5) * cw, (r + 0.5) * ch]);
-  return out;
-}
-function cjInsertGeom(g, n){
-  var Li = g.dims.Li, Wi = g.dims.Wi, Hi = g.dims.Hi;
-  if(g.dims.redD){
-
-    var discD = Math.max(24, g.dims.redD - 4), discR = discD / 2;
-    var hD = Math.max(14, Math.min(26, Math.round(Hi * 0.35)));
-    var gridD = cjInsertGrid(n, discD, discD);
-    var cellD = Math.min(discD / gridD[0], discD / gridD[1]);
-    var dD = Math.max(18, Math.min(56, Math.round(cellD * 0.72)));
-    if(dD > cellD - 6){
-      g.insertFail = {why: "la cavidad redonda de Ø" + cjFmt(g.dims.redD) + " mm no deja el injerto disco mínimo para " + n + (n === 1 ? " vasito" : " vasitos") + ": la celda sale de " + cjFmt(cellD) + " mm y el hueco de Ø" + cjFmt(dD) + " mm pide " + cjFmt(dD + 6) + " mm con su borde — sube las medidas del contenido o baja los vasitos"};
-      return g;
-    }
-    var insD = {n: n, cols: gridD[0], rows: gridD[1], a: discD, b: discD, h: hD, d: dD, form: "disco"};
-    var cenD = cjInsertCenters(insD), ciD;
-
-    var maxDistD = 0;
-    cenD.forEach(function(c){ var ddD = Math.hypot(c[0] - discR, c[1] - discR); if(ddD > maxDistD) maxDistD = ddD; });
-    if(maxDistD > 0 && maxDistD + dD / 2 > discR - 1){
-      var fInsD = (discR - 1 - dD / 2) / maxDistD;
-      cenD = cenD.map(function(c){ return [discR + (c[0] - discR) * fInsD, discR + (c[1] - discR) * fInsD]; });
-      var minSepD = Infinity, iS1, iS2;
-      for(iS1 = 0; iS1 < cenD.length; iS1++) for(iS2 = iS1 + 1; iS2 < cenD.length; iS2++){
-        var spD = Math.hypot(cenD[iS1][0] - cenD[iS2][0], cenD[iS1][1] - cenD[iS2][1]);
-        if(spD < minSepD) minSepD = spD;
-      }
-      if(minSepD < dD + 6){
-        g.insertFail = {why: "el injerto disco de Ø" + cjFmt(discD) + " mm (la cavidad de Ø" + cjFmt(g.dims.redD) + " mm menos su juego radial) no deja " + n + (n === 1 ? " hueco" : " huecos") + " de Ø" + cjFmt(dD) + " mm con su borde: inscritos en el disco quedarían a " + cjFmt(minSepD) + " mm entre centros y piden " + cjFmt(dD + 6) + " mm — sube las medidas del contenido o baja los vasitos"};
-        return g;
-      }
-    }
-    for(ciD = 0; ciD < cenD.length; ciD++){
-      if(Math.hypot(cenD[ciD][0] - discR, cenD[ciD][1] - discR) + dD / 2 > discR - 1){
-        g.insertFail = {why: "el hueco de Ø" + cjFmt(dD) + " mm no cabe entero en el injerto disco de Ø" + cjFmt(discD) + " mm (la cavidad de Ø" + cjFmt(g.dims.redD) + " mm menos su juego radial): esa pieza no quedaría retenida — sube las medidas del contenido o baja los vasitos"};
-        return g;
-      }
-    }
-    insD.centers = cenD;
-    var x0D = g.TW + 8, cxD = x0D + discR, cyD = discR, kD, aD;
-    var discPts = [];
-    for(kD = 0; kD < 64; kD++){ aD = kD / 64 * Math.PI * 2; discPts.push([cxD + discR * Math.cos(aD), cyD + discR * Math.sin(aD)]); }
-    g.outerExtra = (g.outerExtra || []).concat([discPts]);
-    g.cut.push(cjPath(discPts));
-    var holesD = cenD.map(function(c){ return cjCirclePts(cxD - discR + c[0], cyD - discR + c[1], dD / 2); });
-    g.holes = (g.holes || []).concat(holesD);
-    holesD.forEach(function(hp){ g.cut.push(cjPath(hp)); });
-    var stripLD = Math.PI * discD;
-    var skirtD = [[x0D, discD + 6], [x0D + stripLD, discD + 6], [x0D + stripLD, discD + 6 + hD], [x0D, discD + 6 + hD]];
-    g.outerExtra.push(skirtD); g.cut.push(cjPath(skirtD));
-    g.fold.push([[x0D, discD + 6], [x0D + stripLD, discD + 6]]);
-    g.TW = x0D + Math.max(discD, stripLD);
-    g.TH = Math.max(g.TH, discD + 6 + hD);
-    g.insert = insD;
-    return g;
-  }
-  var capA = Li, capB = Wi;
-  if(g.dims.bev && g.dims.bev.gen){ capA = g.dims.bev.cabW; capB = g.dims.bev.cabH; }
-  var a = capA - 6, b = capB - 6;
-  var h = Math.max(14, Math.min(26, Math.round(Hi * 0.35)));
-  var grid = cjInsertGrid(n, Li, Wi);
-  var cell = Math.min(a / grid[0], b / grid[1]);
-  var d = Math.max(18, Math.min(56, Math.round(cell * 0.72)));
-  if(d > cell - 6){
-    g.insertFail = {why: "la cavidad útil de " + cjFmt(capA) + " × " + cjFmt(capB) + " mm no deja la bandeja mínima para " + n + (n === 1 ? " vasito" : " vasitos") + ": la celda sale de " + cjFmt(cell) + " mm y el hueco de Ø" + cjFmt(d) + " mm pide " + cjFmt(d + 6) + " mm con su borde — sube las medidas de la caja, reduce el bisel o baja los vasitos"};
-    return g;
-  }
-  var ins = {n: n, cols: grid[0], rows: grid[1], a: a, b: b, h: h, d: d};
-  var x0 = g.TW + 8;
-  var tray = cjTrayBlank(x0, 0, a, b, h);
-  g.outerExtra = (g.outerExtra || []).concat([tray.outer]);
-  g.fold = g.fold.concat(tray.fold);
-  g.cut.push(cjPath(tray.outer));
-  var holes = cjInsertCenters(ins).map(function(c){
-    return cjCirclePts(x0 + h + c[0], h + c[1], d / 2);
-  });
-  g.holes = (g.holes || []).concat(holes);
-  holes.forEach(function(hp){ g.cut.push(cjPath(hp)); });
-  g.TW = x0 + tray.W;
-  g.TH = Math.max(g.TH, tray.H);
-  g.insert = ins;
-  return g;
-}
-function cjInsertGlyph(n){
-  if(!n) return cjGlyph('<rect x="6" y="13" width="36" height="14" rx="2"/><path d="M12 20.5h24" opacity=".5"/>');
-  var pos = {1: [[24, 18]], 2: [[16, 18], [32, 18]], 4: [[16, 13], [32, 13], [16, 24], [32, 24]], 6: [[12, 13], [24, 13], [36, 13], [12, 24], [24, 24], [36, 24]]}[n] || [];
-  var cs = pos.map(function(p){ return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.6"/>'; }).join("");
-  return cjGlyph('<rect x="5" y="7" width="38" height="23" rx="2"/>' + cs);
-}
-function cjRenderInsert(){
-  var host = cjEl("cjInsertSeg"); if(!host) return;
-  host.innerHTML = "";
-  CJ_INSERT_OPTS.forEach(function(n){
-    var b = document.createElement("button");
-    b.className = "cjmodel" + (n === cjInsert ? " sel" : "");
-    b.type = "button";
-    b.setAttribute("aria-label", n ? ("Inserto para " + n + (n === 1 ? " vasito" : " vasitos")) : "Sin inserto");
-    b.innerHTML = cjInsertGlyph(n) + '<span class="cjmodel-n">' + (n ? (n + (n === 1 ? " vasito" : " vasitos")) : "Sin inserto") + '</span><span class="cjmodel-s">' + (n ? "huecos Ø" : "solo la caja") + "</span>";
-    b.addEventListener("click", function(){ cjInsert = n; cjRenderInsert(); cjRefreshMailer(); });
-    host.appendChild(b);
-  });
-  var t = cjEl("cjInsertTxt");
-  if(t) t.textContent = cjInsert ? "" : "La caja va sin inserto.";
-}
-function cjInsertDesc(ins){
-  if(!ins) return "";
-  if(ins.form === "disco") return "injerto disco Ø" + cjFmt(ins.a) + " con " + ins.n + (ins.n === 1 ? " hueco" : " huecos") + " Ø" + cjFmt(ins.d) + " y faldón de " + cjFmt(ins.h) + " mm";
-  return "inserto de " + ins.n + (ins.n === 1 ? " vasito" : " vasitos") + " Ø" + cjFmt(ins.d);
-}
-
-var cjDivX = 0, cjDivZ = 0;
-function cjDivWhy(){
-  if(cjModel === "redondo") return "el Redondo no los admite: su cavidad es un círculo y la retícula rectangular de divisores no cabe en el disco";
-  if(cjModel === "plegable") return "la Plegable no los admite: sus compartimentos SON su construcción (los dos divisores cruzados de su propio desarrollo) — la retícula suelta contaría dos veces el mismo interior";
-  if(cjModel === "almohada") return "la Almohada no los admite: su cuerpo es una lente sellada, sin piso ni paredes rectas donde el divisor se pare";
-  if(cjModel === "hex") return "el Prisma no los admite: su huella es un polígono y la retícula rectangular de divisores no cabe en el polígono";
-  if(cjModel === "manga") return "la Funda con cajón no los admite: su interior es el cajón que corre dentro de la funda, no una cavidad fija de la caja — el mismo veredicto que la escena da al inserto retenedor";
-  if(cjInsert > 0) return "con el inserto de vasitos puesto no se generan: su bandeja y los divisores ocupan la misma cavidad";
-  return "";
-}
-function cjDivOk(){
-  return (cjDivX + cjDivZ) > 0 && !cjDivWhy();
-}
-function cjDivStrip(x0, y0, len, h, half, slot, centers, fromTop){
-  var pts = [], i, c, cs = centers.slice().sort(function(p, q){ return p - q; });
-  if(fromTop){
-    pts.push([x0, y0], [x0 + len, y0], [x0 + len, y0 + h]);
-    for(i = cs.length - 1; i >= 0; i--){ c = x0 + cs[i];
-      pts.push([c + slot / 2, y0 + h], [c + slot / 2, y0 + h - half], [c - slot / 2, y0 + h - half], [c - slot / 2, y0 + h]);
-    }
-    pts.push([x0, y0 + h]);
-  } else {
-    pts.push([x0, y0]);
-    for(i = 0; i < cs.length; i++){ c = x0 + cs[i];
-      pts.push([c - slot / 2, y0], [c - slot / 2, y0 + half], [c + slot / 2, y0 + half], [c + slot / 2, y0]);
-    }
-    pts.push([x0 + len, y0], [x0 + len, y0 + h], [x0, y0 + h]);
-  }
-  return pts;
-}
-function cjDivGeom(g, p){
-  if(!p.divs) return g;
-  var d = g.dims; if(!d || !(d.Li > 0) || !(d.Wi > 0) || !(d.Hi > 0)) return g;
-  var a = d.Li, b = d.Wi, h = d.Hi;
-  if(d.bev && d.bev.gen){ a = d.bev.cabW; b = d.bev.cabH; }
-  var t = g.t || p.t || 0, slot = Math.round((t + 0.5) * 10) / 10;
-  var nd = p.nivel ? cjNivelDims(d, t) : null;
-  if(nd) h = nd.hN;
-  var half = Math.max(5, Math.floor(h / 2));
-  var nx = p.divs.x, nz = p.divs.z, posX = [], posZ = [], i;
-  for(i = 1; i <= nx; i++) posX.push(Math.round(a * i / (nx + 1) * 10) / 10);
-  for(i = 1; i <= nz; i++) posZ.push(Math.round(b * i / (nz + 1) * 10) / 10);
-  var x0 = g.TW + 8, y = 0, maxLen = 0;
-  function addStrip(len, centers, fromTop, sh, shf){
-    var poly = cjDivStrip(x0, y, len, sh, shf, slot, centers, fromTop);
-    g.outerExtra = (g.outerExtra || []).concat([poly]);
-    g.cut.push(cjPath(poly));
-    if(len > maxLen) maxLen = len;
-    y += sh + 6;
-  }
-  for(i = 0; i < nx; i++) addStrip(b, nz ? posZ : [], true, h, half);
-  for(i = 0; i < nz; i++) addStrip(a, nx ? posX : [], false, h, half);
-  var up = null;
-  if(nd){
-    var posX2 = [], posZ2 = [], half2 = Math.max(5, Math.floor(nd.hUp / 2));
-    for(i = 1; i <= nx; i++) posX2.push(Math.round(nd.a * i / (nx + 1) * 10) / 10);
-    for(i = 1; i <= nz; i++) posZ2.push(Math.round(nd.b * i / (nz + 1) * 10) / 10);
-    for(i = 0; i < nx; i++) addStrip(nd.b, nz ? posZ2 : [], true, nd.hUp, half2);
-    for(i = 0; i < nz; i++) addStrip(nd.a, nx ? posX2 : [], false, nd.hUp, half2);
-    up = {x: posX2, z: posZ2, h: nd.hUp, a: nd.a, b: nd.b};
-  }
-  g.TW = x0 + maxLen;
-  g.TH = Math.max(g.TH, y - 6);
-  g.divs = {nx: nx, nz: nz, x: posX, z: posZ, h: h, a: a, b: b, slot: slot, comp: (nx + 1) * (nz + 1)};
-  if(nd){ g.divs.levels = 2; g.divs.up = up; }
-  return g;
-}
-function cjDivDesc(dv){
-  if(!dv) return "";
-  var n = dv.nx + dv.nz;
-  return "divisores: " + n + (n === 1 ? " tira" : " tiras") + " con medias ranuras (" + dv.nx + " a lo largo · " + dv.nz + " a lo ancho) · " + dv.comp + " compartimentos";
-}
-function cjDivGlyph(n, horiz){
-  if(!n) return cjGlyph('<path d="M9 9h30v30H9Z"/>');
-  var vs = {1: [24], 2: [16.5, 31.5], 3: [12.75, 24, 35.25]}[n] || [];
-  var d = vs.map(function(v){ return horiz ? ("M9 " + v + "h30") : ("M" + v + " 9v30"); }).join("");
-  return cjGlyph('<path d="M9 9h30v30H9Z"/><path d="' + d + '" opacity=".6"/>');
-}
-function cjRenderDivs(){
-  function seg(id, val, horiz, set){
-    var host = cjEl(id); if(!host) return;
-    host.innerHTML = "";
-    [0, 1, 2, 3].forEach(function(n){
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "cjmodel" + (val === n ? " sel" : "");
-      b.setAttribute("aria-label", "Divisores " + (horiz ? "a lo ancho" : "a lo largo") + ": " + n);
-      b.setAttribute("aria-pressed", val === n ? "true" : "false");
-      b.innerHTML = cjDivGlyph(n, horiz) + '<span class="cjmodel-n">' + n + '</span><span class="cjmodel-s">' + (n === 0 ? "sin divisores" : (n === 1 ? "un corte" : n + " cortes")) + "</span>";
-      b.addEventListener("click", function(){ set(n); cjRenderDivs(); cjRefreshMailer(); });
-      host.appendChild(b);
-    });
-  }
-  seg("cjDivXSeg", cjDivX, false, function(n){ cjDivX = n; });
-  seg("cjDivZSeg", cjDivZ, true, function(n){ cjDivZ = n; });
-}
-
-function cjDivSync(){
-  var txt = cjEl("cjDivTxt"); if(!txt) return;
-  var g = (typeof cjGeomCache !== "undefined" && cjGeomCache) ? cjGeomCache.geom : null, dv = g && g.divs;
-  var t = "";
-  if(dv && dv.levels === 2) t = "Divisores en dos niveles (el segundo nivel lleva los suyos): " + (dv.nx + dv.nz) + ((dv.nx + dv.nz) === 1 ? " tira" : " tiras") + " abajo, de " + cjFmt(dv.h) + " mm (del piso a la bandeja), y " + (dv.nx + dv.nz) + " arriba, de " + cjFmt(dv.up.h) + " mm sobre su piso — del mismo cartón de la caja, con medias ranuras de " + cjFmt(dv.slot) + " mm: " + dv.comp + " compartimentos por nivel.";
-  else if(dv) t = "Divisores de " + cjFmt(dv.h) + " mm de alto · " + (dv.nx + dv.nz) + ((dv.nx + dv.nz) === 1 ? " tira" : " tiras") + " del mismo cartón de la caja, con medias ranuras de " + cjFmt(dv.slot) + " mm: se cortan en la misma plantilla y se ensamblan cruzadas — " + dv.comp + " compartimentos de ≈" + Math.round(dv.a / (dv.nx + 1)) + " × " + Math.round(dv.b / (dv.nz + 1)) + " mm.";
-  else if((cjDivX + cjDivZ) > 0) t = "Divisores NO generados: " + cjDivWhy() + ".";
-  txt.textContent = t;
-}
-
-var cjNivel = false;
-var CJ_NIVEL_HMIN = 48;
-var CJ_NIVEL_MIN = 30;
-function cjNivelHi(){
-  var mi = cjEl("cjMatSel") ? (+cjEl("cjMatSel").value || 0) : 0;
-  return cjBoxDims({L: cjDims.L, W: cjDims.W, H: cjDims.H, t: CJ_MATS[mi].t, ref: cjRef}).Hi;
-}
-function cjNivelWhy(){
-  if(cjModel === "redondo") return "el Redondo no lo admite: su cavidad es un círculo y la bandeja rectangular del nivel no cabe en el disco";
-  if(cjModel === "plegable") return "la Plegable no lo admite: es una charola de un piso que se pliega plana — un segundo nivel rompería su plegado";
-  if(cjModel === "almohada") return "la Almohada no lo admite: su cuerpo es una lente sellada, sin piso ni paredes rectas donde el nivel se pare";
-  if(cjModel === "hex") return "el Prisma no lo admite: su huella es un polígono y la bandeja del nivel es rectangular";
-  if(cjModel === "manga") return "la Funda con cajón no lo admite: su interior es el cajón que corre dentro de la funda, no una cavidad fija de la caja — el mismo veredicto que la escena da al inserto retenedor";
-  if(cjInsert > 0) return "con el inserto de vasitos puesto no se genera: los vasitos cuelgan de su bandeja y ocupan la cavidad — un piso encima los aplastaría";
-  if(cjNivelHi() < CJ_NIVEL_HMIN) return "el alto interior de " + cjFmt(cjNivelHi()) + " mm no deja dos pisos útiles: el nivel pide " + CJ_NIVEL_HMIN + " mm o más (su piso se asienta a media altura)";
-  return "";
-}
-function cjNivelOk(){
-  return !!cjNivel && !cjNivelWhy();
-}
-function cjNivelDims(d, t){
-  var a = d.Li, b = d.Wi;
-  if(d.bev && d.bev.gen){ a = d.bev.cabW; b = d.bev.cabH; }
-  a -= 6; b -= 6;
-  if(a < CJ_NIVEL_MIN || b < CJ_NIVEL_MIN) return null;
-  var hN = Math.floor(d.Hi / 2);
-  return {a: a, b: b, hN: hN, hUp: Math.round((d.Hi - hN - (t || 0)) * 10) / 10};
-}
-function cjNivelGeom(g, p){
-  if(!p.nivel) return g;
-  var d = g.dims; if(!d || !(d.Li > 0) || !(d.Wi > 0) || !(d.Hi > 0)) return g;
-  var nd = cjNivelDims(d, g.t || p.t || 0);
-  if(!nd){
-    var capAN = (d.bev && d.bev.gen) ? d.bev.cabW : d.Li, capBN = (d.bev && d.bev.gen) ? d.bev.cabH : d.Wi;
-    g.nivelFail = {why: "la cavidad útil de " + cjFmt(capAN) + " × " + cjFmt(capBN) + " mm no deja la bandeja mínima del nivel (" + CJ_NIVEL_MIN + " × " + CJ_NIVEL_MIN + " mm ya con su holgura): sale de " + cjFmt(capAN - 6) + " × " + cjFmt(capBN - 6) + " mm — sube las medidas de la caja o reduce el bisel"};
-    return g;
-  }
-  var x0 = g.TW + 8;
-  var tray = cjTrayBlank(x0, 0, nd.a, nd.b, nd.hN);
-  g.outerExtra = (g.outerExtra || []).concat([tray.outer]);
-  g.fold = g.fold.concat(tray.fold);
-  g.cut.push(cjPath(tray.outer));
-  g.TW = x0 + tray.W;
-  g.TH = Math.max(g.TH, tray.H);
-  g.nivel = {hN: nd.hN, a: nd.a, b: nd.b, hUp: nd.hUp};
-  return g;
-}
-function cjNivelDesc(nv){
-  if(!nv) return "";
-  return "segundo nivel: bandeja de " + cjFmt(nv.a) + " × " + cjFmt(nv.b) + " mm con el piso a " + cjFmt(nv.hN) + " mm del fondo";
-}
-
-function cjTagGeom(g, p){
-  if(!p.tag) return g;
-  var sz = CJ_TAG_SIZES[p.tag.size]; if(!sz) return g;
-  var b = 8, ov = 3, flap = 5;
-  var ow = sz.w + 2 * (b - ov), oh = sz.h + 2 * (b - ov);
-  var winW = sz.w - 2 * ov, winH = sz.h - 2 * ov;
-  var fail = function(why){ g.tag = {gen: false, why: why, size: p.tag.size, cw: sz.w, ch: sz.h}; return g; };
-  if(g.dims && g.dims.bev && g.dims.bev.gen) return fail("con el bisel generado el frente es un lado de la huella chaflanada y el marco no se para plano: quita el bisel o el porta-etiqueta");
-  var fr = (g.panels && g.panels.frente) ? {w: g.panels.frente.w, h: g.panels.frente.h} : ((g.dims && g.dims.Li > 0 && g.dims.Hi > 0) ? {w: g.dims.Li, h: g.dims.Hi} : null);
-  if(!fr) return fail("este modelo no trae un frente rectangular en su desarrollo");
-  if(ow > fr.w - 10 || oh > fr.h - 10) return fail("la tarjeta de " + sz.n + " mm pide un marco de " + cjFmt(ow) + " × " + cjFmt(oh) + " mm y el frente mide " + cjFmt(fr.w) + " × " + cjFmt(fr.h) + " mm");
-  if(g.win) return fail("el frente ya es la ventana: el marco no cabe en la misma cara");
-  if(g.dims && g.dims.lat && g.dims.lat.gen && g.dims.lat.faces && g.dims.lat.faces.frente) return fail("el frente va calado con la celosía: el marco no cabe en la misma cara");
-  var dis = false;
-  try{ if(typeof cjDisenosDe === "function"){ var dz = cjDisenosDe() || []; for(var iD165 = 0; iD165 < dz.length; iD165++){ if(dz[iD165] && dz[iD165].face === "frente") dis = true; } } }catch(eD165){}
-  if(dis) return fail("el frente lleva el diseño puesto: el marco lo taparía");
-  g.holes = g.holes || []; g.fold = g.fold || [];
-  var x0 = g.TW + 8, fT = flap;
-  var cx = x0 + fT + ow / 2, cy = oh / 2;
-  var out = [[x0 + fT, -fT], [x0 + fT + ow + fT, -fT], [x0 + fT + ow + fT, oh], [x0, oh], [x0, 0], [x0 + fT, 0]];
-  g.outerExtra = (g.outerExtra || []).concat([out]);
-  g.cut.push(cjPath(out));
-  var winPts165 = [[cx - winW / 2, cy - winH / 2], [cx + winW / 2, cy - winH / 2], [cx + winW / 2, cy + winH / 2], [cx - winW / 2, cy + winH / 2]];
-  g.holes.push(winPts165); g.cut.push(cjPath(winPts165));
-  g.fold.push([[x0 + fT, 0], [x0 + fT, oh]]);
-  g.fold.push([[x0 + fT + ow, 0], [x0 + fT + ow, oh]]);
-  g.fold.push([[x0 + fT, 0], [x0 + fT + ow, 0]]);
-  var micaW = winW + 16, micaH = winH + 16;
-  g.tagMica = {x: x0 + fT + ow + 8, y: cy - micaH / 2, w: micaW, h: micaH, cm2: Math.round(micaW * micaH / 100)};
-  g.tag = {gen: true, size: p.tag.size, cw: sz.w, ch: sz.h, ow: ow, oh: oh, winW: winW, winH: winH, flap: flap, seatH: fr.h, micaCm2: g.tagMica.cm2};
-  g.TW = g.tagMica.x + micaW;
-  g.TH = Math.max(g.TH, oh, g.tagMica.y + micaH);
-  return g;
-}
-function cjTagDesc(tg){
-  if(!tg || !tg.gen) return "";
-  return "porta-etiqueta frontal: marco troquelado de " + cjFmt(tg.ow) + " × " + cjFmt(tg.oh) + " mm con su mica para tarjeta de " + cjFmt(tg.cw) + " × " + cjFmt(tg.ch) + " mm (pieza declarada)";
-}
-function cjRenderNivel(){
-  var host = cjEl("cjNivelSeg"); if(!host) return;
-  host.innerHTML = "";
-  var b = document.createElement("button");
-  b.type = "button"; b.className = "cjmodel" + (cjNivel ? " sel" : "");
-  b.setAttribute("aria-label", "Segundo nivel: " + (cjNivel ? "encendido" : "apagado"));
-  b.setAttribute("aria-pressed", cjNivel ? "true" : "false");
-  b.innerHTML = cjGlyph('<path d="M8 30h32M8 30v-6h32v6" opacity=".65"/><path d="M8 18h32M8 18v-6h32v6"/>') + '<span class="cjmodel-n">Segundo nivel</span><span class="cjmodel-s">' + (cjNivel ? "sí · bandeja a media altura" : "no · un solo piso") + "</span>";
-  b.addEventListener("click", function(){ cjNivel = !cjNivel; cjRenderNivel(); cjRefreshMailer(); });
-  host.appendChild(b);
-}
-
-function cjNivelSync(){
-  var txt = cjEl("cjNivelTxt"); if(!txt) return;
-  var g = (typeof cjGeomCache !== "undefined" && cjGeomCache) ? cjGeomCache.geom : null, nv = g && g.nivel;
-  var t = "";
-  if(nv) t = "Segundo nivel generado: bandeja de " + cjFmt(nv.a) + " × " + cjFmt(nv.b) + " mm del mismo cartón de la caja — se arma con las paredes hacia abajo (son las patas) y su piso queda a " + cjFmt(nv.hN) + " mm del fondo: la caja queda en dos pisos." + ((g.divs && g.divs.levels === 2) ? " Los divisores se parten por nivel: abajo suben a su piso y el nivel lleva los suyos." : "");
-  else if(cjNivel) t = "Segundo nivel NO generado: " + ((g && g.nivelFail) ? g.nivelFail.why : cjNivelWhy()) + ".";
-  txt.textContent = t;
-}
-
-var bgProd = {L: 120, W: 80, H: 150};
-
-var BG_PLANTILLAS = {
-  super:    {n: "Súper",    madre: "fuelle",  W: 300, G: 120, H: 400, asa: "cordon"},
-  boutique: {n: "Boutique", madre: "fuelle",  W: 220, G: 80,  H: 280, asa: "liston"},
-  botella:  {n: "Botella",  madre: "botella", W: 110, G: 70,  H: 320, asa: "liston"},
-  dulcera:  {n: "Dulcera",  madre: "fuelle",  W: 100, G: 40,  H: 150, asa: "cordon"},
-  pan:      {n: "Pan",      madre: "fuelle",  W: 280, G: 90,  H: 180, asa: "ninguna"},
-  sobre:    {n: "Sobre",    madre: "sobre",   W: 220, G: 0,   H: 160, asa: "ninguna"},
-  celofan:  {n: "Celofán",  madre: "plana",   W: 160, G: 0,   H: 240, asa: "ninguna"},
-  mini:     {n: "Mini",     madre: "plana",   W: 100, G: 0,   H: 150, asa: "ninguna"},
-  pouch:    {n: "Pouch",    madre: "pouch",   W: 170, G: 60,  H: 240, asa: "ninguna", pouch: true}
-};
-var bgPlantilla = "";
-function bgPlantillaName(){ var pl = BG_PLANTILLAS[bgPlantilla]; return pl ? pl.n : ""; }
-function bgMadreNombre(m){ return m === "plana" ? "Plana" : m === "pouch" ? "Pouch" : m === "sobre" ? "Sobre" : m === "sellada" ? "Sellada" : "Tira con fuelle"; }
-function bgMadreName(){ return bgMadreNombre(bgTipo); }
-function bgEsPouch(){ return bgTipo === "pouch" || (typeof bgPlantilla !== "undefined" && bgPlantilla === "pouch"); }
-
-var bgObjSecs = [];
-function bgEnvelope(){
-  var e = {L: bgProd.L, W: bgProd.W, H: bgProd.H};
-
-  var bgAcost = (typeof bgPostura !== "undefined" && bgPostura === "acostado");
-  if(bgAcost){ var swBg = e.W; e.W = e.H; e.H = swBg; }
-
-  var shpE = (typeof bgObjShape !== "undefined" && bgObjShape) || "cubo";
-  if(shpE === "cilindro" || shpE === "cono"){ if(bgAcost){ e.L = bgProd.W; } else { e.L = bgProd.W; e.W = bgProd.W; } }
-  bgObjSecs.forEach(function(s){
-    if(s.pos === "lados") e.L += s.s;
-    else if(s.pos === "adelante" || s.pos === "atras") e.W += s.s;
-    else e.H += s.s;
-  });
-  return e;
-}
-function bgPosturaSync(){
-  try{ cjSegSet("bgPosturaSeg", "data-bgpostura", bgPostura); }catch(eBSy){}
-  var tx = cjEl("bgPosturaTxt"); if(!tx) return;
-  if(bgPostura !== "acostado"){ tx.textContent = ""; return; }
-  var e = bgEnvelope();
-  tx.textContent = "Objeto acostado: la bolsa se deriva de su envolvente acostada (huella " + e.L + " × " + e.W + ", alto " + e.H + ") más su holgura. Sus medidas no cambian.";
-}
-posturaRegistrar289("bolsas", bgPosturaSync);
-
-var bgHolg = 20;
-var bgOpenPct = 0;
-var bgOpenBar = false;
-
-function bgPouchWrap(e, h, T, B){
-  e = e || bgEnvelope();
-  h = (h == null) ? Math.max(0, +bgHolg || 0) : Math.max(0, +h || 0);
-  if(T == null){ var tElP = (typeof cjEl === "function") ? cjEl("bgT") : null; T = tElP ? cjNum(tElP.value, 40) : 40; if(T > 0) T = Math.max(30, Math.min(42, T)); }
-  if(B == null){ var bElP = (typeof cjEl === "function") ? cjEl("bgB") : null; B = bElP ? cjNum(bElP.value, 10) : 10; }
-  var cavL = e.L + 2 * h, cavW = e.W + 2 * h, cavH = e.H + h;
-  var shpP = (typeof bgObjShape !== "undefined" && bgObjShape) || "cubo";
-  var circ = (shpP === "cilindro" || shpP === "cono");
-  var perObj = circ ? Math.PI * e.L : 2 * (e.L + e.W);
-  var per = circ ? Math.PI * cavL : 2 * (cavL + cavW);
-  var faceW = per / 2;
-  var occ = per > 0 ? Math.min(1, perObj / per) : 0;
-  var puff = Math.round(Math.min(cavW * 0.15, 4 + h * 0.5) * (0.5 + 0.5 * occ));
-  var wr = {e: e, h: h, T: T, B: B, cavL: cavL, cavW: cavW, cavH: cavH, per: per, perObj: perObj, faceW: faceW,
-    bodyH: cavH, totalH: T + cavH + B, puff: puff, occ: occ, circ: circ, path: null, pathLen: 0, r: 0,
-    gusset: Math.round(cavW / 2)};
-  if(circ){ wr.pathLen = faceW; return wr; }
-  var r = Math.max(3, Math.min(cavW / 2, cavL / 2) * 0.5);
-  wr.r = r;
-  var pts = [[-cavL / 2, 0]];
-  function lineTo(x, d){ var p0 = pts[pts.length - 1], L0 = Math.hypot(x - p0[0], d - p0[1]), n = Math.max(1, Math.ceil(L0 / 3)); for(var i = 1; i <= n; i++) pts.push([p0[0] + (x - p0[0]) * i / n, p0[1] + (d - p0[1]) * i / n]); }
-  function arcTo(cx, cd, a0, a1){ var n = 6; for(var i = 1; i <= n; i++){ var a = a0 + (a1 - a0) * i / n; pts.push([cx + r * Math.cos(a), cd + r * Math.sin(a)]); } }
-  lineTo(-cavL / 2, cavW / 2 - r);
-  arcTo(-cavL / 2 + r, cavW / 2 - r, Math.PI, Math.PI / 2);
-  lineTo(cavL / 2 - r, cavW / 2);
-  arcTo(cavL / 2 - r, cavW / 2 - r, Math.PI / 2, 0);
-  lineTo(cavL / 2, 0);
-  var cum = [0];
-  for(var j = 1; j < pts.length; j++) cum.push(cum[j - 1] + Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]));
-  wr.path = pts; wr.cum = cum; wr.pathLen = cum[cum.length - 1];
-  return wr;
-}
-
-function bgPouchCross(wr, f){
-  f = Math.min(wr.faceW, Math.max(0, f));
-  if(wr.circ){ var th = Math.PI * (f / Math.max(1, wr.faceW)), R = wr.cavL / 2; return {x: -R * Math.cos(th), d: R * Math.sin(th)}; }
-  var a = f * (wr.pathLen / Math.max(1, wr.faceW)), cum = wr.cum, pts = wr.path, lo = 0, hi = cum.length - 1;
-  while(lo < hi){ var mid = (lo + hi) >> 1; if(cum[mid] < a) lo = mid + 1; else hi = mid; }
-  var i1 = Math.max(1, lo), i0 = i1 - 1, span = Math.max(1e-6, cum[i1] - cum[i0]), t = (a - cum[i0]) / span;
-  return {x: pts[i0][0] + (pts[i1][0] - pts[i0][0]) * t, d: pts[i0][1] + (pts[i1][1] - pts[i0][1]) * t};
-}
-
-function bgFlatWrap(e, h, T, B){
-  var wr = bgPouchWrap(e, h, T, B);
-  wr.puff = 0;
-  return wr;
-}
-
-function bgFlatCross(wr, f){ return bgPouchCross(wr, f); }
-
-function bgLensT(wr, yMm){
-  if(wr.cavW > 1.6 * wr.cavL) return 1;
-  var B = Math.max(0, wr.B || 0), T = Math.max(0, wr.T || 0), H = Math.max(1, wr.bodyH || 1);
-  var eH = wr.e ? Math.min(H, Math.max(0, wr.e.H || 0)) : H;
-  var tot = B + H + T, y1 = B + eH, topZone = Math.max(1, tot - y1);
-  var rOut = Math.min(topZone, Math.max(10, topZone * 0.6));
-  function ssL(a, b, x){ var t = Math.min(1, Math.max(0, (x - a) / Math.max(1e-6, b - a))); return t * t * (3 - 2 * t); }
-  var rise = ssL(B * 0.3, B + 3, yMm);
-  var fall = 1 - ssL(tot - rOut, tot, yMm);
-  return Math.max(0, Math.min(1, rise * fall));
-}
-function bgLensPoint(wr, u, yMm){
-  var t = bgLensT(wr, yMm);
-  var xA = -wr.faceW / 2 + u * wr.faceW;
-  if(t <= 0.001) return {x: xA, z: 0, t: 0};
-  var cr = bgPouchCross(wr, u * wr.faceW);
-  if(t >= 0.999) return {x: cr.x, z: cr.d, t: 1};
-  return {x: xA + (cr.x - xA) * t, z: cr.d * t, t: t};
-}
-
-function bgFlatFit(e, h, faceWGiven){
-  var wr = bgFlatWrap(e, h);
-  var per = faceWGiven ? 2 * faceWGiven : wr.per;
-  return {ok: wr.perObj <= per + 0.5, perObj: Math.round(wr.perObj), per: Math.round(per), caraUtil: Math.round(per / 2)};
-}
-
-var BG_WRAP_FIN = 10;
-function bgWrapGrade(){ return bgAire === "inflada" ? 1 : bgAire === "media" ? 0.5 : 0; }
-function bgWrapGeom(e, h, T, B){
-  e = e || bgEnvelope();
-  h = (h == null) ? Math.max(0, +bgHolg || 0) : Math.max(0, +h || 0);
-  if(T == null){ var tElW = (typeof cjEl === "function") ? cjEl("bgT") : null; T = tElW ? cjNum(tElW.value, 12) : 12; }
-  if(B == null){ var bElW = (typeof cjEl === "function") ? cjEl("bgB") : null; B = bElW ? cjNum(bElW.value, 12) : 12; }
-  var sSup = Math.max(8, Math.min(25, +T || 12)), sInf = Math.max(8, Math.min(25, +B || 12));
-  var cavL = e.L + 2 * h, cavW = e.W + 2 * h, cavH = e.H + h;
-  var shpW = (typeof bgObjShape !== "undefined" && bgObjShape) || "cubo";
-  var circ = (shpW === "cilindro" || shpW === "cono");
-  var perObj = circ ? Math.PI * e.L : 2 * (e.L + e.W);
-  var per = circ ? Math.PI * cavL : 2 * (cavL + cavW);
-  var faceW = per / 2;
-  var g = bgWrapGrade();
-  var R = per / (2 * Math.PI);
-
-  var a0 = cavL, b0 = cavW, r0 = Math.max(4, Math.min(h + 6, Math.min(cavL, cavW) / 2));
-  var secA = a0 + (2 * R - a0) * g, secD = b0 + (2 * R - b0) * g;
-  var secR = Math.min(secA / 2, secD / 2, r0 + (R - r0) * g);
-  var wr = {e: e, h: h, sSup: sSup, sInf: sInf, fin: BG_WRAP_FIN, cavL: cavL, cavW: cavW, cavH: cavH,
-    per: per, perObj: perObj, circ: circ, faceW: faceW, anchoFilm: per + BG_WRAP_FIN,
-    bodyH: cavH, largoTotal: sSup + cavH + sInf, grade: g, aire: bgAire,
-    secA: secA, secD: secD, secR: secR, circSec: (Math.abs(secA - secD) < 0.01 && secR >= Math.min(secA, secD) / 2 - 0.01),
-    filmCm2: Math.round((per + BG_WRAP_FIN) * (sSup + cavH + sInf) / 100 * 10) / 10, path: null, cum: null, pathLen: 0};
-  if(wr.circSec){ wr.pathLen = faceW; return wr; }
-
-  var r = secR, pts = [[-secA / 2, 0]];
-  function lineToW(x, d){ var p0 = pts[pts.length - 1], L0 = Math.hypot(x - p0[0], d - p0[1]), n = Math.max(1, Math.ceil(L0 / 3)); for(var i = 1; i <= n; i++) pts.push([p0[0] + (x - p0[0]) * i / n, p0[1] + (d - p0[1]) * i / n]); }
-  function arcToW(cx, cd, a0a, a1a){ var n = 6; for(var i = 1; i <= n; i++){ var a = a0a + (a1a - a0a) * i / n; pts.push([cx + r * Math.cos(a), cd + r * Math.sin(a)]); } }
-  lineToW(-secA / 2, secD / 2 - r);
-  arcToW(-secA / 2 + r, secD / 2 - r, Math.PI, Math.PI / 2);
-  lineToW(secA / 2 - r, secD / 2);
-  arcToW(secA / 2 - r, secD / 2 - r, Math.PI / 2, 0);
-  lineToW(secA / 2, 0);
-  var cum = [0];
-  for(var j = 1; j < pts.length; j++) cum.push(cum[j - 1] + Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]));
-  wr.path = pts; wr.cum = cum; wr.pathLen = cum[cum.length - 1];
-  return wr;
-}
-
-function bgWrapPoint(wr, u, yMm){
-  function ssW(a, b, x){ var t = Math.min(1, Math.max(0, (x - a) / Math.max(1e-6, b - a))); return t * t * (3 - 2 * t); }
-  var t = ssW(0, Math.max(1, wr.sInf), yMm) * (1 - ssW(wr.largoTotal - Math.max(1, wr.sSup), wr.largoTotal, yMm));
-  var xA = -wr.faceW / 2 + u * wr.faceW;
-  if(t <= 0.001) return {x: xA, z: 0, t: 0};
-  var cr = bgWrapCross(wr, u * wr.faceW);
-  if(t >= 0.999) return {x: cr.x, z: cr.d, t: 1};
-  return {x: xA + (cr.x - xA) * t, z: cr.d * t, t: t};
-}
-function bgWrapCross(wr, f){
-  f = Math.min(wr.faceW, Math.max(0, f));
-  if(wr.circSec){ var th = Math.PI * (f / Math.max(1, wr.faceW)), R = wr.secA / 2; return {x: -R * Math.cos(th), d: R * Math.sin(th)}; }
-  var a = f * (wr.pathLen / Math.max(1, wr.faceW)), cum = wr.cum, pts = wr.path, lo = 0, hi = cum.length - 1;
-  while(lo < hi){ var mid = (lo + hi) >> 1; if(cum[mid] < a) lo = mid + 1; else hi = mid; }
-  var i1 = Math.max(1, lo), i0 = i1 - 1, span = Math.max(1e-6, cum[i1] - cum[i0]), t = (a - cum[i0]) / span;
-  return {x: pts[i0][0] + (pts[i1][0] - pts[i0][0]) * t, d: pts[i0][1] + (pts[i1][1] - pts[i0][1]) * t};
-}
-
-function bgWrapFit(e, h){
-  var wr = bgWrapGeom(e, h);
-  var perOk = wr.perObj <= wr.per + 0.5;
-  var largoOk = e.H <= wr.cavH + 0.5;
-  var secOk = true, secWhy = "";
-  if(wr.circ){
-    if(e.L > wr.secA + 0.5 || e.L > wr.secD + 0.5) secOk = false;
-  } else {
-    var hx = e.L / 2, hz = e.W / 2;
-    var qx = Math.abs(hx) - (wr.secA / 2 - wr.secR), qz = Math.abs(hz) - (wr.secD / 2 - wr.secR);
-    var sd = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - wr.secR;
-    secOk = sd <= 0.5;
-    if(!secOk) secWhy = "la esquina del objeto sale " + (Math.round(sd * 10) / 10) + " mm de la sección " + bgAire;
-  }
-  return {ok: perOk && largoOk && secOk, perOk: perOk, largoOk: largoOk, secOk: secOk, secWhy: secWhy,
-    perObj: Math.round(wr.perObj), per: Math.round(wr.per), wr: wr};
-}
-
-function bgSobreFlap(H){ return Math.max(0, Math.min(H, Math.max(40, Math.min(90, Math.round(H * 0.35))))); }
-function bgMinDims(){
-  var e = bgEnvelope(), h = Math.max(0, +bgHolg || 0);
-
-  if(typeof bgTipo !== "undefined" && bgTipo === "sellada"){
-
-    var wrW = bgWrapGeom(e, h);
-    return {W: Math.round(wrW.faceW), G: Math.round(wrW.secD), H: Math.round(wrW.largoTotal), e: e, wrap: wrW};
-  }
-  if(typeof bgTipo !== "undefined" && (bgTipo === "plana" || bgTipo === "sobre" || bgTipo === "pouch")){
-
-    var wrM = bgEsPouch() ? bgPouchWrap(e, h) : bgFlatWrap(e, h);
-    return {W: Math.round(wrM.faceW), G: Math.round(wrM.cavW), H: Math.round(wrM.bodyH), e: e, wrap: wrM};
-  }
-
-  return {W: Math.round(e.L + 2 * h), G: Math.round(e.W + 2 * h), H: Math.round(e.H + h), e: e};
-}
-function bgDeriveDims(){
-
-  var m = bgMinDims();
-  bgDims.W = m.W;
-  bgDims.G = m.G;
-  bgDims.H = m.H;
-  return m;
-}
-
-function bgCurve(p){
-  var e = null;
-  try{ e = bgEnvelope(); }catch(eBgC){}
-  var occX = e ? Math.min(1, Math.max(0, e.L / Math.max(1, p.W))) : 0.7;
-  var occZ = e ? Math.min(1, Math.max(0, e.W / Math.max(1, p.G || e.W || 1))) : 0.7;
-  var occY = e ? Math.min(1, Math.max(0, e.H / Math.max(1, p.H))) : 0.7;
-  var occ = occX * occZ * occY;
-  var isPouch = !!p.pouch, isBot = p.tipo === "botella", isSellada = !!p.sellada, isFuelle = p.tipo !== "plana" && !isBot && !isSellada;
-  var isPlana = (p.tipo === "plana" || p.tipo === "sobre") && !isPouch;
-  var wrWrap = isSellada ? bgWrapGeom(e, Math.max(0, +bgHolg || 0), p.T, p.B) : null;
-
-  var wrPouch = isPouch ? bgPouchWrap(e, Math.max(0, +bgHolg || 0), p.T, p.B) : null;
-  var wrFlat = isPlana ? bgFlatWrap(e, Math.max(0, +bgHolg || 0), p.T, p.B) : null;
-  var amp = 0;
-  if(isPouch) amp = wrPouch ? wrPouch.puff : 0;
-  else if(isBot) amp = Math.min(p.G * 0.30, p.W * 0.22);
-  else if(isFuelle) amp = Math.min(p.G * (0.02 + 0.20 * occZ), p.W * 0.15) * (0.35 + 0.65 * occ);
-  var vCuff = Math.max(0.55, 1 - (Math.max(0, p.T || 0) / Math.max(1, p.H)));
-  function ss(a, b, x){ var t = Math.min(1, Math.max(0, (x - a) / Math.max(1e-6, b - a))); return t * t * (3 - 2 * t); }
-  function at(u, v){
-    u = Math.min(1, Math.max(0, u)); v = Math.min(1, Math.max(0, v));
-    if(isSellada){
-      if(!wrWrap) return 0;
-
-      return bgWrapCross(wrWrap, u * wrWrap.faceW).d - wrWrap.secD / 2;
-    }
-    if(isPlana){
-      if(!wrFlat) return 0;
-
-      var yMmC = (wrFlat.B || 0) + v * wrFlat.bodyH;
-      return bgLensPoint(wrFlat, u, yMmC).z - wrFlat.cavW / 2;
-    }
-    if(!amp) return 0;
-    if(isPouch){
-      if(!wrPouch) return 0;
-
-      var fP = u * wrPouch.faceW;
-      var crP = bgPouchCross(wrPouch, fP);
-      var vvP = Math.min(1, Math.max(0, (v - 0.04) / 0.92));
-
-      var eP = wrPouch.e || {L: 0, H: 0};
-      var vTopP = Math.min(1, Math.max(0.02, eP.H / Math.max(1, wrPouch.cavH)));
-      var softXP = Math.max(5, (wrPouch.r || 0) * 0.9);
-      var contactP = (1 - ss(eP.L / 2 - softXP, eP.L / 2 + softXP, Math.abs(crP.x))) * (1 - ss(vTopP - 0.05, vTopP + 0.09, v));
-      var puffP = wrPouch.puff * Math.pow(Math.sin(Math.PI * u), 0.7) * Math.pow(Math.sin(Math.PI * vvP), 0.8) * (1 - 0.85 * contactP);
-
-      if(v > vTopP){
-        var airP = Math.pow(Math.sin(Math.PI * Math.min(1, (v - vTopP) / Math.max(0.05, 0.97 - vTopP))), 0.9);
-        var airFullP = wrPouch.puff * Math.pow(Math.sin(Math.PI * u), 0.7) * airP;
-        if(airFullP > puffP) puffP = airFullP;
-      }
-      return crP.d + puffP - wrPouch.cavW / 2;
-    }
-    if(isBot){
-      var xr = (u - 0.5) / Math.max(0.16, occX * 0.5);
-      var cyl = Math.sqrt(Math.max(0, 1 - xr * xr));
-      var vN = ss(0.02, 0.16, v) * (1 - 0.55 * ss(0.78, 0.97, v));
-      return amp * cyl * vN * (1 - ss(vCuff - 0.05, vCuff + 0.02, v));
-    }
-
-    var su = Math.pow(Math.sin(Math.PI * u), 0.85);
-    var sv = ss(0.04, 0.30, v) * (1 - ss(vCuff - 0.06, vCuff + 0.02, v));
-    var u0 = (1 - occX) / 2, u1 = 1 - u0;
-    var contact = ss(u0 - 0.07, u0 + 0.07, u) * (1 - ss(u1 - 0.07, u1 + 0.07, u)) * (1 - ss(occY - 0.05, occY + 0.09, v));
-    return amp * su * sv * (1 - contact);
-  }
-  return {at: at, amp: amp, occ: occ, occX: occX, occZ: occZ, occY: occY,
-    gussetOpen: occX * occZ,
-    pouch: isPouch, botella: isBot, fuelle: isFuelle, plana: isPlana, sellada: isSellada};
-}
-function bgCurveSil(p){
-
-  var c = bgCurve(p);
-  var loss = c.amp > 0 ? (c.amp * c.amp) / Math.max(1, p.W) : 0;
-  if(c.pouch){
-    var wrS = bgPouchWrap(null, null, p.T, p.B);
-    return {W: Math.round(wrS.cavL), D: Math.round(wrS.cavW + 2 * wrS.puff), H: Math.round(p.H + (p.T || 0) - loss), amp: Math.round(wrS.puff)};
-  }
-  if(c.plana){
-    var wrSF = bgFlatWrap(null, null, p.T, p.B);
-    return {W: Math.round(wrSF.cavL), D: Math.round(wrSF.cavW), H: Math.round(p.H + (p.T || 0) + (p.B || 0)), amp: 0};
-  }
-  if(c.sellada){
-    var wrSW = bgWrapGeom(null, null, p.T, p.B);
-    return {W: Math.round(wrSW.secA), D: Math.round(wrSW.secD), H: Math.round(wrSW.largoTotal), amp: 0};
-  }
-  var baseD = (p.G || 0);
-  return {W: p.W, D: Math.round(baseD + 2 * c.amp), H: Math.round(p.H - loss), amp: Math.round(c.amp)};
-}
-
-function bgGenApply(){
-  var m = bgDeriveDims(), e = m.e;
-  var t = cjEl("bgGenTxt");
-  if(t){ var vol59 = e.L * e.W * e.H / 1000000, gSug59 = vol59 <= 1 ? 120 : vol59 <= 3 ? 200 : vol59 <= 8 ? 250 : 300;
-    t.textContent = (typeof bgTipo !== "undefined" && bgTipo === "sellada") ? "Objeto " + e.L + "×" + e.W + "×" + e.H + " mm · holgura " + (Math.max(0, +bgHolg || 0)) + " mm → tubo de film: perímetro " + cjFmt(bgWrapGeom(e, Math.max(0, +bgHolg || 0)).per) + " mm · cara " + bgDims.W + " mm · largo total " + bgDims.H + " mm (sellos incluidos)" : (typeof bgTipo !== "undefined" && (bgTipo === "plana" || bgTipo === "sobre" || bgTipo === "pouch")) ? "Objeto " + e.L + "×" + e.W + "×" + e.H + " mm · holgura " + (Math.max(0, +bgHolg || 0)) + " mm → envoltorio " + cjFmt((bgEsPouch() ? bgPouchWrap(e, Math.max(0, +bgHolg || 0)) : bgFlatWrap(e, Math.max(0, +bgHolg || 0))).per) + " mm · cara " + bgDims.W + " mm · cuerpo " + bgDims.H + " mm entre sellos · sugerido ≥ " + gSug59 + " g/m²" + (vol59 > 8 ? " · con refuerzo de hoyos" : "") : "Objeto " + e.L + "×" + e.W + "×" + e.H + " mm · holgura " + (Math.max(0, +bgHolg || 0)) + " mm → base " + bgDims.W + " × " + bgDims.G + " mm · pared " + bgDims.H + " mm · sugerido ≥ " + gSug59 + " g/m²" + (vol59 > 8 ? " · con refuerzo de hoyos" : ""); }
-  if(typeof bgObj3dTxtSync === "function") bgObj3dTxtSync();
-  cjRefreshBag();
-}
-
-var gdType = "mailer";
-var gdLetra = {letra: "A", fuente: "cutsans"};
-var gdTuboN = 12;
-var gdFondoAuto = false;
-var gdProdShape = "libre";
-var GD_OBJ_UNICO = {L: 140, W: 100, H: 80};
-var gdProd = {L: GD_OBJ_UNICO.L, W: GD_OBJ_UNICO.W, H: GD_OBJ_UNICO.H};
-var gdProdPostura = "parado";
-
-function gdProdEff(){
-  if(gdProdPostura === "acostado") return {L: gdProd.L, W: gdProd.H, H: gdProd.W};
-  return {L: gdProd.L, W: gdProd.W, H: gdProd.H};
-}
-function gdPosturaSync(){
-  try{ cjSegSet("gdProdPosturaSeg", "data-gdpostura", gdProdPostura); }catch(eGSy){}
-  var tx = cjEl("gdPosturaTxt"); if(!tx) return;
-  if(gdProdPostura !== "acostado"){ tx.textContent = ""; return; }
-  if(gdProdShape === "esfera"){ tx.textContent = "La esfera acostada ocupa lo mismo que parada: su envolvente no cambia — declarado."; return; }
-  var ef = gdProdEff();
-  tx.textContent = "Objeto acostado: la caja se re-deriva de su huella acostada (" + ef.L + " × " + ef.W + ", alto " + ef.H + "). Sus medidas no cambian.";
-}
-posturaRegistrar289("generador", gdPosturaSync);
-var gdInsShape = "cilindro";
-var gdInsCount = 3;
-var gdInsObj = 55;
-var gdInsFree = {L: 60, W: 45, H: 35};
-var gdInsForm = "bandeja";
-var gdInsTrayMode = "combinado";
-var gdArrange = "auto";
-var gdPieces = [];
-var gdPiecesCustom = false;
-var gdSelPiece = 0;
-var gdMultiPieces = [];
-var gdPendingShape = null;
-var gdDivX = 0, gdDivZ = 0;
-var gdLevel2 = false;
-var gdWins = {tapa: true, frente: false, izq: false, der: false, atras: false, fondo: false};
-var gdWinFace = "tapa";
-var gdWinShapeCfg = {};
-var gdWinDivCfg = {};
-
-var gdWinGen = {shape: "rect", div: "none"};
-var gdWinPos = {x: 50, y: 50};
-function gdWinShapeOf(f){ if(gdWinDivOf(f) !== "none") return "rect"; return (f in gdWinShapeCfg) ? gdWinShapeCfg[f] : gdWinGen.shape; }
-function gdWinDivOf(f){ return (f in gdWinDivCfg) ? gdWinDivCfg[f] : gdWinGen.div; }
-function gdWinStyled(f){ return gdWinShapeOf(f) !== "rect" || gdWinDivOf(f) !== "none"; }
-function gdWinShapePts(cx, cy, w, h, shape){
-  var pts = [], i, a;
-  if(shape === "square"){ var sd = Math.min(w, h); return cjRoundRectPts(cx, cy, sd, sd, sd * 0.08); }
-  if(shape === "triangle"){ return [[cx, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2]]; }
-  if(shape === "diamond"){ return [[cx, cy - h / 2], [cx + w / 2, cy], [cx, cy + h / 2], [cx - w / 2, cy]]; }
-  if(shape === "halfmoon"){ var rm = Math.min(w / 2, h); for(i = 0; i <= 16; i++){ a = i / 16 * Math.PI; pts.push([cx + rm * Math.cos(a), cy + h / 2 - rm * Math.sin(a)]); } pts.push([cx + rm, cy + h / 2]); return pts; }
-  if(shape === "drop"){ var rd = Math.min(w, h) * 0.34, cyd = cy + h * 0.16; pts.push([cx, cy - h / 2]); for(i = 0; i <= 20; i++){ a = -Math.PI * 0.28 + i / 20 * Math.PI * 1.56; pts.push([cx + rd * Math.cos(a + Math.PI / 2), cyd + rd * Math.sin(a + Math.PI / 2)]); } return pts; }
-  if(shape === "heart"){ for(i = 0; i < 36; i++){ a = i / 36 * Math.PI * 2; var hx = 16 * Math.pow(Math.sin(a), 3), hy = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a); pts.push([cx + hx / 17 * w * 0.52, cy - hy / 17 * h * 0.52]); } return pts; }
-  if(shape === "star"){ for(i = 0; i < 10; i++){ a = -Math.PI / 2 + i / 10 * Math.PI * 2; var rs = (i % 2 === 0) ? 1 : 0.46; pts.push([cx + Math.cos(a) * w / 2 * rs, cy + Math.sin(a) * h / 2 * rs]); } return pts; }
-  if(shape === "leaf"){ for(i = 0; i <= 12; i++){ var tl = i / 12; pts.push([cx + Math.sin(tl * Math.PI) * w * 0.30, cy - h / 2 + tl * h]); } for(i = 12; i >= 0; i--){ var tl2 = i / 12; pts.push([cx - Math.sin(tl2 * Math.PI) * w * 0.30, cy - h / 2 + tl2 * h]); } return pts; }
-  if(shape === "cloud"){ for(i = 0; i < 36; i++){ a = i / 36 * Math.PI * 2; var rc = 1 + 0.17 * Math.sin(3 * a + 1) + 0.11 * Math.cos(5 * a); pts.push([cx + Math.cos(a) * w / 2 * rc * 0.92, cy + Math.sin(a) * h / 2 * rc * 0.92]); } return pts; }
-  if(shape === "panoramic"){ var hp = Math.min(h, w * 0.38); return cjRoundRectPts(cx, cy, w, hp, hp * 0.3); }
-  if(shape === "corner"){ var rk = w * 0.62, ry = rk * h / Math.max(1, w), ckx = cx + w / 2, cky = cy + h / 2; pts.push([ckx - rk, cky]); for(i = 1; i <= 10; i++){ a = Math.PI - i / 10 * Math.PI / 2; pts.push([ckx + rk * Math.cos(a), cky + ry * Math.sin(a)]); } pts.push([ckx, cky]); return pts; }
-  if(shape === "pyramid"){ var st = 4, py = []; py.push([cx - w / 2, cy + h / 2]); for(i = 0; i < st; i++){ py.push([cx - w / 2 + (i + 1) * (w / 2) / st * 0.999, cy + h / 2 - i * h / st]); py.push([cx - w / 2 + (i + 1) * (w / 2) / st * 0.999, cy + h / 2 - (i + 1) * h / st]); } for(i = st - 1; i >= 0; i--){ py.push([cx + w / 2 - (i + 1) * (w / 2) / st * 0.999, cy + h / 2 - (i + 1) * h / st]); py.push([cx + w / 2 - (i + 1) * (w / 2) / st * 0.999, cy + h / 2 - i * h / st]); } return py; }
-  if(shape === "gear"){ var nt = 8, rO = Math.min(w, h) / 2, rI = rO * 0.78; for(i = 0; i < nt; i++){ var a0 = i / nt * Math.PI * 2, a1 = a0 + Math.PI * 2 / nt * 0.38, a2 = a0 + Math.PI * 2 / nt * 0.5, a3 = a0 + Math.PI * 2 / nt * 0.88; pts.push([cx + rO * Math.cos(a0), cy + rO * Math.sin(a0)]); pts.push([cx + rO * Math.cos(a1), cy + rO * Math.sin(a1)]); pts.push([cx + rI * Math.cos(a2), cy + rI * Math.sin(a2)]); pts.push([cx + rI * Math.cos(a3), cy + rI * Math.sin(a3)]); } return pts; }
-  if(shape === "round"){ var r = Math.min(w, h) / 2; for(i = 0; i < 28; i++){ a = i / 28 * Math.PI * 2; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return pts; }
-  if(shape === "oval"){ for(i = 0; i < 28; i++){ a = i / 28 * Math.PI * 2; pts.push([cx + w / 2 * Math.cos(a), cy + h / 2 * Math.sin(a)]); } return pts; }
-  if(shape === "hex"){ for(i = 0; i < 6; i++){ a = i / 6 * Math.PI * 2; pts.push([cx + w / 2 * Math.cos(a), cy + h / 2 * Math.sin(a)]); } return pts; }
-  if(shape === "arch"){ var r2 = Math.min(w / 2, h * 0.45), yt = cy + h / 2 - r2; pts.push([cx - w / 2, cy - h / 2]); pts.push([cx + w / 2, cy - h / 2]); pts.push([cx + w / 2, yt]); for(i = 1; i < 14; i++){ a = i / 14 * Math.PI; pts.push([cx + r2 * Math.cos(a), yt + r2 * Math.sin(a)]); } pts.push([cx - w / 2, yt]); return pts; }
-  return cjRoundRectPts(cx, cy, w, h, Math.min(w, h) * 0.12);
-}
-
-function winShapeLoops(w, h, shape){
-  if(shape === "doble"){
-    var bw = w * 0.44, bh = h * 0.92;
-    return [cjRoundRectPts(-w * 0.26, 0, bw, bh, Math.min(bw, bh) * 0.14), cjRoundRectPts(w * 0.26, 0, bw, bh, Math.min(bw, bh) * 0.14)];
-  }
-  return [gdWinShapePts(0, 0, w, h, shape)];
-}
-function gdPtInPoly(x, y, poly){
-  var inside = false;
-  for(var i = 0, j = poly.length - 1; i < poly.length; j = i++){
-    var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
-    if(((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
-  }
-  return inside;
-}
-
-function gdPolyCirc(cx, cy, r, n){ var p = [], i; n = n || 20; for(i = 0; i < n; i++){ var a = i / n * Math.PI * 2; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return p; }
-function gdPolyNGon(cx, cy, rx, ry, n, rot){ var p = [], i; for(i = 0; i < n; i++){ var a = (rot || 0) + i / n * Math.PI * 2; p.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); } return p; }
-function gdPolyStar(cx, cy, rO, rI, n, rot){ var p = [], i; for(i = 0; i < n * 2; i++){ var a = (rot || 0) - Math.PI / 2 + i / (n * 2) * Math.PI * 2, r = (i % 2 === 0) ? rO : rI; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return p; }
-function gdPolyFlower(cx, cy, r, petals){ var p = [], i; for(i = 0; i < 36; i++){ var a = i / 36 * Math.PI * 2, rr = r * (0.78 + 0.22 * Math.cos((petals || 4) * a)); p.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]); } return p; }
-function gdPolyLeafA(cx, cy, len, wid, ang){
-  var p = [], i, ca = Math.cos(ang), sa = Math.sin(ang);
-  function rot(x, y){ return [cx + x * ca - y * sa, cy + x * sa + y * ca]; }
-  for(i = 0; i <= 10; i++){ var tl = i / 10; p.push(rot(Math.sin(tl * Math.PI) * wid, -len / 2 + tl * len)); }
-  for(i = 10; i >= 0; i--){ var t2 = i / 10; p.push(rot(-Math.sin(t2 * Math.PI) * wid, -len / 2 + t2 * len)); }
-  return p;
-}
-function gdHash(i, j){ var x = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return x - Math.floor(x); }
-function gdWinPatternPts(div, cx, cy, w, h){
-  var out = [], i, j, R = Math.min(w, h) / 2;
-  function grid(nx, ny, fn, stag){ var cw = w / nx, ch = h / ny; for(j = 0; j < ny; j++) for(i = 0; i < nx; i++){ var gx = cx - w / 2 + cw * (i + 0.5) + (stag && j % 2 ? cw * 0.5 : 0); if(gx > cx + w / 2 - cw * 0.2) continue; fn(gx, cy - h / 2 + ch * (j + 0.5), cw, ch, i, j); } }
-  if(div === "panal" || div === "kikko"){
-    var rp = R / (div === "panal" ? 2.6 : 1.7), dx = Math.sqrt(3) * rp, dy = 1.5 * rp, row = 0;
-    for(var yy = cy - h / 2 + rp; yy < cy + h / 2 - rp * 0.4; yy += dy, row++){ for(var xx = cx - w / 2 + dx / 2 + (row % 2 ? dx / 2 : 0); xx < cx + w / 2 - rp * 0.4; xx += dx) out.push(gdPolyNGon(xx, yy, rp * 0.88, rp * 0.88, 6, Math.PI / 6)); }
-  }
-  else if(div === "perforado"){ grid(5, 4, function(gx, gy, cw, ch){ out.push(gdPolyCirc(gx, gy, Math.min(cw, ch) * 0.26)); }, true); }
-  else if(div === "burbujas"){ [[0.24, 0.3, 0.13], [0.52, 0.2, 0.08], [0.78, 0.34, 0.15], [0.36, 0.58, 0.07], [0.64, 0.62, 0.11], [0.2, 0.8, 0.09], [0.5, 0.84, 0.06], [0.82, 0.8, 0.08], [0.9, 0.58, 0.05]].forEach(function(b){ out.push(gdPolyCirc(cx - w / 2 + b[0] * w, cy - h / 2 + b[1] * h, b[2] * Math.min(w, h))); }); }
-  else if(div === "malla"){ grid(4, 3, function(gx, gy, cw, ch){ out.push([[gx, gy - ch * 0.30], [gx + cw * 0.36, gy], [gx, gy + ch * 0.30], [gx - cw * 0.36, gy]]); }); }
-  else if(div === "diamante"){ grid(5, 4, function(gx, gy, cw, ch){ out.push([[gx, gy - ch * 0.26], [gx + cw * 0.30, gy], [gx, gy + ch * 0.26], [gx - cw * 0.30, gy]]); }, true); }
-  else if(div === "persiana" || div === "louver"){ var nr = div === "persiana" ? 6 : 4; for(i = 0; i < nr; i++){ var sy = cy - h / 2 + h * (i + 0.5) / nr; out.push(cjRoundRectPts(cx, sy, w * 0.86, h / nr * (div === "persiana" ? 0.34 : 0.5), h / nr * 0.2)); } }
-  else if(div === "radial" || div === "solazteca"){
-    out.push(gdPolyCirc(cx, cy, R * 0.20));
-    var nw = div === "radial" ? 8 : 12;
-    for(i = 0; i < nw; i++){
-      var a0 = i / nw * Math.PI * 2 + 0.10, a1 = (i + 1) / nw * Math.PI * 2 - 0.10, r0 = R * 0.30, r1 = R * (div === "radial" ? 0.94 : 0.86), wp = [];
-      if(div === "solazteca"){ var am = (a0 + a1) / 2; wp.push([cx + r0 * Math.cos(a0), cy + r0 * Math.sin(a0)]); wp.push([cx + r1 * Math.cos(am), cy + r1 * Math.sin(am)]); wp.push([cx + r0 * Math.cos(a1), cy + r0 * Math.sin(a1)]); }
-      else { for(j = 0; j <= 3; j++){ var aa = a0 + (a1 - a0) * j / 3; wp.push([cx + r0 * Math.cos(aa), cy + r0 * Math.sin(aa)]); } for(j = 3; j >= 0; j--){ var ab = a0 + (a1 - a0) * j / 3; wp.push([cx + r1 * Math.cos(ab), cy + r1 * Math.sin(ab)]); } }
-      out.push(wp);
-    }
-  }
-  else if(div === "telarana"){
-    out.push(gdPolyCirc(cx, cy, R * 0.13));
-    var rings = [[0.22, 0.40], [0.48, 0.66], [0.74, 0.94]];
-    rings.forEach(function(rg){ for(i = 0; i < 8; i++){ var a0 = i / 8 * Math.PI * 2 + 0.07, a1 = (i + 1) / 8 * Math.PI * 2 - 0.07, cell = []; for(j = 0; j <= 3; j++){ var aa = a0 + (a1 - a0) * j / 3; cell.push([cx + R * rg[0] * Math.cos(aa), cy + R * rg[0] * Math.sin(aa)]); } for(j = 3; j >= 0; j--){ var ab = a0 + (a1 - a0) * j / 3; cell.push([cx + R * rg[1] * Math.cos(ab), cy + R * rg[1] * Math.sin(ab)]); } out.push(cell); } });
-  }
-  else if(div === "kumiko"){ grid(3, 3, function(gx, gy, cw, ch){ var qx = cw * 0.20, qy = ch * 0.20; out.push([[gx, gy - qy * 1.6], [gx + qx, gy], [gx, gy + qy * 1.6]]); out.push([[gx, gy + qy * 1.6], [gx - qx, gy], [gx, gy - qy * 1.6]]); out.push([[gx - qx * 1.6, gy], [gx, gy - qy], [gx + qx * 1.6, gy]]); out.push([[gx + qx * 1.6, gy], [gx, gy + qy], [gx - qx * 1.6, gy]]); }); }
-  else if(div === "asanoha"){ grid(3, 2, function(gx, gy, cw, ch){ var rr = Math.min(cw, ch) * 0.44; for(var k = 0; k < 6; k++){ var a0 = k / 6 * Math.PI * 2, a1 = (k + 1) / 6 * Math.PI * 2; out.push([[gx, gy], [gx + rr * Math.cos(a0), gy + rr * Math.sin(a0)], [gx + rr * Math.cos(a1), gy + rr * Math.sin(a1)]]); } }); }
-  else if(div === "seigaiha"){ var rs = w / 6.4; for(j = 0; j < 3; j++) for(i = 0; i < 4; i++){ var sx2 = cx - w / 2 + rs * (0.7 + i * 1.42) + (j % 2 ? rs * 0.71 : 0), sy2 = cy + h / 2 - rs * (0.55 + j * 0.82); if(sx2 > cx + w / 2 - rs * 0.5) continue; var hd = []; for(var k2 = 0; k2 <= 10; k2++){ var aa2 = Math.PI - k2 / 10 * Math.PI; hd.push([sx2 + rs * Math.cos(aa2), sy2 - rs * Math.sin(aa2) * 0.8]); } out.push(hd); } }
-  else if(div === "shippo"){ grid(3, 3, function(gx, gy, cw, ch){ out.push(gdPolyCirc(gx, gy, Math.min(cw, ch) * 0.52)); }); }
-  else if(div === "chinaclasica"){ grid(3, 3, function(gx, gy, cw, ch, ii, jj){ out.push(cjRoundRectPts(gx, gy, cw * 0.42, ch * 0.42, 1)); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function(cn){ out.push(cjRoundRectPts(gx + cn[0] * cw * 0.30, gy + cn[1] * ch * 0.30, cw * 0.15, ch * 0.15, 0.5)); }); }); }
-  else if(div === "grietas"){ grid(3, 3, function(gx, gy, cw, ch, ii, jj){ function jt(v, s){ return (gdHash(ii * 3 + v, jj * 7 + v * 2) - 0.5) * s; } out.push([[gx - cw * 0.34 + jt(1, 3), gy - ch * 0.34 + jt(2, 3)], [gx + cw * 0.34 + jt(3, 3), gy - ch * 0.30 + jt(4, 3)], [gx + cw * 0.30 + jt(5, 3), gy + ch * 0.34 + jt(6, 3)], [gx - cw * 0.32 + jt(7, 3), gy + ch * 0.30 + jt(8, 3)]]); }); }
-  else if(div === "arabe"){ grid(2, 2, function(gx, gy, cw, ch){ out.push(gdPolyStar(gx, gy, Math.min(cw, ch) * 0.44, Math.min(cw, ch) * 0.20, 8)); }); out.push(gdPolyCirc(cx, cy, R * 0.13)); }
-  else if(div === "xical"){ for(i = 0; i < 4; i++){ var bx = cx - w / 2 + w * (0.14 + i * 0.20), by = cy + h * 0.16 - i * h * 0.10, s2 = Math.min(w, h) * 0.10; out.push(cjRoundRectPts(bx, by, s2, s2, 0.5)); } for(i = 0; i < 4; i++){ var bx2 = cx + w / 2 - w * (0.14 + i * 0.20), by2 = cy - h * 0.16 + i * h * 0.10, s3 = Math.min(w, h) * 0.10; out.push(cjRoundRectPts(bx2, by2, s3, s3, 0.5)); } out.push(gdPolyCirc(cx, cy, R * 0.15)); }
-  else if(div === "celta"){ grid(2, 2, function(gx, gy, cw, ch){ var px = cw * 0.16, py = ch * 0.16, ex = cw * 0.40, ey = ch * 0.40; out.push([[gx - px, gy - ey], [gx + px, gy - ey], [gx + px, gy - py], [gx + ex, gy - py], [gx + ex, gy + py], [gx + px, gy + py], [gx + px, gy + ey], [gx - px, gy + ey], [gx - px, gy + py], [gx - ex, gy + py], [gx - ex, gy - py], [gx - px, gy - py]]); }); }
-  else if(div === "artdeco"){ for(i = 0; i < 3; i++){ var fx = cx - w / 2 + w * (0.22 + i * 0.28), fan = []; for(j = 0; j <= 10; j++){ var aa3 = Math.PI - j / 10 * Math.PI; fan.push([fx + R * 0.30 * Math.cos(aa3), cy - h * 0.08 - R * 0.30 * Math.sin(aa3)]); } out.push(fan); } for(i = 0; i < 2; i++){ var vx = cx - w / 2 + w * (0.30 + i * 0.40); out.push([[vx - w * 0.13, cy + h * 0.14], [vx, cy + h * 0.34], [vx + w * 0.13, cy + h * 0.14], [vx + w * 0.07, cy + h * 0.14], [vx, cy + h * 0.25], [vx - w * 0.07, cy + h * 0.14]]); } }
-  else if(div === "papel"){ out.push(gdPolyFlower(cx, cy, R * 0.34, 6)); out.push(gdPolyCirc(cx - w * 0.30, cy - h * 0.26, R * 0.15)); out.push(gdPolyCirc(cx + w * 0.30, cy - h * 0.26, R * 0.15)); out.push(gdPolyCirc(cx - w * 0.30, cy + h * 0.26, R * 0.15)); out.push(gdPolyCirc(cx + w * 0.30, cy + h * 0.26, R * 0.15)); [[-0.42, 0], [0.42, 0], [0, -0.40], [0, 0.40]].forEach(function(dm){ out.push([[cx + dm[0] * w, cy + dm[1] * h - R * 0.13], [cx + dm[0] * w + R * 0.13, cy + dm[1] * h], [cx + dm[0] * w, cy + dm[1] * h + R * 0.13], [cx + dm[0] * w - R * 0.13, cy + dm[1] * h]]); }); }
-  else if(div === "talavera"){ grid(2, 2, function(gx, gy, cw, ch){ out.push(gdPolyFlower(gx, gy, Math.min(cw, ch) * 0.40, 4)); }); out.push(gdPolyCirc(cx, cy, R * 0.12)); }
-  else if(div === "reja"){ grid(2, 2, function(gx, gy, cw, ch){ out.push(gdPolyCirc(gx, gy, Math.min(cw, ch) * 0.34)); }); [[-0.25], [0.25]].forEach(function(dm){ out.push([[cx + dm[0] * w, cy - R * 0.12], [cx + dm[0] * w + R * 0.12, cy], [cx + dm[0] * w, cy + R * 0.12], [cx + dm[0] * w - R * 0.12, cy]]); }); }
-  else if(div === "agave"){ for(i = 0; i < 5; i++){ var ag = (i - 2) * 0.34; out.push(gdPolyLeafA(cx, cy + h * 0.20, h * 0.60, w * 0.070, ag)); } }
-  else if(div === "pcb"){ var seg = [[-0.42, -0.2, 0.3, 0], [-0.12, -0.2, 0, 0.28], [-0.12, 0.08, 0.34, 0], [0.22, 0.08, 0, -0.3], [-0.42, 0.3, 0.42, 0], [0.0, 0.3, 0, -0.18]]; seg.forEach(function(sg){ var mx = cx + (sg[0] + sg[2] / 2) * w, my = cy + (sg[1] + sg[3] / 2) * h, sw2 = Math.abs(sg[2]) * w || h * 0.045, sh2 = Math.abs(sg[3]) * h || w * 0.045; out.push(cjRoundRectPts(mx, my, Math.max(sw2, w * 0.03), Math.max(sh2, h * 0.045), 1)); out.push(gdPolyCirc(cx + sg[0] * w, cy + sg[1] * h, Math.min(w, h) * 0.05)); }); }
-  return out;
-}
-function gdWinIsPattern(div){ return ["grid4", "grid6", "cross", "china"].indexOf(div) < 0 && div !== "none"; }
-
-function gdWinBaseShapes(face, w, h){
-  var shape = gdWinShapeOf(face);
-  if(shape === "doble"){
-    var bw = w * 0.44, bh = h * 0.92;
-    return [{pts: cjRoundRectPts(-w * 0.26, 0, bw, bh, Math.min(bw, bh) * 0.14), cx: -w * 0.26, cy: 0, bw: bw, bh: bh},
-            {pts: cjRoundRectPts(w * 0.26, 0, bw, bh, Math.min(bw, bh) * 0.14), cx: w * 0.26, cy: 0, bw: bw, bh: bh}];
-  }
-  return [{pts: gdWinShapePts(0, 0, w, h, shape), cx: 0, cy: 0, bw: w, bh: h}];
-}
-function gdWinHoleLocal(face, w, h){
-  var div = gdWinDivOf(face);
-  var bases = gdWinBaseShapes(face, w, h);
-  if(div === "none") return bases.map(function(b){ return b.pts; });
-  var out = [];
-  bases.forEach(function(b){
-    if(gdWinIsPattern(div)){
-      gdWinPatternPts(div, b.cx, b.cy, b.bw, b.bh).forEach(function(cell){
-        var ccx = 0, ccy = 0; cell.forEach(function(pt){ ccx += pt[0]; ccy += pt[1]; }); ccx /= cell.length; ccy /= cell.length;
-        if(!gdPtInPoly(ccx, ccy, b.pts)) return;
-        var inB = true; cell.forEach(function(pt){ if(Math.abs(pt[0] - b.cx) > b.bw / 2 + 0.6 || Math.abs(pt[1] - b.cy) > b.bh / 2 + 0.6) inB = false; });
-        if(inB) out.push(cell);
-      });
-      return;
-    }
-    var grid = {grid4: [2, 2, 0.07], grid6: [3, 2, 0.07], cross: [2, 2, 0.04], china: [4, 3, 0.045]}[div] || [2, 2, 0.07];
-    var cols = grid[0], rows = grid[1], bar = Math.min(b.bw, b.bh) * grid[2];
-    var cw = (b.bw - bar * (cols + 1)) / cols, ch = (b.bh - bar * (rows + 1)) / rows;
-    if(cw <= 0.5 || ch <= 0.5) return;
-    for(var r3 = 0; r3 < rows; r3++) for(var c3 = 0; c3 < cols; c3++){
-      var ccx2 = b.cx - b.bw / 2 + bar + cw / 2 + c3 * (cw + bar), ccy2 = b.cy - b.bh / 2 + bar + ch / 2 + r3 * (ch + bar);
-      var cell2 = cjRoundRectPts(ccx2, ccy2, cw, ch, Math.min(cw, ch) * 0.15);
-      var ok = true;
-      [[ccx2 - cw / 2, ccy2 - ch / 2], [ccx2 + cw / 2, ccy2 - ch / 2], [ccx2 + cw / 2, ccy2 + ch / 2], [ccx2 - cw / 2, ccy2 + ch / 2]].forEach(function(pt){ if(!gdPtInPoly(pt[0], pt[1], b.pts)) ok = false; });
-      if(ok) out.push(cell2);
-    }
-  });
-  return out.length ? out : bases.map(function(b){ return b.pts; });
-}
-
-function winDivLoopsRect(div, w, h){
-  var base = cjRoundRectPts(0, 0, w, h, Math.min(w, h) * 0.12);
-  if(!div || div === "none") return [base];
-  var out = [];
-  if(gdWinIsPattern(div)){
-    gdWinPatternPts(div, 0, 0, w, h).forEach(function(cell){
-      var ccx = 0, ccy = 0; cell.forEach(function(pt){ ccx += pt[0]; ccy += pt[1]; }); ccx /= cell.length; ccy /= cell.length;
-      if(!gdPtInPoly(ccx, ccy, base)) return;
-      var inB = true; cell.forEach(function(pt){ if(Math.abs(pt[0]) > w / 2 + 0.6 || Math.abs(pt[1]) > h / 2 + 0.6) inB = false; });
-      if(inB) out.push(cell);
-    });
-    return out.length ? out : [base];
-  }
-  var grid = {grid4: [2, 2, 0.07], grid6: [3, 2, 0.07], cross: [2, 2, 0.04], china: [4, 3, 0.045]}[div] || [2, 2, 0.07];
-  var cols = grid[0], rows = grid[1], bar = Math.min(w, h) * grid[2];
-  var cw = (w - bar * (cols + 1)) / cols, ch = (h - bar * (rows + 1)) / rows;
-  if(cw <= 0.5 || ch <= 0.5) return [base];
-  for(var rD = 0; rD < rows; rD++) for(var cD = 0; cD < cols; cD++){
-    var ccx2 = -w / 2 + bar + cw / 2 + cD * (cw + bar), ccy2 = -h / 2 + bar + ch / 2 + rD * (ch + bar);
-    var cell2 = cjRoundRectPts(ccx2, ccy2, cw, ch, Math.min(cw, ch) * 0.15);
-    var okD = true;
-    [[ccx2 - cw / 2, ccy2 - ch / 2], [ccx2 + cw / 2, ccy2 - ch / 2], [ccx2 + cw / 2, ccy2 + ch / 2], [ccx2 - cw / 2, ccy2 + ch / 2]].forEach(function(pt){ if(!gdPtInPoly(pt[0], pt[1], base)) okD = false; });
-    if(okD) out.push(cell2);
-  }
-  return out.length ? out : [base];
-}
-var gdInsPos = "der";
-var gdFitExact = true;
-var gdInsWallH = 0;
-function gdTrayWallH(L){ if(gdInsNoWalls) return 0;   if(gdInsForm === "recta") return Math.max(12, Math.round(gdContentDims().h));   return gdInsWallH > 0 ? Math.round(gdInsWallH) : Math.max(14, Math.min(26, Math.round(((L && L.Hi) || 60) * 0.35))); }
-var gdInsSeat = "fondo";
-function gdSeatFloor(){ return gdInsSeat === "fondo"; }
-var gdInsElevMode = "fondo";
-var gdInsAltMode = "abajo";
-function gdElevMirror(){ gdInsElevMode = gdInsAltMode === "ras" ? "pieza" : (gdInsAltMode === "media" ? "media" : (gdInsAltMode === "secundarias" ? "secundarias" : ((gdInsElevMm || 0) > 0 ? "libre" : "fondo"))); }
-var gdInsElevMm = 0;
-var gdInsNoWalls = false;
-var gdLidMode = "suelta";
-var gdLidThrough = false;
-var gdInsLid = false;
-var gdInsHoles = false;
-var gdInsPiecePos = "dentro";
-var gdInsSink = "asiento";
-
-function gdInsSolve(HiMm, tMm){
-  var od = gdContentDims();
-  var t = Math.max(0.3, tMm || 0.6);
-  var wallH = gdTrayWallH({Hi: HiMm});
-  var sf = gdSeatFloor(), oTop, oBot;
-  var stk = gdLevel2 ? od.h + 14 : 0;
-  if(od.allSphere){
-    var rr = od.w / 2;
-    var yA = sf ? t / 2 + rr : (gdInsSeat === "hueco" ? t / 2 - rr * 0.5 : (gdFitExact ? 0 : t / 2 - rr * 0.35));
-    oTop = yA + rr; oBot = yA - rr;
-  } else {
-    var yB = sf ? t / 2 + od.h / 2 : (gdInsSeat === "hueco" ? t / 2 - od.h * 0.25 : t / 2 + od.h * 0.2);
-    oTop = yB + od.h / 2; oBot = yB - od.h / 2;
-  }
-  var pieceH = oTop - oBot;
-  var rimRel = t / 2 + wallH;
-  var pos = gdInsPiecePos;
-  var sinkF = (pos === "dentro" && gdInsSink !== "asiento") ? ({poco: 0.35, medio: 0.55, muy: 0.8})[gdInsSink] : null;
-
-  var objBotRel;
-  if(pos === "sobre") objBotRel = rimRel;
-  else if(pos === "piso") objBotRel = null;
-  else if(sinkF != null) objBotRel = rimRel - sinkF * pieceH;
-  else objBotRel = oBot;
-
-  var ayFondo = (pos === "piso") ? t / 2 : Math.max(t / 2, -objBotRel);
-
-  var pieceTopRel = (pos === "piso") ? null : objBotRel + pieceH;
-
-  gdElevMirror();
-  var ayBase = ayFondo;
-  if(gdInsAltMode === "ras") ayBase = Math.max(ayFondo, gdProd.H - rimRel);
-  else if(gdInsAltMode === "media") ayBase = Math.max(ayFondo, Math.round(gdProd.H / 2) - rimRel);
-  else if(gdInsAltMode === "secundarias") ayBase = Math.max(ayFondo, (pos === "piso") ? HiMm - rimRel : HiMm - pieceTopRel - stk);
-  var ay = ayBase + Math.max(0, gdInsElevMm || 0);
-  var objBot = (pos === "piso") ? 0 : ay + objBotRel;
-  var pieceTop = objBot + pieceH;
-
-  var lidRel = null, lidTop = null;
-  if(gdInsLid){
-    lidRel = gdLidThrough ? rimRel + stk : Math.max(rimRel, (pos === "piso" ? pieceTop - ay : pieceTopRel)) + stk;
-    lidTop = ay + lidRel + t;
-  }
-  var top = Math.max(pieceTop + stk, ay + stk + rimRel);
-  if(lidTop != null) top = Math.max(top, lidTop);
-  return {ay: ay, ayFondo: ayFondo, oTop: oTop, oBot: oBot, objBot: objBot, wallH: wallH, rim: ay + rimRel,
-    pieceTop: pieceTop, lidRel: lidRel, lidTop: lidTop,
-    top: top,
-    effMm: Math.max(0, ay - ayFondo)};
-}
-function gdInsElevCalc(HiMm, tMm){ return gdInsSolve(HiMm, tMm); }
-function gdInsElevSync(){
-  var el = cjEl("gdInsElev"), val = cjEl("gdInsElevVal");
-  var L = gdLayout();
-  var ec = gdInsertOn() ? gdInsElevCalc(L.Hi, gdMatT(CJ_MATS[gdMatI] || CJ_MATS[0])) : null;
-  if(el){
-    el.max = Math.max(80, L.Hi);
-    if(document.activeElement !== el) el.value = Math.round(gdInsElevMm || 0);
-  }
-  if(val) val.textContent = Math.round(gdInsElevMm || 0) + " mm";
-  var gr = cjEl("gdInsGrowRow"), gt = cjEl("gdInsGrowTxt");
-  if(gr && gt){
-    var show = gdInsertOn() && L.insGrow > 0;
-    gr.style.display = show ? "" : "none";
-    if(show) gt.textContent = "Choque con la tapa: la caja suma +" + L.insGrow + " mm de alto para que cierre";
-  }
-}
-
-function gdWallShortcut(v){
-  var od = gdContentDims();
-  var raw = v === "baja" ? od.h * 0.25 : (v === "media" ? od.h / 2 : od.h);
-  return Math.max(8, Math.min(80, Math.round(raw / 2) * 2));
-}
-
-function gdInsWallSync(){
-  var el = cjEl("gdInsWall"), val = cjEl("gdInsWallVal"); if(!el && !val) return;
-  var eff = gdTrayWallH(gdLayout());
-  if(el && document.activeElement !== el) el.value = eff;
-  if(val) val.textContent = gdInsWallH > 0 ? Math.round(gdInsWallH) + " mm" : "auto · " + eff + " mm";
-}
-var gdExtraH = 0;
-var gdExplode = 0;
-var gdExplodeAnim = 0;
-var gdExplBar = false;
-
-var gdShowGuide = false;
-var gdZonePick = null;
-var gdZoneCfg = {};
-var gdViewMode = "normal";
-var gdMatI = 0, gdMatIn = "igual", gdAcabado = "sin", gdColorHex = null;
-
-var GD_DENS_T = {200: 0.28, 250: 0.35, 300: 0.42, 350: 0.50, 400: 0.60};
-var GD_FLUTE_T = {E: 1.5, B: 3, C: 4};
-var gdFlute = "B", gdDens = 300;
-function gdMatT(m){
-  if(!m) return 0.6;
-  if(m.fam === "corr") return GD_FLUTE_T[gdFlute] || m.t;
-  if(m.fam === "sol") return GD_DENS_T[gdDens] || m.t;
-  return m.t;
-}
-
-var GD_FIN_PROCS = [["impresion", "Impresión"], ["dtfuv", "DTF UV"], ["vinil", "Vinil"], ["foil", "Foil"]];
-var GD_FIN_MATS = {
-  impresion: [["tinta", "Tinta"]],
-  dtfuv: [["film", "Film DTF UV"]],
-  vinil: [["liso", "Vinil liso"], ["metalico", "Vinil metálico"], ["puff", "Vinil puff"], ["glow", "Vinil glow"]],
-  foil: [["dorado", "Foil dorado"], ["plateado", "Foil plateado"], ["cobre", "Foil cobre"], ["holografico", "Foil holográfico"]]
-};
-function gdFinProcName(p){ for(var i = 0; i < GD_FIN_PROCS.length; i++) if(GD_FIN_PROCS[i][0] === p) return GD_FIN_PROCS[i][1]; return "Impresión"; }
-function gdFinMatName(proc, mat){ var l = GD_FIN_MATS[proc] || GD_FIN_MATS.impresion; for(var i = 0; i < l.length; i++) if(l[i][0] === mat) return l[i][1]; return l[0][1]; }
-function gdDesignFin(D){
-  var f = (D && D.fin) || null;
-  if(!f || !GD_FIN_MATS[f.proc]) return {proc: "impresion", mat: "tinta", color: null};
-  var ok = false; GD_FIN_MATS[f.proc].forEach(function(m){ if(m[0] === f.mat) ok = true; });
-  return {proc: f.proc, mat: ok ? f.mat : GD_FIN_MATS[f.proc][0][0], color: f.color != null ? f.color : null};
-}
-var GD_INS_MATS = [["mismo", "Mismo cartón"], ["cartoncillo", "Cartoncillo"], ["eva", "EVA · foami"], ["espuma", "Espuma"], ["fieltro", "Fieltro"]];
-var GD_INS_BASE = {cartoncillo: 0xbd9864, eva: 0x33373c, espuma: 0xd9d2c4, fieltro: 0x5c5348};
-var GD_INS_ACABS = [["sin", "Sin acabado"], ["mate", "Laminado mate"], ["brillo", "Laminado brillo"], ["uv", "Barniz UV"]];
-var gdInsFin = {mat: "mismo", color: null, acab: "sin"};
-function gdInsMatName(m){ for(var i = 0; i < GD_INS_MATS.length; i++) if(GD_INS_MATS[i][0] === m) return GD_INS_MATS[i][1]; return "Mismo cartón"; }
-function gdInsAcabName(a){ for(var i = 0; i < GD_INS_ACABS.length; i++) if(GD_INS_ACABS[i][0] === a) return GD_INS_ACABS[i][1]; return "Sin acabado"; }
-var GD_FILM_MATS = [["acetato", "Acetato"], ["pet", "Film PET"], ["pvc", "PVC"]];
-var gdWinFilm = {mat: "acetato", color: null};
-function gdFilmMatName(m){ for(var i = 0; i < GD_FILM_MATS.length; i++) if(GD_FILM_MATS[i][0] === m) return GD_FILM_MATS[i][1]; return "Acetato"; }
-function gdColorName(hex){
-  if(hex == null) return null;
-  var out = null; (CJ_PALETTE || []).forEach(function(p){ if(p.c === hex) out = p.n; });
-  return out || "color propio";
-}
-
-function gdInsFoldMat(){
-  var f = gdInsFin || {mat: "mismo", color: null, acab: "sin"};
-  if(f.mat === "mismo" && f.color == null && (!f.acab || f.acab === "sin")) return gdFoldMat();
-  var c = f.color != null ? f.color : (GD_INS_BASE[f.mat] != null ? GD_INS_BASE[f.mat] : ((gdGeomCache && gdGeomCache.params && gdGeomCache.params.mat) ? gdGeomCache.params.mat.c : 0x17181a));
+    pasos: ["Corta la tira, el fondo y la tapa, y marca el doblez de la solapa de la tira", "Pega la solapa de la tira contra su otro extremo: queda el anillo con la forma de la letra", "Pega el fondo al borde inferior
