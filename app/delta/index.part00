@@ -9,7 +9,7 @@
 <link rel="manifest" href="assets/manifest.webmanifest">
 <meta name="theme-color" content="#17251E">
 
-<meta name="app-version" content="3.12">
+<meta name="app-version" content="3.13">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Artesano Lab">
@@ -22940,7 +22940,7 @@ function styledVinyl(src, S, tipo, vc, sdata){
 var logoLightURL = "assets/logo-artesano.png";
 var logoDarkURL = "assets/logo-artesano-dark.png";
 
-var APP_VERSION = "3.12";
+var APP_VERSION = "3.13";
 
 (function(){
   var a = document.getElementById("verTag"); if(a) a.textContent = APP_VERSION;
@@ -31828,4 +31828,4 @@ var CJ_BUILD = {
     pasos: ["Corta el contorno y marca los dobleces de las paredes y de los polígonos", "Pega la solapa de la tira: queda el tubo prismático", "Dobla el fondo y pega sus lengüetas contra las paredes", "Coloca la tapa pegando sus lengüetas igual"]},
   letra: {caras: "tira perimetral (el perímetro de la letra + solapa de pegado de 12 mm, del alto de la caja) · fondo con la silueta de la letra en su fuente · tapa con la misma silueta, crecida 2 grosores + 2 mm de juego",
     cierre: "la tira se pega por su solapa y sigue el contorno de la letra; el fondo se pega al borde inferior de la tira y la tapa, con su silueta crecida, sobrepone la boca y cierra por fricción",
-    pasos: ["Corta la tira, el fondo y la tapa, y marca el doblez de la solapa de la tira", "Pega la solapa de la tira contra su otro extremo: queda el anillo con la forma de la letra", "Pega el fondo al borde inferior
+    pasos: ["Corta la tira, el fondo y la tapa, y marca el doblez de la solapa de la tira", "Pega la solapa de la tira contra su otro extremo: queda el anillo con la forma de la letra", "Pega el fondo al borde in

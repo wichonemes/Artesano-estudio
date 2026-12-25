@@ -1,4 +1,4 @@
- de la tira, siguiendo su contorno", "Coloca la tapa sobre la boca: su silueta es la de la letra, crecida con su juego"]},
+ferior de la tira, siguiendo su contorno", "Coloca la tapa sobre la boca: su silueta es la de la letra, crecida con su juego"]},
   redondo: {caras: "tira del cuerpo (π · Ø interior + solapa de pegado) · fondo disco de Ø interior con 16 pestañas · tapa disco (Ø interior + 2 grosores + 2 mm de juego) con 16 pestañas y su faldón en tira",
     cierre: "la tira se pega por su solapa; el fondo se pega por sus pestañas contra la pared y la tapa, con su faldón, sobrepone la boca y cierra por fricción",
     pasos: ["Corta la tira, los dos discos y el faldón, y marca los dobleces (la solapa de la tira y los círculos de las pestañas)", "Pega la solapa de la tira: queda el tubo redondo", "Dobla las pestañas del disco del fondo y pégalas por dentro de la pared, a ras del piso", "Dobla las pestañas de la tapa, pega su faldón por dentro del borde del disco y coloca la tapa sobre la boca"]}
@@ -30893,5 +30893,4 @@ function partidasDeDiseno(e){
     }
     if(state.product === "placa" && snap && snap.dielineInfo && snap.dielineInfo.insert){
       var di81 = snap.dielineInfo.insert;
-      if(di81.lid) detalle = detalle + " · inserto con tapa propia";
-      if(di81.
+      if(di81.lid) detalle = detalle + " · inserto con tapa propia"
